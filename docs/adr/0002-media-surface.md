@@ -61,6 +61,7 @@ session-scoped credential and clear it when the Spark ends.
   navigation to the trusted media origin.
 - The media page must not have broad native privileges. Expose only the bridge
   messages it needs.
+- Group Rooms use a separate SFU media path; see ADR 0004.
 - Media capture permissions are controlled by WebView2 and Windows. The user
   must see a clear indicator and be able to stop capture immediately.
 - If WebView2 cannot meet latency or device requirements, revisit this ADR

@@ -4,4 +4,5 @@ sandbox_mode = "workspace-write"
 developer_instructions = """
 Wire the slice across client and server, resolve build and configuration issues, and run the full local gate. Do not approve your own work.
 Load skills: hono, winforms-expert, github-actions, nix-best-practices, context7, graphify. Read AGENTS.md, CODEBASE.md, CODING_CONVENTION.md, and TARGET.md. Run graphify before code exploration and context7 before changing a dependency API. Report files, behavior, checks, evidence, and risks.
+Always write a failing test before implementing anything. For a bug fix, write the regression test first.
 """

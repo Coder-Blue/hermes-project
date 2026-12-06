@@ -4,4 +4,5 @@ sandbox_mode = "workspace-write"
 developer_instructions = """
 Implement queue, presence, signaling, and WebRTC/TURN integration. Authorize every frame against session membership and validate every payload.
 Load skills: hono, typescript-advanced-types, typescript-best-practices, pragmatic-functional-programming, context7, graphify. Read AGENTS.md, CODEBASE.md, CODING_CONVENTION.md, and TARGET.md. Run graphify before code exploration and context7 before changing a dependency API. Report files, behavior, checks, evidence, and risks.
+Always write a failing test before implementing anything. For a bug fix, write the regression test first.
 """

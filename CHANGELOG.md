@@ -21,5 +21,10 @@ Keep a Changelog and the project uses Conventional Commits.
 - Graphify integration for OpenCode, Codex, and Antigravity.
 - Shared skill set for architecture, TypeScript, Hono, WinForms, modern C#,
   UI polish, review, and documentation.
-- Architecture decision records for the initial stack, the media surface, and
-  the Firebase data platform.
+- Architecture decision records for the initial stack, the media surface, the
+  Firebase data platform, group call topology, and date mode matching.
+- Test-first rule for the agent system: always write a failing test before
+  implementing anything.
+- Date mode and group Rooms for three to five participants.
+- Removed `.github/CODEOWNERS`; the project is a student group, not a
+  single-owner repository.

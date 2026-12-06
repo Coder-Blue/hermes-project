@@ -12,7 +12,7 @@ shared runtimes (`.agents/agents`).
 | `architect`         | contracts, state machines, dependency order, issue slicing, ADRs | write feature code before the contract is stable   |
 | `backend-engineer`  | Hono routes, services, domain rules, repositories, tests         | put business rules in middleware or routes         |
 | `desktop-engineer`  | WinForms forms, presenters, typed clients, WebView2 bridge       | block the UI thread or put rules in click handlers |
-| `realtime-engineer` | queue, presence, signaling, WebRTC/TURN integration              | trust client-supplied session membership           |
+| `realtime-engineer` | queue, presence, signaling, WebRTC/SFU/TURN integration              | trust client-supplied session membership           |
 | `ui-engineer`       | WinForms layout, accessibility, Vietnamese copy, visual polish   | compute match or friendship rules in the view      |
 | `integrator`        | cross-layer wiring, build fixes, hooks, CI, runtime config       | approve their own work                             |
 | `reviewer`          | independent audit against every gate, including privacy          | author the reviewed change                         |
@@ -83,7 +83,7 @@ Read: AGENTS.md, CODEBASE.md, CODING_CONVENTION.md, TARGET.md
 Skills: <skills from the role table>
 Issue: <atomic outcome>
 Paths: <owned files>
-Constraints: user control, no emojis, files under 500 lines, Vietnamese UI,
+Constraints: user control, test-first, no emojis, files under 500 lines, Vietnamese UI,
   English code, anti-slop lint clean, no secrets, idempotent transitions
 Acceptance: <observable behavior and test names>
 Evidence: paste command output, test output, build result, and manual checks

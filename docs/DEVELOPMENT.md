@@ -198,6 +198,9 @@ documented here so it is not invented ad hoc:
 | `JWT_REFRESH_SECRET`              | refresh token signing key                                  |
 | `TURN_URL`                        | TURN server URL                                            |
 | `TURN_SECRET`                     | short-lived TURN credential secret                         |
+| `SFU_URL`                         | group-room SFU URL                                         |
+| `SFU_API_KEY`                     | SFU API key                                                |
+| `SFU_API_SECRET`                  | SFU API secret used to mint short-lived room tokens        |
 | `LOG_LEVEL`                       | `debug`, `info`, `warn`, or `error`                        |
 
 Never commit a real value. Use a local `.env` file that is ignored by Git, or a

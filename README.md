@@ -1,9 +1,15 @@
 # Hermes
 
-Hermes is a Windows social app for meeting strangers through short, random
-one-to-one video calls. When two people enjoy a call, both can choose to
-connect. If the choice is mutual, they become friends and can keep chatting and
-calling each other back.
+Hermes is a Windows social app for meeting strangers and friends through live
+video. A Spark is a short random one-to-one call. A Room is a small group call
+for three to five people, closer to a Discord server call than a random match.
+When two people enjoy a Spark, both can choose to connect. If the choice is
+mutual, they become friends and can keep chatting and calling each other back.
+
+Date mode is an optional filter for one-to-one Sparks. When it is on, the
+matcher uses the profile fields each user marked as matchable, such as hobbies,
+gender, language, and smoking preference, to suggest a more compatible call.
+Both people still choose whether to connect.
 
 The product takes its cues from four places:
 
@@ -21,9 +27,9 @@ buried three menus deep.
 
 ```text
 Open app
-  -> Join the Spark queue
-  -> Match with one stranger
-  -> Live video call starts; text chat runs alongside
+  -> Join the Spark queue, enable Date mode, or open a Room
+  -> 1:1 Spark, profile-guided date match, or 3-5 person group call
+  -> Live video starts; text chat runs alongside
   -> Either person can mute, turn off camera, or leave instantly
   -> Call ends
   -> Both answer "Connect?" privately
@@ -31,9 +37,10 @@ Open app
   -> Not mutual: both return to the queue with no rejection signal
 ```
 
-Friends can chat asynchronously, see presence, start a direct call, and later
-join shared Circles. The initial release focuses on the Spark, mutual connect,
-friendship, one-to-one chat, and call-back loop.
+Friends can chat asynchronously, see presence, start a direct call, open a Room
+for three to five people, and later join shared Circles. The initial release
+focuses on the Spark, date mode, group Rooms, mutual connect, friendship,
+one-to-one chat, and call-back loop.
 
 ## Stack
 
@@ -41,7 +48,7 @@ friendship, one-to-one chat, and call-back loop.
 | ------------------ | ---------------------------------------------------------------------- |
 | Windows client     | .NET 10, C# 14, WinForms, WebView2 media surface                       |
 | Backend            | Node.js 24, TypeScript, Hono, `@hono/node-server`                      |
-| Realtime           | Hono WebSocket signaling, WebRTC media, TURN fallback                  |
+| Realtime           | Hono WebSocket signaling, WebRTC media, SFU for group rooms, TURN fallback |
 | Data               | Firebase (Firestore primary, Realtime Database for presence and queue) |
 | Validation         | Valibot at every server boundary                                       |
 | Client HTTP        | `HttpClient` and `System.Text.Json` source generation                  |

@@ -35,6 +35,9 @@ server compromise:
 - Reports contain session metadata and the reporter's description, not media.
 - A user can stop capture, leave, and block from inside the Spark without a
   confirmation dialog.
+- A Room admits three to five participants. The server enforces the cap and
+  removes a blocked participant immediately.
+- Group media uses an SFU with short-lived, room-scoped tokens.
 
 ### Identity and sessions
 
@@ -46,11 +49,23 @@ server compromise:
 
 ### Realtime authorization
 
-- Every queue, Spark, signaling, and chat frame is authorized against the
-  authenticated user and session membership.
+- Every queue, Spark, Room, signaling, and chat frame is authorized against the
+  authenticated user and session or room membership.
+- Room membership and the participant cap are server-side decisions.
 - Signaling messages are validated with Valibot and bounded in size.
-- TURN credentials are short-lived and scoped to a session.
+- TURN credentials and SFU tokens are short-lived and scoped to a session or
+  room.
 - Reconnect is allowed only inside a grace window and only for the same user.
+
+### Date mode
+
+- Date mode is off by default and only applies to one-to-one Sparks.
+- The user chooses which profile fields are matchable and which preferences to
+  apply. The server does not infer sensitive traits.
+- Compatibility scores and individual reasons stay private. A skip never sends
+  a rejection event.
+- Preference values are not logged and are never exposed to the other person.
+- Either person can turn Date mode off at any time.
 
 ### Data
 

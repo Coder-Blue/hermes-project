@@ -42,8 +42,8 @@ All matched files use the correct format.
 $ tsc -p tsconfig.json --noEmit
 EXIT 0
 
-Line budget: OK (36 owned files at or below 500 lines)
-Emoji audit: OK (53 text files scanned)
+Line budget: OK (38 owned files at or below 500 lines)
+Emoji audit: OK (55 text files scanned)
 ```
 
 ## Server tests and build
@@ -122,6 +122,8 @@ workflows are intentionally not present yet.
 When the first product slice lands, record:
 
 - two-user Spark flow at desktop and narrow Windows sizes;
+- date mode match using only opt-in profile fields, then a skip;
+- group room with three, four, and five participants, then a rejected sixth;
 - camera and microphone start with the call, and both can be toggled;
 - side text chat during the call;
 - leave, block, and report during a Spark;
