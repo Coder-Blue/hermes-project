@@ -1,0 +1,10 @@
+# Agent skill bundles, runtime configuration, and vendored tooling are
+# third-party material. Exclude them from GitHub language statistics so the
+# C# client and TypeScript server remain the reported product languages.
+.agents/** linguist-vendored linguist-detectable=false
+.claude/** linguist-vendored linguist-detectable=false
+.codex/** linguist-vendored linguist-detectable=false
+.opencode/** linguist-vendored linguist-detectable=false
+tools/oxlint/anti-slop/** linguist-vendored linguist-detectable=false
+docs/** linguist-documentation linguist-detectable=false
+*.md linguist-documentation linguist-detectable=false

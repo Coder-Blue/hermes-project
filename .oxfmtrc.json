@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "node_modules",
+    "apps/server/node_modules",
+    "apps/server/dist",
+    "apps/client/bin",
+    "apps/client/obj",
+    "apps/client/.vs",
+    "graphify-out",
+    ".agents/**",
+    ".claude/**",
+    ".codex/**",
+    ".opencode/**",
+    "tools/oxlint/anti-slop/**"
+  ]
+}
