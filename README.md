@@ -1,1 +1,180 @@
-# hermes-project
+# Hermes
+
+Hermes is a Windows social app for meeting strangers through short, random
+one-to-one video calls. When two people enjoy a call, both can choose to
+connect. If the choice is mutual, they become friends and can keep chatting and
+calling each other back.
+
+The product takes its cues from four places:
+
+- OmeTV for the random, low-friction video encounter.
+- Tinder for the mutual opt-in that turns a chance meeting into a match.
+- Zalo for Vietnamese-first messaging, presence, and everyday social habits.
+- Discord for persistent circles, voice rooms, and community tooling over time.
+
+Hermes gives people control from the first second. A Spark opens straight into
+a live video call, and a side chat runs alongside it. Nothing is recorded by
+default. Mute, camera off, leave, report, and block stay within reach, not
+buried three menus deep.
+
+## Product loop
+
+```text
+Open app
+  -> Join the Spark queue
+  -> Match with one stranger
+  -> Live video call starts; text chat runs alongside
+  -> Either person can mute, turn off camera, or leave instantly
+  -> Call ends
+  -> Both answer "Connect?" privately
+  -> Mutual yes: friendship, chat, call-back
+  -> Not mutual: both return to the queue with no rejection signal
+```
+
+Friends can chat asynchronously, see presence, start a direct call, and later
+join shared Circles. The initial release focuses on the Spark, mutual connect,
+friendship, one-to-one chat, and call-back loop.
+
+## Stack
+
+| Area               | Technology                                                             |
+| ------------------ | ---------------------------------------------------------------------- |
+| Windows client     | .NET 10, C# 14, WinForms, WebView2 media surface                       |
+| Backend            | Node.js 24, TypeScript, Hono, `@hono/node-server`                      |
+| Realtime           | Hono WebSocket signaling, WebRTC media, TURN fallback                  |
+| Data               | Firebase (Firestore primary, Realtime Database for presence and queue) |
+| Validation         | Valibot at every server boundary                                       |
+| Client HTTP        | `HttpClient` and `System.Text.Json` source generation                  |
+| Backend tests      | Vitest                                                                 |
+| Client tests       | xUnit when the first test project lands                                |
+| TypeScript tooling | oxlint, oxfmt, vendored anti-slop rules                                |
+| C# tooling         | `dotnet format`, analyzers, warnings as errors                         |
+| Git hooks          | Lefthook                                                               |
+| Agent context      | Graphify, Context7, shared skills in `.agents/skills`                  |
+
+The stack is deliberately boring. The interesting problem is trust between
+strangers, not a novel framework.
+
+## Repository layout
+
+```text
+apps/
+  client/                 .NET 10 WinForms desktop client
+    client.csproj
+    Program.cs
+    Form1.cs
+    Form1.Designer.cs
+  server/                 Hono API and realtime signaling service
+    src/index.ts          Hono app and routes
+    src/dev.ts            local Node server entry point
+    src/index.test.ts     request-level smoke tests
+docs/
+  DEVELOPMENT.md          local setup, commands, graphify, skills
+  VERIFICATION.md         recorded evidence from real command runs
+  GITHUB.md               language statistics policy
+  adr/                    architecture decision records
+scripts/                  repository checks for size and emoji
+tools/oxlint/anti-slop/   vendored anti-slop Oxlint plugin
+.agents/                  shared skills, rules, workflows, Antigravity config
+.codex/                   Codex agents, hooks, and Graphify skill
+.opencode/                OpenCode config, agents, plugin, and Graphify skill
+```
+
+## Quick start
+
+The root `package.json` is a private tooling manifest for oxlint, oxfmt,
+Lefthook, and repository scripts. It is not a runtime dependency of the .NET
+client or the Hono server. The server keeps its own `apps/server/package.json`
+and lockfile so it can deploy independently.
+
+Prerequisites:
+
+- Windows 10 or Windows 11 for the WinForms client.
+- .NET 10 SDK.
+- Node.js 24 and pnpm 12.
+- Git.
+
+Backend:
+
+```bash
+cd apps/server
+pnpm install
+pnpm dev
+```
+
+The API listens on `http://localhost:3000`. `GET /health` returns:
+
+```json
+{ "status": "ok", "service": "hermes-server" }
+```
+
+Windows client:
+
+```powershell
+dotnet restore apps/client/client.csproj
+dotnet run --project apps/client/client.csproj
+```
+
+Repository tooling:
+
+```bash
+pnpm install
+pnpm quality
+```
+
+## Quality gates
+
+TypeScript and repository checks:
+
+```bash
+pnpm lint
+pnpm format:check
+pnpm typecheck
+pnpm check:lines
+pnpm check:emoji
+```
+
+C# checks:
+
+```powershell
+dotnet format apps/client/client.csproj --verify-no-changes
+dotnet build apps/client/client.csproj -warnaserror
+```
+
+CI runs only the lint gates for now:
+
+- `.github/workflows/ts-lint.yml`
+- `.github/workflows/csharp-lint.yml`
+
+Both workflows publish their status through named GitHub environments, so the
+results also appear in the repository Deployments section. Test and packaging
+workflows will be added when the first real feature slice lands.
+
+## Documentation
+
+Start with the document that matches your role:
+
+- [AGENTS.md](AGENTS.md): canonical rules for every agent runtime.
+- [AGENT_DIRECTORY.md](AGENT_DIRECTORY.md): roles, ownership, skills, dispatch.
+- [CODING_CONVENTION.md](CODING_CONVENTION.md): TypeScript, C#, and WinForms rules.
+- [CODEBASE.md](CODEBASE.md): what exists now and the planned boundaries.
+- [TARGET.md](TARGET.md): product brief and acceptance criteria.
+- [SKILL.md](SKILL.md): installed skills and routing.
+- [CI_CD_PIPELINE.md](CI_CD_PIPELINE.md): gates, evidence, and review.
+- [CONTRIBUTE.md](CONTRIBUTE.md): contribution entry point.
+- [SECURITY.md](SECURITY.md): threat model and reporting.
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): local workflow.
+- [docs/VERIFICATION.md](docs/VERIFICATION.md): evidence record.
+- [docs/GITHUB.md](docs/GITHUB.md): language statistics policy.
+
+## Status
+
+This repository is at the initial scaffold stage. The server has a runnable
+Hono app with a health route and smoke tests. The client has the default
+WinForms shell. The documentation, agent runtime wiring, skill set, Graphify
+integration, lint rules, Lefthook hooks, and lint workflows are ready for the
+first product slice.
+
+## License
+
+See [LICENSE](LICENSE).

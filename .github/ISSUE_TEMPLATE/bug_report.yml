@@ -1,0 +1,82 @@
+name: Bug report
+description: Report a reproducible defect in the Windows client or the server.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include tokens, phone numbers, recordings, or other personal data.
+        Security issues must follow SECURITY.md, not this form.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Windows client
+        - Server API
+        - Matchmaking or Spark
+        - Realtime or media
+        - Chat or friendship
+        - Documentation or tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the smallest sequence that shows the defect.
+      placeholder: |
+        1. Start the server with pnpm --dir apps/server dev
+        2. Start the client
+        3. Join the queue with two test accounts
+        4. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+
+  - type: input
+    id: client-version
+    attributes:
+      label: Client build
+      description: Commit, branch, or build identifier.
+      placeholder: main at 03ee678
+
+  - type: input
+    id: server-version
+    attributes:
+      label: Server version
+      description: Commit, branch, or deployment identifier.
+      placeholder: main at 03ee678
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Remove tokens, SDP, ICE candidates, message bodies, and personal data.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues.
+          required: true
+        - label: I removed secrets and personal data from this report.
+          required: true

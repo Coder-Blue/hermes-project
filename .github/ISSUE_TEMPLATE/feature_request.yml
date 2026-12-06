@@ -1,0 +1,65 @@
+name: Feature request
+description: Propose a product or engineering change.
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Large product changes should be discussed before implementation. Explain
+        the user problem and the privacy and safety impact.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user problem does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the smallest complete change.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Windows client
+        - Server API
+        - Matchmaking or Spark
+        - Realtime or media
+        - Chat or friendship
+        - Safety and moderation
+        - Documentation or tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: safety
+    attributes:
+      label: Privacy and safety impact
+      description: Consent, minors, recording, blocking, reporting, data retention, or abuse risk.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Include doing nothing or a smaller change.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and ADRs.
+          required: true
+        - label: This proposal keeps consent first and does not add public rejection.
+          required: true
