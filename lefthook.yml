@@ -13,7 +13,7 @@ pre-commit:
       run: pnpm exec oxfmt --check {staged_files}
 
     - name: csharp-format
-      glob: "apps/client/**/*.cs"
+      glob: "*.cs"
       run: dotnet format apps/client/client.csproj --verify-no-changes --verbosity minimal
 
     - name: file-budget
