@@ -1,0 +1,58 @@
+name: ts-lint
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ts-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: ts-lint
+    runs-on: ubuntu-latest
+    environment:
+      name: TypeScript Lint
+      url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install root tooling
+        run: pnpm install --frozen-lockfile
+
+      - name: Install server dependencies
+        run: pnpm --dir apps/server install --frozen-lockfile
+
+      - name: Lint with oxlint and anti-slop
+        run: pnpm lint
+
+      - name: Check formatting with oxfmt
+        run: pnpm format:check
+
+      - name: Typecheck the server
+        run: pnpm typecheck
+
+      - name: Enforce the file budget
+        run: pnpm check:lines
+
+      - name: Reject emojis
+        run: pnpm check:emoji
