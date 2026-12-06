@@ -1,0 +1,131 @@
+# Verification Record
+
+Date: 2026-12-07
+
+This record lists commands that were actually run in this repository and the
+results observed. A later change must rerun the relevant commands and update
+this file when the result matters beyond one pull request.
+
+## Environment
+
+| Check            | Command                     | Result                                |
+| ---------------- | --------------------------- | ------------------------------------- |
+| Node.js          | `node --version`            | `v24.21.0`                            |
+| pnpm             | `pnpm --version`            | `12.4.2`                              |
+| .NET SDK         | `dotnet --version`          | `11.0.100`                            |
+| client target    | `apps/client/client.csproj` | `net10.0-windows`                     |
+| installed skills | `npx skills list`           | 21 managed skills in `.agents/skills` |
+| Graphify CLI     | `graphify --version`        | `0.9.71`                              |
+
+## TypeScript and repository gates
+
+```text
+pnpm install --frozen-lockfile
+EXIT 0
+
+pnpm --dir apps/server install --frozen-lockfile
+EXIT 0
+
+pnpm quality
+EXIT 0
+```
+
+Observed sub-results:
+
+```text
+$ oxlint apps/server/src apps/server/*.ts
+EXIT 0
+
+$ oxfmt --check "apps/server/**/*.{ts,json}" "*.{json,md}" "scripts/**/*.mjs"
+All matched files use the correct format.
+
+$ tsc -p tsconfig.json --noEmit
+EXIT 0
+
+Line budget: OK (36 owned files at or below 500 lines)
+Emoji audit: OK (53 text files scanned)
+```
+
+## Server tests and build
+
+```text
+pnpm --dir apps/server test
+Test Files  1 passed (1)
+Tests       2 passed (2)
+
+pnpm --dir apps/server build
+EXIT 0
+```
+
+The tests cover `GET /health` and the welcome route through `app.request()`.
+
+## C# gates
+
+```text
+dotnet format apps/client/client.csproj --verify-no-changes --no-restore
+EXIT 0
+
+dotnet build apps/client/client.csproj --no-restore -warnaserror
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+```
+
+## Configuration validation
+
+Every JSON file below parses:
+
+```text
+.opencode/opencode.json
+.agents/mcp_config.json
+.codex/hooks.json
+skills-lock.json
+.oxlintrc.json
+.oxfmtrc.json
+```
+
+Every GitHub YAML file below parses with `js-yaml`:
+
+```text
+.github/ISSUE_TEMPLATE/bug_report.yml
+.github/ISSUE_TEMPLATE/config.yml
+.github/ISSUE_TEMPLATE/feature_request.yml
+.github/workflows/csharp-lint.yml
+.github/workflows/ts-lint.yml
+.github/dependabot.yml
+```
+
+## Graphify
+
+```text
+graphify update .
+[graphify watch] Rebuilt: 439 nodes, 419 edges, 47 communities
+[graphify watch] graph.json, graph.html and GRAPH_REPORT.md updated in graphify-out
+```
+
+`graphify-out/` is generated locally and ignored by Git. The integration files
+are committed: the OpenCode plugin and skill, the Codex hook and skill, the
+Antigravity rules and workflow, and the hosted MCP config.
+
+## CI
+
+The lint workflows are:
+
+- `.github/workflows/ts-lint.yml`, environment `TypeScript Lint`
+- `.github/workflows/csharp-lint.yml`, environment `C# Lint`
+
+Both publish status in the repository Deployments section. Test and packaging
+workflows are intentionally not present yet.
+
+## Manual checks
+
+When the first product slice lands, record:
+
+- two-user Spark flow at desktop and narrow Windows sizes;
+- camera and microphone start with the call, and both can be toggled;
+- side text chat during the call;
+- leave, block, and report during a Spark;
+- reconnect after a short network drop;
+- mutual and one-sided connect decisions;
+- friend chat and call-back;
+- the exact server logs, with no token, SDP, ICE candidate, or message body.
