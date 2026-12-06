@@ -132,6 +132,8 @@
 
 ## Tests
 
+- Always write a failing test before implementing anything. Watch it fail for
+  the right reason, then implement until it passes.
 - Test names state the behavior: `creates one friendship for a mutual decision`.
 - Prefer table tests for state transitions and boundary cases.
 - One assertion theme per test. Do not snapshot an entire state object.

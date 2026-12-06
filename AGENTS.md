@@ -94,9 +94,19 @@ State transitions are idempotent and carry a request id or idempotency key.
 - **Control from the first second.** Joining the queue starts a live video call
   immediately. Every user can mute, turn off camera, leave, block, or report at
   any time. Never auto-record, auto-capture a frame, or hide the camera state.
+- **Tests before implementation.** Always write a failing test before
+  implementing anything. Start with the smallest test that states the behavior,
+  watch it fail for the right reason, then implement until it passes. A bug fix
+  starts with a regression test.
 - **No public rejection.** A one-sided connect decision produces no event that
   reveals the decision. Do not add "who liked you" mechanics without a product
   decision and an ADR.
+- **Group rooms are first-class.** A Room holds three to five participants. The
+  server enforces the cap, authorizes every participant, and removes a blocked
+  participant immediately. Never trust a client-supplied participant list.
+- **Date mode is opt-in.** Use only the profile fields a user marked as
+  matchable and the preferences they set. Never infer sensitive traits, expose a
+  compatibility score, or send a rejection reason.
 - **Vietnamese user copy.** Every user-facing string is Vietnamese. Code,
   identifiers, comments, tests, docs, and commits are English.
 - **No emojis.** Not in code, comments, UI, docs, commits, or logs. Use text or
@@ -162,8 +172,13 @@ State transitions are idempotent and carry a request id or idempotency key.
 
 ## Realtime and privacy rules
 
-- Signaling messages are validated and authorized against the Spark session.
-  A user may only signal for a session they belong to.
+- Signaling messages are validated and authorized against the Spark session or
+  Room. A user may only signal for a session or room they belong to.
+- Room membership, the five-person cap, and block eviction are server-side
+  decisions. Never trust a client-supplied participant list.
+- Group media uses an SFU with short-lived, room-scoped tokens.
+- Date mode matching reads only opt-in profile fields. Never log preferences or
+  use them to infer a sensitive trait.
 - TURN credentials are short-lived and issued per session.
 - Logs include ids and outcomes, never SDP bodies, ICE candidates, tokens, or
   media.

@@ -23,6 +23,9 @@ Closes #
 - [ ] No emoji in code, docs, UI, or commits
 - [ ] No secret, token, SDP, ICE candidate, or message body in logs
 - [ ] Consent, block, report, and age-gate behavior did not regress
+- [ ] Group rooms enforce the five-person cap and authorize every participant
+- [ ] Date mode uses only opt-in profile fields and never exposes a score
+- [ ] The new behavior was driven by a test written before the implementation
 
 ## Gates and evidence
 
