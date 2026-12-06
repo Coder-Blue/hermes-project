@@ -6,6 +6,9 @@ node_modules/
 dist/
 .env
 
+# Graphify generated context
+graphify-out/
+
 # User-specific files
 *.rsuser
 *.suo
