@@ -24,8 +24,8 @@
 - Model alternatives with discriminated unions. Use an exhaustive `switch` with
   a `never` check for closed sets.
 - Keep randomness and time explicit. Pass a `Clock` and an `Rng` or seed.
-- Keep I/O at the edges. Domain code does not import Hono, database clients,
-  Redis, or WebSocket types.
+- Keep I/O at the edges. Domain code does not import Hono, the Firebase Admin
+  SDK, or WebSocket types.
 - Factories may close over a handle only where a library requires it. Return a
   plain controller object.
 
@@ -110,7 +110,14 @@
 - Blocking is immediate and bidirectional.
 - Reports contain only what the reporter can see and chose to submit.
 - Age-gate logic and suspected-minor handling are release blockers.
-- Use parameterized SQL. Never build SQL with string concatenation.
+- Use the Firebase Admin SDK only in repositories and services. Never ship a
+  service account or admin credential in the Windows client.
+- Treat Firestore document ids and Realtime Database paths as external input.
+  Resolve the user from the token, then authorize the document or path.
+- Deny direct client writes by default. Keep Firestore and Realtime Database
+  security rules in the repository and test them with the emulator.
+- Use Firestore transactions or batched writes for friendship, decision, and
+  block transitions. Never build a check-then-write race.
 - Rate-limit auth, queue join, decision, message send, and report creation.
 
 ## Comments and formatting

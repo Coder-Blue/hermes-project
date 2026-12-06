@@ -13,7 +13,8 @@ disagree, fix the code or write an ADR; do not quietly rewrite the brief.
 - Windows client: .NET 10, C# 14, WinForms, WebView2 media surface.
 - Backend: Node.js 24, TypeScript, Hono, `@hono/node-server`.
 - Validation: Valibot at every server boundary. Do not add Zod.
-- Data: PostgreSQL and Redis are planned; no database is wired yet.
+- Data: Firebase is planned (Firestore primary, Realtime Database for presence
+  and queue); no database is wired yet.
 - Realtime: Hono WebSocket signaling, WebRTC media, TURN fallback.
 - Tests: Vitest for the server; xUnit when the first client test project lands.
 - Lint: oxlint with vendored anti-slop rules, oxfmt, `dotnet format`, analyzers.
@@ -68,7 +69,7 @@ apps/server/
   src/domain/             planned pure matching, connect, and safety rules
   src/services/           planned use cases and orchestration
   src/realtime/           planned queue, presence, and signaling
-  src/repositories/       planned PostgreSQL and Redis adapters
+  src/repositories/       planned Firebase adapters
   src/lib/                planned config, errors, logging, validation
 ```
 
@@ -80,9 +81,9 @@ services -> repositories
 realtime -> services -> domain
 ```
 
-`domain/` must stay pure: no Hono context, no database client, no Redis, no
-WebSocket object, no `Date.now`, and no `Math.random`. Pass a clock and a seeded
-or injected random source when behavior depends on time or chance.
+`domain/` must stay pure: no Hono context, no Firebase Admin SDK, no WebSocket
+object, no `Date.now`, and no `Math.random`. Pass a clock and a seeded or
+injected random source when behavior depends on time or chance.
 
 The server is the source of truth for queue, Spark, reveal, connect, friendship,
 block, and message state. The client renders server state and never invents a
@@ -121,6 +122,14 @@ key.
 - Keep Hono handlers thin: parse and validate, call a service, map the result
   to a response.
 - Keep I/O at the edges. Domain functions receive data and return data.
+- The Firebase Admin SDK is server-only. Never ship a service account or admin
+  credential in the Windows client. Client access goes through the API or
+  tightly scoped security rules.
+- Treat Firestore document ids and Realtime Database paths as external input.
+  Resolve the user from the token, then authorize the document or path against
+  that user.
+- Use Firestore transactions or batched writes for friendship creation, connect
+  decisions, and block transitions. Do not use a read-then-write race.
 - Use `crypto.randomUUID()` for request and idempotency ids, not ad hoc strings.
 - Never use `any`. If a cast is genuinely safe, add a `SAFETY:` comment that
   states the checked invariant.

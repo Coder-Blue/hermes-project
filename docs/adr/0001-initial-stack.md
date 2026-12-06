@@ -24,7 +24,9 @@ Keep the split:
   friendship, chat, reports, and signaling.
 - **Media:** WebRTC for audio and video, with a WebView2 media surface inside
   the WinForms client. See ADR 0002.
-- **Data:** PostgreSQL for durable records and Redis for queue and presence.
+- **Data:** Firebase as the primary data platform: Firestore for durable
+  records, Realtime Database for queue and presence, Firebase Auth for phone and
+  email identity, and Cloud Storage for avatars. See ADR 0003.
 - **Validation:** Valibot at server boundaries.
 - **Tests:** Vitest for the server; xUnit for the client when the first test
   project lands.
@@ -47,6 +49,8 @@ Keep the split:
 - Two toolchains, two dependency graphs, and two lint commands.
 - The API contract needs an explicit OpenAPI or equivalent artifact so the C#
   client and TypeScript server do not drift.
+- Firebase introduces vendor lock-in, Firestore query and index constraints, and
+  a security-rules surface that must be tested. See ADR 0003.
 - Long-lived WebSocket signaling may not fit a serverless runtime. Choose a
   runtime that supports persistent connections, or split signaling into a
   dedicated service.
@@ -60,6 +64,8 @@ Keep the split:
   desktop footprint and a weaker native Windows story.
 - **ASP.NET Core with SignalR:** one language across client and server, but a
   larger server surface and a different hiring profile.
+- **PostgreSQL and Redis:** stronger relational modeling and queue primitives,
+  but more operational work than the team wants for the first release.
 - **Fully web app:** fastest to ship, but it does not meet the native Windows
   client requirement.
 
@@ -67,4 +73,5 @@ Keep the split:
 
 - Define the API contract format before the first client integration.
 - Choose the signaling runtime before the first multi-user test.
-- Record the database and Redis adapters in a separate ADR when they land.
+- Record Firestore collections, Realtime Database paths, and security rules in
+  ADR 0003 before the first data slice.

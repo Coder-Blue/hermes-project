@@ -37,20 +37,20 @@ friendship, one-to-one chat, and call-back loop.
 
 ## Stack
 
-| Area               | Technology                                                   |
-| ------------------ | ------------------------------------------------------------ |
-| Windows client     | .NET 10, C# 14, WinForms, WebView2 media surface             |
-| Backend            | Node.js 24, TypeScript, Hono, `@hono/node-server`            |
-| Realtime           | Hono WebSocket signaling, WebRTC media, TURN fallback        |
-| Data               | PostgreSQL for durable records, Redis for queue and presence |
-| Validation         | Valibot at every server boundary                             |
-| Client HTTP        | `HttpClient` and `System.Text.Json` source generation        |
-| Backend tests      | Vitest                                                       |
-| Client tests       | xUnit when the first test project lands                      |
-| TypeScript tooling | oxlint, oxfmt, vendored anti-slop rules                      |
-| C# tooling         | `dotnet format`, analyzers, warnings as errors               |
-| Git hooks          | Lefthook                                                     |
-| Agent context      | Graphify, Context7, shared skills in `.agents/skills`        |
+| Area               | Technology                                                             |
+| ------------------ | ---------------------------------------------------------------------- |
+| Windows client     | .NET 10, C# 14, WinForms, WebView2 media surface                       |
+| Backend            | Node.js 24, TypeScript, Hono, `@hono/node-server`                      |
+| Realtime           | Hono WebSocket signaling, WebRTC media, TURN fallback                  |
+| Data               | Firebase (Firestore primary, Realtime Database for presence and queue) |
+| Validation         | Valibot at every server boundary                                       |
+| Client HTTP        | `HttpClient` and `System.Text.Json` source generation                  |
+| Backend tests      | Vitest                                                                 |
+| Client tests       | xUnit when the first test project lands                                |
+| TypeScript tooling | oxlint, oxfmt, vendored anti-slop rules                                |
+| C# tooling         | `dotnet format`, analyzers, warnings as errors                         |
+| Git hooks          | Lefthook                                                               |
+| Agent context      | Graphify, Context7, shared skills in `.agents/skills`                  |
 
 The stack is deliberately boring. The interesting problem is trust between
 strangers, not a novel framework.
@@ -81,6 +81,11 @@ tools/oxlint/anti-slop/   vendored anti-slop Oxlint plugin
 ```
 
 ## Quick start
+
+The root `package.json` is a private tooling manifest for oxlint, oxfmt,
+Lefthook, and repository scripts. It is not a runtime dependency of the .NET
+client or the Hono server. The server keeps its own `apps/server/package.json`
+and lockfile so it can deploy independently.
 
 Prerequisites:
 

@@ -16,9 +16,9 @@ The repository is an initial scaffold:
   file and emoji checks, and the lint workflows.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
-There is no database, authentication, matchmaking, WebRTC signaling, chat, or
-product UI yet. Treat every planned path below as a contract, not as code that
-already exists.
+There is no Firebase project, authentication, matchmaking, WebRTC signaling,
+chat, or product UI yet. Treat every planned path below as a contract, not as
+code that already exists.
 
 ## Runtime shape
 
@@ -33,7 +33,7 @@ Hono server (Node.js 24)
   -> routes: validate, authorize, call a service
   -> services: orchestrate domain rules, repositories, and realtime
   -> domain: pure state transitions and invariants
-  -> repositories: PostgreSQL durable state, Redis queue and presence
+  -> repositories: Firebase Firestore durable state, Realtime Database queue and presence
   -> realtime: WebSocket sessions and signaling relay
 ```
 
@@ -64,6 +64,7 @@ docs/
   adr/
     0001-initial-stack.md
     0002-media-surface.md
+    0003-firebase-data-platform.md
   DEVELOPMENT.md
   GITHUB.md
   VERIFICATION.md
@@ -112,7 +113,7 @@ Planned route groups:
 
 ### `src/domain/`
 
-Pure TypeScript. No Hono context, no database, no Redis, no WebSocket, no
+Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
 Planned modules:
@@ -139,8 +140,11 @@ events. They must be idempotent where a retry is possible.
 
 ### `src/repositories/`
 
-Adapters for PostgreSQL and Redis. Keep SQL and key design here, not in routes
-or domain. Every repository method takes an explicit client or transaction.
+Adapters for Firebase. Keep Firestore collection paths, Realtime Database
+paths, security-rule assumptions, and emulator setup here, not in routes or
+domain. Every repository method takes an explicit Firebase client or
+transaction. The Admin SDK is server-only; the Windows client never receives a
+service account.
 
 ### `src/realtime/`
 
@@ -176,9 +180,14 @@ documented message contract. See `docs/adr/0002-media-surface.md`.
 
 ## Data model
 
-Planned tables:
+Firebase is the primary data platform. Firestore owns durable records;
+Realtime Database owns ephemeral queue and presence state; Firebase Auth owns
+phone and email identity; Cloud Storage owns avatars. See
+`docs/adr/0003-firebase-data-platform.md`.
 
-| Table             | Key fields                                                            |
+Planned Firestore collections:
+
+| Collection        | Key fields                                                            |
 | ----------------- | --------------------------------------------------------------------- |
 | `users`           | id, phone or email hash, age_verified_at, status, created_at          |
 | `profiles`        | user_id, display_name, bio, avatar_key, languages, interests          |
@@ -191,8 +200,14 @@ Planned tables:
 | `messages`        | id, conversation_id, sender_id, body, sent_at, delivered_at, read_at  |
 | `reports`         | id, reporter_id, reported_id, spark_id, category, description, status |
 
-Use a canonical ordering for friendship pairs so a pair has one row. Make
-friendship creation a unique constraint, not a check-then-insert race.
+Use a canonical ordering for friendship pairs so a pair has one document. Make
+friendship creation a transaction with a deterministic document id, not a
+check-then-insert race. Keep message history in a subcollection with a stable
+ordering field. Add composite indexes for the queries the client actually
+runs; do not scan a collection in application code.
+
+Realtime Database paths are limited to queue entries, presence leases, and
+short-lived signaling metadata. Durable history never lives there.
 
 ## State machines
 
@@ -255,6 +270,11 @@ WinForms dependencies.
 
 ## Known risks
 
+- Firestore document design is the main data risk. Avoid unbounded arrays,
+  hot single documents, and collection scans; model messages as a subcollection
+  and queue state in Realtime Database.
+- Security rules are production code. Deny direct client writes by default and
+  cover them with emulator tests before launch.
 - WebRTC in a WinForms host is the highest technical risk. The WebView2 media
   surface is the mitigation; validate it in the first vertical slice.
 - Serverless platforms may not support long-lived WebSocket signaling. Choose a

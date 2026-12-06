@@ -16,7 +16,7 @@ Closes #
 
 ## Layer check
 
-- [ ] `apps/server/src/domain` stays pure and free of Hono, database, Redis, and WebSocket types
+- [ ] `apps/server/src/domain` stays pure and free of Hono, Firebase Admin SDK, and WebSocket types
 - [ ] Routes validate input and call a service; no business rules in handlers
 - [ ] No new file over 500 lines
 - [ ] User-facing copy is Vietnamese and colocated with its view

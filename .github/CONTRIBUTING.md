@@ -101,10 +101,9 @@ services -> repositories
 realtime -> services -> domain
 ```
 
-`apps/server/src/domain` is pure: no Hono context, database client, Redis,
-WebSocket object, `Date.now`, or `Math.random`. Pass a clock and an injected
-random source. The client keeps network and WinForms types out of its domain
-models.
+`apps/server/src/domain` is pure: no Hono context, Firebase Admin SDK, or
+WebSocket object. Pass a clock and an injected random source. The client keeps
+network and WinForms types out of its domain models.
 
 ## User-facing copy
 

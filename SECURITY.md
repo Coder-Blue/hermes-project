@@ -53,12 +53,22 @@ server compromise:
 
 ### Data
 
-- PostgreSQL for durable records, Redis for queue and presence.
-- Parameterized SQL only.
+- Firebase is the primary data platform: Firestore for durable records,
+  Realtime Database for queue and presence, Firebase Auth for phone and email
+  identity, and Cloud Storage for avatars.
+- The Firebase Admin SDK and service-account credentials are server-only. Never
+  embed them in the Windows client.
+- Deny direct client writes by default in Firestore and Realtime Database
+  security rules. Allow only the narrow reads and writes the client truly needs.
+- Enforce App Check on client-facing Firebase services.
+- Validate ownership on the server as well as in security rules. A rule mistake
+  must not become an authorization bypass.
 - Message bodies, tokens, SDP, ICE candidates, and media are never logged.
 - Reports are visible only to the reporter and the moderation role.
 - Define a retention period for reports and blocked-pair metadata before
   launch. Do not keep data because it is convenient.
+- Use Firestore transactions or batched writes for friendship, decision, and
+  block transitions.
 
 ### Client
 

@@ -185,19 +185,48 @@ and `AGENT_DIRECTORY.md` if the routing changes.
 The server currently reads only `PORT`. The planned configuration surface is
 documented here so it is not invented ad hoc:
 
-| Variable             | Purpose                             |
-| -------------------- | ----------------------------------- |
-| `PORT`               | local HTTP port, default `3000`     |
-| `DATABASE_URL`       | PostgreSQL connection string        |
-| `REDIS_URL`          | Redis connection string             |
-| `JWT_ACCESS_SECRET`  | access token signing key            |
-| `JWT_REFRESH_SECRET` | refresh token signing key           |
-| `TURN_URL`           | TURN server URL                     |
-| `TURN_SECRET`        | short-lived TURN credential secret  |
-| `LOG_LEVEL`          | `debug`, `info`, `warn`, or `error` |
+| Variable                          | Purpose                                                    |
+| --------------------------------- | ---------------------------------------------------------- |
+| `PORT`                            | local HTTP port, default `3000`                            |
+| `FIREBASE_PROJECT_ID`             | Firebase project id                                        |
+| `GOOGLE_APPLICATION_CREDENTIALS`  | local path to a service-account JSON file, never committed |
+| `FIREBASE_STORAGE_BUCKET`         | Cloud Storage bucket for avatars                           |
+| `FIREBASE_AUTH_EMULATOR_HOST`     | Auth emulator host when running locally                    |
+| `FIRESTORE_EMULATOR_HOST`         | Firestore emulator host when running locally               |
+| `FIREBASE_DATABASE_EMULATOR_HOST` | Realtime Database emulator host when running locally       |
+| `JWT_ACCESS_SECRET`               | access token signing key                                   |
+| `JWT_REFRESH_SECRET`              | refresh token signing key                                  |
+| `TURN_URL`                        | TURN server URL                                            |
+| `TURN_SECRET`                     | short-lived TURN credential secret                         |
+| `LOG_LEVEL`                       | `debug`, `info`, `warn`, or `error`                        |
 
 Never commit a real value. Use a local `.env` file that is ignored by Git, or a
-secret store in deployment.
+secret store in deployment. The Firebase Admin SDK and service account are
+server-only; do not add them to the Windows client.
+
+## Firebase
+
+Firebase is the primary data platform:
+
+- Firestore for durable records;
+- Realtime Database for queue entries, presence leases, and short-lived
+  signaling metadata;
+- Firebase Auth for phone and email identity;
+- Cloud Storage for avatars;
+- App Check on client-facing services.
+
+Local development uses the Firebase Emulator Suite. Install the Firebase CLI,
+start the emulators, and point the server at them with the emulator environment
+variables above. Security rules are production code: keep them in the
+repository and test them against the emulator before changing client access.
+
+The Windows client never receives a service account. It calls the Hono API, or
+uses tightly scoped Firebase client access governed by security rules and App
+Check. Durable reads and writes go through the server.
+
+Root `package.json` is only the private tooling manifest. It does not make the
+.NET client depend on Node, and the Hono server keeps its own manifest and
+lockfile.
 
 ## Troubleshooting
 

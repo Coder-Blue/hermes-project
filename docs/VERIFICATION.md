@@ -42,8 +42,8 @@ All matched files use the correct format.
 $ tsc -p tsconfig.json --noEmit
 EXIT 0
 
-Line budget: OK (35 owned files at or below 500 lines)
-Emoji audit: OK (52 text files scanned)
+Line budget: OK (36 owned files at or below 500 lines)
+Emoji audit: OK (53 text files scanned)
 ```
 
 ## Server tests and build

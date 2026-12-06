@@ -21,4 +21,5 @@ Keep a Changelog and the project uses Conventional Commits.
 - Graphify integration for OpenCode, Codex, and Antigravity.
 - Shared skill set for architecture, TypeScript, Hono, WinForms, modern C#,
   UI polish, review, and documentation.
-- Architecture decision records for the initial stack and the media surface.
+- Architecture decision records for the initial stack, the media surface, and
+  the Firebase data platform.
