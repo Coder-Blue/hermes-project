@@ -1,0 +1,13 @@
+# Graphify indexes application source, not installed tooling or output.
+node_modules
+apps/server/node_modules
+apps/server/dist
+apps/client/bin
+apps/client/obj
+apps/client/.vs
+coverage
+graphify-out
+.agents/skills
+.opencode/skills
+.codex/skills
+tools/oxlint/anti-slop
