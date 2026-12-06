@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/Coder-Blue/hermes-project/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue.
+  - name: Development guide
+    url: https://github.com/Coder-Blue/hermes-project/blob/main/docs/DEVELOPMENT.md
+    about: Local setup, commands, Graphify, skills, and troubleshooting.
