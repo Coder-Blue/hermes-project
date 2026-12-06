@@ -1,0 +1,74 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    groups:
+      lint-and-hooks:
+        patterns:
+          - "oxlint"
+          - "oxfmt"
+          - "@oxlint/*"
+          - "lefthook"
+    labels:
+      - deps
+    commit-message:
+      prefix: "build(deps)"
+
+  - package-ecosystem: npm
+    directory: /apps/server
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    groups:
+      hono-and-runtime:
+        patterns:
+          - "hono"
+          - "@hono/*"
+      typescript-tooling:
+        patterns:
+          - "typescript"
+          - "tsx"
+          - "@types/node"
+          - "vitest"
+    labels:
+      - deps
+    commit-message:
+      prefix: "build(deps)"
+
+  - package-ecosystem: nuget
+    directory: /apps/client
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    groups:
+      dotnet:
+        patterns:
+          - "*"
+    labels:
+      - deps
+    commit-message:
+      prefix: "build(deps)"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Ho_Chi_Minh
+    labels:
+      - ci
+    commit-message:
+      prefix: "ci(deps)"

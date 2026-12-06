@@ -1,0 +1,40 @@
+name: csharp-lint
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: csharp-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: csharp-lint
+    runs-on: windows-latest
+    environment:
+      name: C# Lint
+      url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Use .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore the client
+        run: dotnet restore apps/client/client.csproj
+
+      - name: Verify formatting with dotnet format
+        run: dotnet format apps/client/client.csproj --verify-no-changes --no-restore --verbosity minimal
+
+      - name: Build with warnings as errors
+        run: dotnet build apps/client/client.csproj --no-restore -warnaserror
