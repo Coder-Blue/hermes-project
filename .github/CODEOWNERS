@@ -1,0 +1,19 @@
+# Repository owners receive review requests for every change.
+* @Coder-Blue
+
+# Server contracts and realtime behavior.
+apps/server/ @Coder-Blue
+
+# Windows client and media bridge.
+apps/client/ @Coder-Blue
+
+# Workflows, templates, and dependency automation.
+.github/ @Coder-Blue
+
+# Product and agent documentation.
+docs/ @Coder-Blue
+AGENTS.md @Coder-Blue
+AGENT_DIRECTORY.md @Coder-Blue
+CODEBASE.md @Coder-Blue
+CODING_CONVENTION.md @Coder-Blue
+TARGET.md @Coder-Blue

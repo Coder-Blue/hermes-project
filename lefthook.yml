@@ -1,0 +1,31 @@
+# Local gates. CI repeats the lint gates on every pull request.
+min_version: 2.3.1
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: ts-lint
+      glob: "apps/server/**/*.{ts,json}"
+      run: pnpm exec oxlint {staged_files}
+
+    - name: ts-format
+      glob: "apps/server/**/*.{ts,json}"
+      run: pnpm exec oxfmt --check {staged_files}
+
+    - name: csharp-format
+      glob: "*.cs"
+      run: dotnet format apps/client/client.csproj --verify-no-changes --verbosity minimal
+
+    - name: file-budget
+      run: pnpm check:lines
+
+    - name: emoji
+      run: pnpm check:emoji
+
+pre-push:
+  jobs:
+    - name: quality
+      run: pnpm quality
+
+    - name: csharp-build
+      run: dotnet build apps/client/client.csproj -warnaserror

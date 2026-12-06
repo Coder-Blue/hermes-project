@@ -1,28 +1,27 @@
-Prerequisites:
+# Hermes server
 
-- [Vercel CLI](https://vercel.com/docs/cli) installed globally
+Hono API and realtime signaling service for the Hermes Windows client.
 
-To develop locally:
+Read the repository-level [README](../../README.md), [AGENTS.md](../../AGENTS.md),
+and [docs/DEVELOPMENT.md](../../docs/DEVELOPMENT.md) first.
 
-```
-npm install
-vc dev
-```
+## Local development
 
-```
-open http://localhost:3000
-```
-
-To build locally:
-
-```
-npm install
-vc build
+```bash
+pnpm install
+pnpm dev
 ```
 
-To deploy:
+The dev server listens on `http://localhost:3000`. `GET /health` returns a
+JSON readiness payload.
 
+## Verification
+
+```bash
+pnpm typecheck
+pnpm test
+pnpm build
 ```
-npm install
-vc deploy
-```
+
+Lint and formatting run from the repository root with `pnpm lint` and
+`pnpm format:check`.

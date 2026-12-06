@@ -1,0 +1,28 @@
+{
+  "name": "hermes-project",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hermes: random video connections that can become real friendships.",
+  "type": "module",
+  "scripts": {
+    "server:dev": "pnpm --dir apps/server dev",
+    "server:build": "pnpm --dir apps/server build",
+    "server:test": "pnpm --dir apps/server test",
+    "lint": "oxlint apps/server/src apps/server/*.ts",
+    "lint:fix": "oxlint --fix apps/server/src apps/server/*.ts",
+    "format": "oxfmt --write \"apps/server/**/*.{ts,json}\" \"*.json\" \"scripts/**/*.mjs\"",
+    "format:check": "oxfmt --check \"apps/server/**/*.{ts,json}\" \"*.json\" \"scripts/**/*.mjs\"",
+    "typecheck": "pnpm --dir apps/server typecheck",
+    "check:lines": "node scripts/check-lines.mjs",
+    "check:emoji": "node scripts/check-emoji.mjs",
+    "quality": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:lines && pnpm check:emoji",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.96.0",
+    "lefthook": "2.3.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0"
+  },
+  "packageManager": "pnpm@12.4.2"
+}
