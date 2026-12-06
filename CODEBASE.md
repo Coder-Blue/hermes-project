@@ -24,9 +24,9 @@ code that already exists.
 
 ```text
 Windows client (.NET 10 WinForms)
-  -> HTTPS JSON: auth, profile, queue, connect, friends, history
+  -> HTTPS JSON: auth, profile, queue, date mode, connect, friends, rooms, history
   -> WebSocket: queue, presence, signaling, chat events
-  -> WebRTC: audio and video, peer-to-peer with TURN fallback
+  -> WebRTC: 1:1 peer-to-peer or group SFU, with TURN fallback
   -> WebView2: camera and microphone media surface
 
 Hono server (Node.js 24)
@@ -34,7 +34,7 @@ Hono server (Node.js 24)
   -> services: orchestrate domain rules, repositories, and realtime
   -> domain: pure state transitions and invariants
   -> repositories: Firebase Firestore durable state, Realtime Database queue and presence
-  -> realtime: WebSocket sessions and signaling relay
+  -> realtime: WebSocket sessions, room membership, and signaling relay
 ```
 
 The server owns the state machine. The client may render optimistic UI for
@@ -65,6 +65,8 @@ docs/
     0001-initial-stack.md
     0002-media-surface.md
     0003-firebase-data-platform.md
+    0004-group-call-topology.md
+    0005-date-mode-matching.md
   DEVELOPMENT.md
   GITHUB.md
   VERIFICATION.md
@@ -104,7 +106,8 @@ Planned route groups:
 | --------- | ---------------------------------------------------------- |
 | `auth`    | phone or email challenge, session issue, refresh, revoke   |
 | `profile` | profile read and update, avatar upload intent, age gate    |
-| `spark`   | join queue, leave queue, current session, connect decision |
+| `spark`   | join queue, leave queue, current session, date mode, connect decision |
+| `rooms`   | create a room, join, leave, end, participant list          |
 | `friends` | list, remove, block, unblock, presence                     |
 | `chat`    | conversation list, message page, send, read receipt        |
 | `reports` | create report, list own reports                            |
@@ -124,6 +127,8 @@ Planned modules:
 | `decision.ts`     | private connect decisions and the mutual rule    |
 | `friendship.ts`   | creation, removal, block invariants              |
 | `matching.ts`     | eligibility, exclusions, cooldowns, pair history |
+| `date-matching.ts`| opt-in profile compatibility for 1:1 date mode   |
+| `room.ts`         | room state, membership, and the five-person cap  |
 | `moderation.ts`   | report categories, escalation, suspension rules  |
 | `conversation.ts` | message ordering, delivery and read state        |
 | `clock.ts`        | injected clock and decision windows              |
@@ -131,8 +136,9 @@ Planned modules:
 ### `src/services/`
 
 Use cases that combine domain rules with repositories and realtime effects.
-Examples: `joinQueue`, `openSpark`, `endSpark`, `submitDecision`,
-`sendMessage`, `blockUser`, `startDirectCall`.
+Examples: `joinQueue`, `openSpark`, `endSpark`, `matchDate`, `submitDecision`,
+`sendMessage`, `createRoom`, `joinRoom`, `leaveRoom`, `blockUser`,
+`startDirectCall`.
 
 Services are the only layer that writes to repositories or publishes realtime
 events. They must be idempotent where a retry is possible.
@@ -147,9 +153,9 @@ service account.
 
 ### `src/realtime/`
 
-WebSocket connection registry, presence, queue notifications, signaling relay,
-and chat fan-out. Validate every inbound frame with Valibot and authorize it
-against the user and Spark session.
+WebSocket connection registry, presence, queue notifications, room membership,
+SFU token issuance, signaling relay, and chat fan-out. Validate every inbound
+frame with Valibot and authorize it against the user, Spark session, or Room.
 
 ### `src/lib/`
 
@@ -174,8 +180,9 @@ designer-owned. Do not put product behavior in the designer file.
 
 The media surface is a WebView2 control. The native client owns navigation,
 chat, friendship, and settings; the embedded page owns camera and microphone
-capture and the WebRTC peer connection. The bridge between them is a narrow,
-documented message contract. See `docs/adr/0002-media-surface.md`.
+capture and both media paths: peer-to-peer for one-to-one Sparks and SFU for
+group Rooms. The bridge between them is a narrow, documented message contract.
+See `docs/adr/0002-media-surface.md` and `docs/adr/0004-group-call-topology.md`.
 
 ## Data model
 
@@ -189,10 +196,12 @@ Planned Firestore collections:
 | Collection        | Key fields                                                            |
 | ----------------- | --------------------------------------------------------------------- |
 | `users`           | id, phone or email hash, age_verified_at, status, created_at          |
-| `profiles`        | user_id, display_name, bio, avatar_key, languages, interests          |
+| `profiles`        | user_id, display_name, bio, avatar_key, languages, interests, date_mode_enabled, matchable_fields, date_preferences |
 | `sessions`        | id, user_id, refresh_hash, device, expires_at, revoked_at             |
 | `spark_sessions`  | id, user_a, user_b, state, started_at, ended_at                       |
 | `spark_decisions` | spark_id, user_id, decision, decided_at                               |
+| `rooms`           | id, owner_id, state, max_participants, created_at, ended_at           |
+| `room_participants` | room_id, user_id, joined_at, left_at, role                          |
 | `friendships`     | id, user_low, user_high, created_at, removed_at                       |
 | `blocks`          | blocker_id, blocked_id, created_at                                    |
 | `conversations`   | id, friendship_id, last_message_at                                    |
@@ -207,6 +216,14 @@ runs; do not scan a collection in application code.
 
 Realtime Database paths are limited to queue entries, presence leases, and
 short-lived signaling metadata. Durable history never lives there.
+
+Date mode keeps its opt-in flag, matchable field list, and explicit preferences
+on the profile. The matcher reads only those fields. It never infers a trait or
+writes a private score to a public document.
+
+Rooms and room participants are durable records. The server enforces the
+five-person cap and removes a blocked participant in the same transaction or
+realtime action that records the block.
 
 ## State machines
 
@@ -238,6 +255,32 @@ pending -> accepted
 A decision is private. The service may publish a friendship event only when
 both decisions are `accepted` and the friendship insert succeeds.
 
+### Room
+
+```text
+created -> active -> ended
+participant: invited -> joined -> left
+```
+
+Rules:
+
+- `active` requires at least two participants.
+- The server rejects a sixth participant with `ROOM_FULL`.
+- A block removes the blocked participant immediately and records the action.
+- `ended` is terminal and closes the media session and side chat.
+- A reconnect may rejoin an `active` room inside the grace window.
+
+### Date mode match
+
+```text
+idle -> searching -> matched -> active -> ended
+                 -> cancelled
+```
+
+A date match is still a one-to-one Spark. The server filters the queue by the
+user's explicit preferences, scores only the fields the user marked as
+matchable, and never sends a rejection reason to the other person.
+
 ## API conventions
 
 - JSON over HTTPS.
@@ -268,6 +311,10 @@ WinForms dependencies.
 
 ## Known risks
 
+- Group rooms need an SFU. Mesh works for a local three-person demo but not for
+  a reliable five-person call on typical home upload bandwidth.
+- Date mode can encode bias if it is allowed to infer traits. Restrict it to
+  explicit, user-editable fields and explicit preferences.
 - Firestore document design is the main data risk. Avoid unbounded arrays,
   hot single documents, and collection scans; model messages as a subcollection
   and queue state in Realtime Database.
