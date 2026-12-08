@@ -2,15 +2,11 @@ namespace client;
 
 internal static class Program
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
     [STAThread]
-    static void Main()
+    private static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
+        // ApplicationHighDpiMode=PerMonitorV2 in client.csproj configures Per-Monitor V2 inside Initialize().
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
+        Application.Run(new AuthForm());
     }
 }
