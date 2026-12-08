@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Reflection;
 
 using Svg;
 
@@ -10,6 +11,7 @@ namespace client.Helpers;
 public static class SvgIconHelper
 {
     private const string RelativeIconsDirectory = "Assets\\Icons";
+    private const string EmbeddedResourcePrefix = "client.Assets.Icons.";
 
     private static readonly ConcurrentDictionary<string, string> SvgSourceCache = new(StringComparer.OrdinalIgnoreCase);
 
@@ -34,27 +36,20 @@ public static class SvgIconHelper
 
     public static Bitmap? TryRenderIconForUi(string iconName, Color strokeColor, int pixelSize)
     {
-        // WinForms Designer runs outside the build output folder where SVG content files live.
-        if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+        try
         {
-            try
-            {
-                return RenderIcon(iconName, strokeColor, pixelSize);
-            }
-            catch (FileNotFoundException)
-            {
-                return null;
-            }
+            return RenderIcon(iconName, strokeColor, pixelSize);
         }
-
-        return RenderIcon(iconName, strokeColor, pixelSize);
+        catch (FileNotFoundException) when (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+        {
+            return null;
+        }
     }
 
     public static Bitmap RenderIcon(string iconName, Color strokeColor, int pixelSize, string? iconsDirectory = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pixelSize);
-        string iconPath = ResolveIconPath(iconName, iconsDirectory);
-        string svgXml = SvgSourceCache.GetOrAdd(iconPath, static path => File.ReadAllText(path));
+        string svgXml = LoadSvgSource(iconName, iconsDirectory);
 
         SvgDocument document = SvgDocument.FromSvg<SvgDocument>(svgXml)
             ?? throw new InvalidOperationException($"Failed to parse SVG icon '{iconName}'.");
@@ -83,7 +78,52 @@ public static class SvgIconHelper
         }
     }
 
-    private static string ResolveIconPath(string iconName, string? iconsDirectory)
+    private static string LoadSvgSource(string iconName, string? iconsDirectory)
+    {
+        string fileName = NormalizeIconFileName(iconName);
+        string baseDirectory = string.IsNullOrWhiteSpace(iconsDirectory)
+            ? Path.Combine(AppContext.BaseDirectory, RelativeIconsDirectory)
+            : iconsDirectory;
+        string fullPath = Path.Combine(baseDirectory, fileName);
+
+        if (File.Exists(fullPath))
+        {
+            return SvgSourceCache.GetOrAdd(fullPath, static path => File.ReadAllText(path));
+        }
+
+        // Visual Studio WinForms Designer shadow-copies client.dll without Content files;
+        // fall back to the embedded SVG resource bundled inside this assembly.
+        string resourceName = $"{EmbeddedResourcePrefix}{fileName}";
+        if (TryLoadEmbeddedSvg(resourceName, out string? embeddedXml))
+        {
+            return embeddedXml;
+        }
+
+        throw new FileNotFoundException($"SVG icon '{fileName}' was not found at '{fullPath}'.", fullPath);
+    }
+
+    private static bool TryLoadEmbeddedSvg(string resourceName, out string svgXml)
+    {
+        if (SvgSourceCache.TryGetValue(resourceName, out string? cached))
+        {
+            svgXml = cached;
+            return true;
+        }
+
+        Assembly assembly = typeof(SvgIconHelper).Assembly;
+        using Stream? stream = assembly.GetManifestResourceStream(resourceName);
+        if (stream is null)
+        {
+            svgXml = string.Empty;
+            return false;
+        }
+
+        using var reader = new StreamReader(stream);
+        svgXml = SvgSourceCache.GetOrAdd(resourceName, reader.ReadToEnd());
+        return true;
+    }
+
+    private static string NormalizeIconFileName(string iconName)
     {
         if (string.IsNullOrWhiteSpace(iconName))
         {
@@ -99,21 +139,9 @@ public static class SvgIconHelper
             throw new ArgumentException($"Invalid icon name '{iconName}'.", nameof(iconName));
         }
 
-        string fileName = trimmed.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
+        return trimmed.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
             ? trimmed
             : $"{trimmed}.svg";
-
-        string baseDirectory = string.IsNullOrWhiteSpace(iconsDirectory)
-            ? Path.Combine(AppContext.BaseDirectory, RelativeIconsDirectory)
-            : iconsDirectory;
-
-        string fullPath = Path.Combine(baseDirectory, fileName);
-        if (!File.Exists(fullPath))
-        {
-            throw new FileNotFoundException($"SVG icon '{fileName}' was not found at '{fullPath}'.", fullPath);
-        }
-
-        return fullPath;
     }
 
     private static void ApplyStrokeColor(SvgDocument document, Color strokeColor)

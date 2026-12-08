@@ -74,4 +74,20 @@ public sealed class SvgIconHelperTests
     {
         Assert.ThrowsAny<Exception>(() => SvgIconHelper.RenderIcon(iconName, Color.Black, 20));
     }
+
+    [Theory]
+    [InlineData("mail")]
+    [InlineData("lock")]
+    [InlineData("eye")]
+    [InlineData("eye-off")]
+    [InlineData("image")]
+    public void FallsBackToEmbeddedSvgWhenDesignerShadowDirectoryLacksContentFiles(string iconName)
+    {
+        string missingShadowDir = Path.Combine(Path.GetTempPath(), $"vs-designer-shadow-{Guid.NewGuid():N}");
+
+        using Bitmap bitmap = SvgIconHelper.RenderIcon(iconName, Color.FromArgb(0x5E, 0x92, 0xF3), 24, missingShadowDir);
+
+        Assert.Equal(24, bitmap.Width);
+        Assert.Equal(24, bitmap.Height);
+    }
 }

@@ -7,6 +7,7 @@ partial class AuthForm
     private client.Controls.AppShowcasePanel _showcasePanel;
     private Panel _dividerPanel;
     private client.Controls.DoubleBufferedPanel _contentHost;
+    private client.Views.LoginView _loginView;
 
     protected override void Dispose(bool disposing)
     {
@@ -29,8 +30,10 @@ partial class AuthForm
         _showcasePanel = new client.Controls.AppShowcasePanel();
         _dividerPanel = new Panel();
         _contentHost = new client.Controls.DoubleBufferedPanel();
+        _loginView = new client.Views.LoginView();
 
         _rootLayout.SuspendLayout();
+        _contentHost.SuspendLayout();
         SuspendLayout();
 
         // _showcasePanel
@@ -49,8 +52,20 @@ partial class AuthForm
         _dividerPanel.TabIndex = 1;
         _dividerPanel.TabStop = false;
 
+        // _loginView
+        _loginView.AutoScroll = true;
+        _loginView.BackColor = Color.White;
+        _loginView.Dock = DockStyle.Fill;
+        _loginView.Margin = new Padding(0);
+        _loginView.Name = "_loginView";
+        _loginView.TabIndex = 0;
+        _loginView.LoginSubmitted += HandleLoginSubmitted;
+        _loginView.ForgotPasswordClicked += HandleForgotPasswordClicked;
+        _loginView.CreateAccountClicked += HandleCreateAccountClicked;
+
         // _contentHost
         _contentHost.BackColor = Color.White;
+        _contentHost.Controls.Add(_loginView);
         _contentHost.Dock = DockStyle.Fill;
         _contentHost.Margin = new Padding(0);
         _contentHost.Name = "_contentHost";
@@ -87,6 +102,7 @@ partial class AuthForm
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Hermes";
 
+        _contentHost.ResumeLayout(false);
         _rootLayout.ResumeLayout(false);
         ResumeLayout(false);
     }

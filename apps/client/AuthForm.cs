@@ -8,7 +8,6 @@ namespace client;
 
 public sealed partial class AuthForm : MaterialForm
 {
-    private readonly LoginView _loginView;
     private bool _resourcesDisposed;
 
     public AuthForm()
@@ -28,12 +27,8 @@ public sealed partial class AuthForm : MaterialForm
         // TODO: Developer - assign app preview images here
         _showcasePanel.SetAppImages(primary: null, secondary: null, accent: null);
 
-        _loginView = new LoginView();
-        _loginView.LoginSubmitted += HandleLoginSubmitted;
-        _loginView.ForgotPasswordClicked += HandleForgotPasswordClicked;
-        _loginView.CreateAccountClicked += HandleCreateAccountClicked;
-
-        ShowContentView(_loginView);
+        CurrentContentView = _loginView;
+        AcceptButton = _loginView.PrimaryActionButton;
     }
 
     public event EventHandler<LoginSubmittedEventArgs>? LoginSubmitted;
