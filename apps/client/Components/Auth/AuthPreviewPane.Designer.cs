@@ -1,3 +1,4 @@
+using client.Core.Theme;
 using System.ComponentModel;
 
 namespace client.Components.Auth;
@@ -94,20 +95,20 @@ partial class AuthPreviewPane
         pnlBrandContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         pnlBrandContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        // pnlBrandMark (White rounded badge holding the Hermes video mark)
+        // pnlBrandMark holds the Hermes mark directly on the brand surface.
         pnlBrandMark.Anchor = AnchorStyles.None;
-        pnlBrandMark.BackColor = Color.White;
+        pnlBrandMark.BackColor = Color.FromArgb(67, 56, 202);
         pnlBrandMark.Controls.Add(picBrandMark);
         pnlBrandMark.Margin = new Padding(0, 0, 0, 28);
         pnlBrandMark.Name = "pnlBrandMark";
-        pnlBrandMark.Size = new Size(88, 88);
+        pnlBrandMark.Size = new Size(112, 112);
 
         // picBrandMark
-        picBrandMark.BackColor = Color.White;
+        picBrandMark.BackColor = Color.FromArgb(67, 56, 202);
         picBrandMark.Dock = DockStyle.Fill;
         picBrandMark.Margin = new Padding(0);
         picBrandMark.Name = "picBrandMark";
-        picBrandMark.SizeMode = PictureBoxSizeMode.CenterImage;
+        picBrandMark.SizeMode = PictureBoxSizeMode.Zoom;
         picBrandMark.TabIndex = 0;
         picBrandMark.TabStop = false;
 
@@ -115,7 +116,7 @@ partial class AuthPreviewPane
         lblBrandName.Anchor = AnchorStyles.None;
         lblBrandName.AutoSize = true;
         lblBrandName.BackColor = Color.FromArgb(67, 56, 202);
-        lblBrandName.Font = new Font("Segoe UI", 30F, FontStyle.Bold);
+        lblBrandName.Font = AppTypeface.Create(30F, FontStyle.Bold);
         lblBrandName.ForeColor = Color.White;
         lblBrandName.Margin = new Padding(0, 0, 0, 6);
         lblBrandName.Name = "lblBrandName";
@@ -127,7 +128,7 @@ partial class AuthPreviewPane
         lblBrandTagline.Anchor = AnchorStyles.None;
         lblBrandTagline.AutoSize = true;
         lblBrandTagline.BackColor = Color.FromArgb(67, 56, 202);
-        lblBrandTagline.Font = new Font("Segoe UI", 12F, FontStyle.Regular);
+        lblBrandTagline.Font = AppTypeface.Create(12F, FontStyle.Regular);
         lblBrandTagline.ForeColor = Color.FromArgb(224, 231, 255);
         lblBrandTagline.Margin = new Padding(0, 0, 0, 28);
         lblBrandTagline.MaximumSize = new Size(400, 0);
@@ -140,7 +141,7 @@ partial class AuthPreviewPane
         lblAgeNote.Anchor = AnchorStyles.None;
         lblAgeNote.AutoSize = true;
         lblAgeNote.BackColor = Color.FromArgb(67, 56, 202);
-        lblAgeNote.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+        lblAgeNote.Font = AppTypeface.Create(9F, FontStyle.Regular);
         lblAgeNote.ForeColor = Color.FromArgb(199, 210, 254);
         lblAgeNote.Margin = new Padding(0);
         lblAgeNote.Name = "lblAgeNote";

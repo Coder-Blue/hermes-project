@@ -12,7 +12,7 @@ The repository is an initial scaffold:
   entry point, and two request-level Vitest tests.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
   recovery, the main shell, rooms, chats, and friends list and request views,
-  with shared components, theme, validation helpers, and 116 xUnit tests under
+  with shared components, theme, validation helpers, and 119 xUnit tests under
   `apps/client/Tests`.
   It is formatted with `dotnet format` and built with warnings as errors.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
@@ -54,7 +54,15 @@ apps/
     client.csproj
     client.slnx
     Assets/
-      app.ico
+      Favicons/
+        hermes.ico
+        hermes-multi.ico
+        hermes.png
+        hermes.svg
+      Font/
+        BeVietnamPro-Bold.ttf
+        BeVietnamPro-Italic.ttf
+        BeVietnamPro-Regular.ttf
       Icons/*.svg
     Auth/
       Login/
@@ -76,6 +84,7 @@ apps/
         ButtonSurface.cs
       Dialogs/
         AppDialog.cs
+        DialogBackdrop.cs
       Feedback/
         EmptyStateView.cs
         EmptyStateView.Designer.cs
@@ -93,10 +102,12 @@ apps/
         MainNavBar.Designer.cs
         MainTab.cs
     Core/
+      BrandAssets.cs
       SvgIconHelper.cs
       Theme/
         AppFonts.cs
         AppPalette.cs
+        AppTypeface.cs
       Validation/
         AgeGate.cs
         InputValidation.cs
@@ -249,7 +260,8 @@ validation helpers.
 ### `Components/`
 
 React-style reusable UI. `Buttons/` and `Inputs/` own the rounded controls,
-`Dialogs/` owns the one modal (`MessageBox` is not used), `Feedback/` owns the
+`Dialogs/` owns the themed modal and its blurred, dimmed backdrop (`MessageBox`
+is not used), `Feedback/` owns the
 empty state, `Auth/` owns the shared brand pane, `Layouts/` owns the form base,
 card, and layout helpers, and `Navigation/` owns the icon navbar and `MainTab`.
 Screens compose these components; components never depend on a screen.
@@ -257,8 +269,10 @@ Screens compose these components; components never depend on a screen.
 ### `Core/`
 
 Shared data-free helpers: palette and font ownership (`Theme/`), SVG rendering
-(`SvgIconHelper`), and pure validation (`Validation/`). Forms and components may
-depend on Core; Core never depends on a form or component.
+(`SvgIconHelper`, the embedded Be Vietnam Pro typeface through `AppTypeface`, and
+the transparent vector brand mark through `BrandAssets`), and pure validation
+(`Validation/`). Forms and components may depend on Core; Core never depends on a
+form or component.
 
 ### `Auth/`
 

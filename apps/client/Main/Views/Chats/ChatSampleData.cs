@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using client.Core.Theme;
 
 namespace client.Main.Views.Chats;
 
@@ -320,7 +321,7 @@ internal static class ChatSampleData
         g.FillEllipse(bgBrush, 1, 1, size - 2, size - 2);
 
         float fontSize = Math.Max(8f, size * 0.34f);
-        using var font = new Font("Segoe UI Semibold", fontSize, FontStyle.Bold, GraphicsUnit.Pixel);
+        using var font = AppTypeface.Create(fontSize, FontStyle.Bold, GraphicsUnit.Pixel);
         using var textBrush = new SolidBrush(Color.White);
         using var format = new StringFormat
         {

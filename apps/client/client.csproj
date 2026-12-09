@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -7,7 +7,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\Favicons\hermes-multi.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,8 +22,14 @@
     <EmbeddedResource Include="Assets\Icons\*.svg">
       <LogicalName>client.Assets.Icons.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="Assets\app.ico">
-      <LogicalName>client.Assets.app.ico</LogicalName>
+    <EmbeddedResource Include="Assets\Font\*.ttf">
+      <LogicalName>client.Assets.Font.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Favicons\hermes-multi.ico">
+      <LogicalName>client.Assets.Favicons.hermes-multi.ico</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Favicons\hermes.svg">
+      <LogicalName>client.Assets.Favicons.hermes.svg</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 

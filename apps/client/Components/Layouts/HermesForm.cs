@@ -56,9 +56,32 @@ public abstract class HermesForm : MaterialForm
                 TextShade.WHITE);
 
         titleBarColor = isDateMode ? AppPalette.DateMode : AppPalette.Primary;
+        ApplyBrandControlFonts(this);
         if (IsHandleCreated)
         {
             ApplyTitleBarColor();
+        }
+    }
+
+    private static void ApplyBrandControlFonts(Control parent)
+    {
+        foreach (Control child in parent.Controls)
+        {
+            switch (child)
+            {
+                case MaterialComboBox:
+                    child.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
+                    break;
+                case MaterialTextBox2:
+                    child.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
+                    break;
+                case MaterialCheckbox:
+                case MaterialSwitch:
+                    child.Font = AppTypeface.Create(9.5F, FontStyle.Regular);
+                    break;
+            }
+
+            ApplyBrandControlFonts(child);
         }
     }
 
@@ -130,8 +153,8 @@ public abstract class HermesForm : MaterialForm
 
     private static Icon? LoadWindowIcon()
     {
-        using Stream? iconStream = typeof(HermesForm).Assembly.GetManifestResourceStream("client.Assets.app.ico");
-        return iconStream is null ? null : new Icon(iconStream);
+        using Stream? iconStream = typeof(HermesForm).Assembly.GetManifestResourceStream("client.Assets.Favicons.hermes-multi.ico");
+        return iconStream is null ? null : new Icon(iconStream, SystemInformation.SmallIconSize);
     }
 
     private static int ToColorRef(Color color) => color.R | (color.G << 8) | (color.B << 16);

@@ -1,3 +1,4 @@
+using client.Core.Theme;
 using System.ComponentModel;
 
 using client.Components.Buttons;
@@ -365,7 +366,7 @@ partial class RoomsView
         // lblReadySubtitle
         lblReadySubtitle.AutoSize = true;
         lblReadySubtitle.Dock = DockStyle.Fill;
-        lblReadySubtitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblReadySubtitle.Font = AppTypeface.Create(9.5F, FontStyle.Regular);
         lblReadySubtitle.ForeColor = Color.FromArgb(100, 116, 139);
         lblReadySubtitle.Margin = new Padding(0, 0, 0, 22);
         lblReadySubtitle.Name = "lblReadySubtitle";
