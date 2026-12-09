@@ -149,6 +149,9 @@ public partial class LoginForm : HermesForm
 
         lblError.Font = Fonts.Caption;
         lblError.ForeColor = AppPalette.Danger;
+
+        ControlLayout.KeepRoundedCorners(txtEmail, 10);
+        ControlLayout.KeepRoundedCorners(txtPassword, 10);
     }
 
     private void LoadSvgIcons()

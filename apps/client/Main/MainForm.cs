@@ -147,12 +147,12 @@ public partial class MainForm : HermesForm
     private void LoadSvgIcons()
     {
         // Replace the placeholder logo with the final Hermes image when it exists.
-        logoIcon = SvgIconHelper.LoadIcon("video.svg", 28, AppPalette.TextInverse);
-        roomsTabIcon = SvgIconHelper.LoadIcon("video.svg", 28, AppPalette.TextInverse);
-        chatsTabIcon = SvgIconHelper.LoadIcon("message-circle.svg", 28, AppPalette.TextInverse);
-        friendsTabIcon = SvgIconHelper.LoadIcon("users.svg", 28, AppPalette.TextInverse);
-        bellIcon = SvgIconHelper.LoadIcon("bell.svg", 24, AppPalette.TextInverse);
-        profileIcon = SvgIconHelper.LoadIcon("circle-user.svg", 24, AppPalette.TextInverse);
+        logoIcon = SvgIconHelper.LoadIcon("video.svg", 32, AppPalette.TextInverse);
+        roomsTabIcon = SvgIconHelper.LoadIcon("video.svg", 36, AppPalette.TextInverse);
+        chatsTabIcon = SvgIconHelper.LoadIcon("message-circle.svg", 36, AppPalette.TextInverse);
+        friendsTabIcon = SvgIconHelper.LoadIcon("users.svg", 36, AppPalette.TextInverse);
+        bellIcon = SvgIconHelper.LoadIcon("bell.svg", 28, AppPalette.TextInverse);
+        profileIcon = SvgIconHelper.LoadIcon("circle-user.svg", 30, AppPalette.TextInverse);
         menuUserIcon = SvgIconHelper.LoadIcon("user.svg", 16, AppPalette.DeviceIcon);
         menuSettingsIcon = SvgIconHelper.LoadIcon("settings.svg", 16, AppPalette.DeviceIcon);
         menuSignOutIcon = SvgIconHelper.LoadIcon("log-out.svg", 16, AppPalette.DeviceIcon);
