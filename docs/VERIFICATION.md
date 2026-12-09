@@ -145,6 +145,32 @@ The friends tests cover the two-column layout, search, sort, filter,
 alphabetical grouping, friend removal, request acceptance and recall, and the
 shared themed confirmation dialog.
 
+## Chat layout and icon polish
+
+```text
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.slnx -warnaserror
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+dotnet test apps/client/client.slnx --no-build
+Passed!  - Failed: 0, Passed: 115, Skipped: 0, Total: 115
+
+pnpm quality
+Line budget: OK (97 owned files at or below 500 lines)
+Emoji audit: OK (115 text files scanned)
+EXIT 0
+```
+
+The composer now centers the message input on the same axis as the attach,
+voice, emoji, and send buttons. Icon buttons carry rounded hit surfaces, the
+reply and voice banners reserve their own DPI-scaled space, and the message
+feed scrolls to a full row boundary instead of clipping a bubble under the
+pinned-message bar.
+
 ## Configuration validation
 
 Every JSON file below parses:

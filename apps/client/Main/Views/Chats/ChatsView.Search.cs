@@ -8,12 +8,24 @@ partial class ChatsView
         EnsureFonts();
 
         // Reply banner controls
-        lblReplyBannerTitle = new Label { Dock = DockStyle.Top, Height = 18, AutoEllipsis = true };
-        lblReplyBannerSnippet = new Label { Dock = DockStyle.Fill, AutoEllipsis = true };
+        pnlReplyBanner.Height = Scale(48);
+        lblReplyBannerTitle = new Label
+        {
+            Name = "lblReplyBannerTitle",
+            Dock = DockStyle.Top,
+            Height = Scale(22),
+            AutoEllipsis = true,
+        };
+        lblReplyBannerSnippet = new Label
+        {
+            Name = "lblReplyBannerSnippet",
+            Dock = DockStyle.Fill,
+            AutoEllipsis = true,
+        };
         btnCancelReply = new Button
         {
             Dock = DockStyle.Right,
-            Width = 30,
+            Width = Scale(36),
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand,
             Image = GetIcon("x"),
@@ -75,7 +87,9 @@ partial class ChatsView
             BackColor = Color.White,
         };
         btnCloseSearch.FlatAppearance.BorderSize = 0;
+        btnCloseSearch.FlatAppearance.MouseOverBackColor = QuickBtnBgColor;
         btnCloseSearch.Click += (_, _) => CloseChatSearch();
+        ControlLayout.KeepRoundedCorners(btnCloseSearch, 8);
         tipChats.SetToolTip(btnCloseSearch, "Đóng tìm kiếm");
 
         lblSearchTitle = new Label
@@ -149,7 +163,9 @@ partial class ChatsView
             BackColor = QuickBtnBgColor,
         };
         btnClearSearch.FlatAppearance.BorderSize = 0;
+        btnClearSearch.FlatAppearance.MouseOverBackColor = SelectedItemBgColor;
         btnClearSearch.Click += (_, _) => txtSearchMessages.Text = string.Empty;
+        ControlLayout.KeepRoundedCorners(btnClearSearch, 6);
 
         pnlSearchBox.Controls.Add(txtSearchMessages);
         pnlSearchBox.Controls.Add(picSearchIcon);
@@ -170,6 +186,11 @@ partial class ChatsView
         pnlChatSearch.Controls.Add(pnlSearchResults);
         pnlChatSearch.Controls.Add(pnlSearchHostRow);
         pnlChatSearch.Controls.Add(pnlSearchHeader);
+
+        pnlFeedTopMask = new Panel { BackColor = Color.White, Height = Scale(8) };
+        pnlChatArea.Controls.Add(pnlFeedTopMask);
+        pnlChatArea.Layout += (_, _) => PositionFeedTopMask();
+        PositionFeedTopMask();
     }
 
     internal void OpenChatSearch()

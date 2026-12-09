@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using client.Components.Dialogs;
+using client.Components.Layouts;
 using client.Core;
 
 namespace client.Main.Views.Chats;
@@ -30,6 +31,7 @@ public partial class ChatsView : UserControl
     private bool isRecordingVoice;
     private bool isRenderingFeed;
 
+    private Panel pnlFeedTopMask = null!;
     private Label lblReplyBannerTitle = null!;
     private Label lblReplyBannerSnippet = null!;
     private Button btnCancelReply = null!;
@@ -152,7 +154,7 @@ public partial class ChatsView : UserControl
         lblActiveChatName.BackColor = Color.White;
         lblActiveChatStatus.BackColor = Color.White;
         flpChatHeaderActions.BackColor = Color.White;
-        btnVideoCall.BackColor = Color.White;
+        btnVideoCall.BackColor = QuickBtnBgColor;
         btnVideoCall.FlatAppearance.MouseOverBackColor = QuickBtnBgColor;
         UpdateInfoButtonHighlight();
 
@@ -162,6 +164,11 @@ public partial class ChatsView : UserControl
 
         pnlMessageFeed.BackColor = Color.White;
         EnableVerticalOnlyScroll(pnlMessageFeed);
+        if (pnlFeedTopMask is not null)
+        {
+            pnlFeedTopMask.BackColor = Color.White;
+            PositionFeedTopMask();
+        }
 
         pnlReplyBanner.BackColor = SoftSurfaceColor;
         lblReplyBannerTitle.BackColor = SoftSurfaceColor;
@@ -174,10 +181,10 @@ public partial class ChatsView : UserControl
 
         pnlMessageInput.BackColor = Color.White;
         tblMessageInput.BackColor = Color.White;
-        btnAttach.BackColor = Color.White;
-        btnVoice.BackColor = isRecordingVoice ? Color.FromArgb(254, 226, 226) : Color.White;
-        btnEmoji.BackColor = Color.White;
-        btnSend.BackColor = Color.White;
+        btnAttach.BackColor = QuickBtnBgColor;
+        btnVoice.BackColor = isRecordingVoice ? Color.FromArgb(254, 226, 226) : QuickBtnBgColor;
+        btnEmoji.BackColor = QuickBtnBgColor;
+        btnSend.BackColor = QuickBtnBgColor;
 
         pnlChatInfo.BackColor = Color.White;
         pnlInfoDetails.BackColor = Color.White;
@@ -211,6 +218,7 @@ public partial class ChatsView : UserControl
         lblReplyBannerSnippet.ForeColor = MutedTextColor;
         lblVoiceRecording.Font = smallMutedFont;
         lblVoiceRecording.ForeColor = DangerRedColor;
+        ApplyRoundedIconButtons();
 
         pnlConversationList.Paint -= DrawRightBorder;
         pnlConversationList.Paint += DrawRightBorder;
@@ -245,46 +253,46 @@ public partial class ChatsView : UserControl
 
     private void LoadSvgIcons()
     {
-        AddIcon("search-muted", "search.svg", 20, MutedTextColor);
+        AddIcon("search-muted", "search.svg", 22, MutedTextColor);
         AddIcon("video", "video.svg", 26, PrimaryAccentColor);
         AddIcon("info", "info.svg", 26, PrimaryAccentColor);
-        AddIcon("pin-accent", "pin.svg", 20, PrimaryAccentColor);
+        AddIcon("pin-accent", "pin.svg", 22, PrimaryAccentColor);
         AddIcon("paperclip", "paperclip.svg", 24, PrimaryAccentColor);
         AddIcon("mic", "mic.svg", 24, PrimaryAccentColor);
         AddIcon("mic-red", "mic.svg", 24, DangerRedColor);
         AddIcon("smile-accent", "smile.svg", 24, PrimaryAccentColor);
         AddIcon("send", "send.svg", 24, PrimaryAccentColor);
         AddIcon("reply-small", "reply.svg", 20, MutedTextColor);
-        AddIcon("corner-reply", "corner-up-left.svg", 18, MutedTextColor);
+        AddIcon("corner-reply", "corner-up-left.svg", 20, MutedTextColor);
         AddIcon("smile-small", "smile.svg", 20, MutedTextColor);
-        AddIcon("more-vert", "more-vertical.svg", 20, MutedTextColor);
-        AddIcon("more-horiz", "more-horizontal.svg", 22, MutedTextColor);
-        AddIcon("play-white", "play.svg", 20, Color.White);
-        AddIcon("play-dark", "play.svg", 20, HeadingColor);
-        AddIcon("x", "x.svg", 20, MutedTextColor);
-        AddIcon("chevron-down", "chevron-down.svg", 20, MutedTextColor);
-        AddIcon("chevron-up", "chevron-up.svg", 20, MutedTextColor);
-        AddIcon("bell", "bell.svg", 22, HeadingColor);
-        AddIcon("bell-off", "bell-off.svg", 22, HeadingColor);
-        AddIcon("user", "user.svg", 22, HeadingColor);
-        AddIcon("search", "search.svg", 22, HeadingColor);
-        AddIcon("pin", "pin.svg", 20, HeadingColor);
-        AddIcon("pencil", "pencil.svg", 20, HeadingColor);
-        AddIcon("image", "image.svg", 20, HeadingColor);
-        AddIcon("palette", "palette.svg", 20, HeadingColor);
-        AddIcon("smile", "smile.svg", 20, HeadingColor);
-        AddIcon("type", "type.svg", 20, HeadingColor);
-        AddIcon("user-plus", "user-plus.svg", 20, HeadingColor);
-        AddIcon("file-text", "file-text.svg", 20, HeadingColor);
-        AddIcon("link", "link.svg", 20, HeadingColor);
-        AddIcon("shield", "shield.svg", 20, HeadingColor);
-        AddIcon("eye", "eye.svg", 20, HeadingColor);
-        AddIcon("lock", "lock.svg", 18, MutedTextColor);
-        AddIcon("lock-dark", "lock.svg", 20, HeadingColor);
-        AddIcon("circle-slash", "circle-slash.svg", 20, HeadingColor);
-        AddIcon("minus-circle", "minus-circle.svg", 20, HeadingColor);
-        AddIcon("alert-octagon", "alert-octagon.svg", 20, DangerRedColor);
-        AddIcon("log-out", "log-out.svg", 20, DangerRedColor);
+        AddIcon("more-vert", "more-vertical.svg", 22, MutedTextColor);
+        AddIcon("more-horiz", "more-horizontal.svg", 24, MutedTextColor);
+        AddIcon("play-white", "play.svg", 22, Color.White);
+        AddIcon("play-dark", "play.svg", 22, HeadingColor);
+        AddIcon("x", "x.svg", 22, MutedTextColor);
+        AddIcon("chevron-down", "chevron-down.svg", 30, MutedTextColor);
+        AddIcon("chevron-up", "chevron-up.svg", 30, MutedTextColor);
+        AddIcon("bell", "bell.svg", 24, HeadingColor);
+        AddIcon("bell-off", "bell-off.svg", 24, HeadingColor);
+        AddIcon("user", "user.svg", 24, HeadingColor);
+        AddIcon("search", "search.svg", 24, HeadingColor);
+        AddIcon("pin", "pin.svg", 22, HeadingColor);
+        AddIcon("pencil", "pencil.svg", 22, HeadingColor);
+        AddIcon("image", "image.svg", 22, HeadingColor);
+        AddIcon("palette", "palette.svg", 22, HeadingColor);
+        AddIcon("smile", "smile.svg", 22, HeadingColor);
+        AddIcon("type", "type.svg", 22, HeadingColor);
+        AddIcon("user-plus", "user-plus.svg", 22, HeadingColor);
+        AddIcon("file-text", "file-text.svg", 22, HeadingColor);
+        AddIcon("link", "link.svg", 22, HeadingColor);
+        AddIcon("shield", "shield.svg", 22, HeadingColor);
+        AddIcon("eye", "eye.svg", 22, HeadingColor);
+        AddIcon("lock", "lock.svg", 20, MutedTextColor);
+        AddIcon("lock-dark", "lock.svg", 22, HeadingColor);
+        AddIcon("circle-slash", "circle-slash.svg", 22, HeadingColor);
+        AddIcon("minus-circle", "minus-circle.svg", 22, HeadingColor);
+        AddIcon("alert-octagon", "alert-octagon.svg", 22, DangerRedColor);
+        AddIcon("log-out", "log-out.svg", 22, DangerRedColor);
 
         txtSearchChats.LeadingIcon = GetIcon("search-muted");
         btnVideoCall.Image = GetIcon("video");
@@ -348,8 +356,22 @@ public partial class ChatsView : UserControl
 
     private void UpdateInfoButtonHighlight()
     {
-        btnChatInfo.BackColor = pnlChatInfo.Visible ? SelectedItemBgColor : Color.White;
+        btnChatInfo.BackColor = pnlChatInfo.Visible ? SelectedItemBgColor : QuickBtnBgColor;
         btnChatInfo.FlatAppearance.MouseOverBackColor = SelectedItemBgColor;
+    }
+
+    private void ApplyRoundedIconButtons()
+    {
+        foreach (Button button in new[] { btnVideoCall, btnChatInfo, btnAttach, btnVoice, btnEmoji, btnSend })
+        {
+            button.FlatAppearance.MouseOverBackColor = SelectedItemBgColor;
+            button.FlatAppearance.MouseDownBackColor = Color.FromArgb(224, 231, 255);
+            ControlLayout.KeepRoundedCorners(button, 12);
+        }
+
+        btnCancelReply.FlatAppearance.MouseOverBackColor = QuickBtnBgColor;
+        btnCancelReply.FlatAppearance.MouseDownBackColor = SelectedItemBgColor;
+        ControlLayout.KeepRoundedCorners(btnCancelReply, 8);
     }
 
     private void DrawBottomBorder(object? sender, PaintEventArgs e)

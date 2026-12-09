@@ -100,6 +100,7 @@ partial class ChatsView
         pnlMessageFeed.SuspendLayout();
         try
         {
+            pnlMessageFeed.AutoScrollPosition = new Point(0, 0);
             ClearPanelControls(pnlMessageFeed);
             messageRowLookup.Clear();
 
@@ -121,17 +122,17 @@ partial class ChatsView
                         BackColor = Color.White,
                         TextAlign = ContentAlignment.MiddleCenter,
                         Location = new Point(16, y),
-                        Size = new Size(feedWidth, 20),
+                        Size = new Size(feedWidth, Scale(24)),
                     };
                     pnlMessageFeed.Controls.Add(lblTime);
-                    y += 26;
+                    y += Scale(28);
                 }
 
                 Panel rowPanel = CreateMessageRowPanel(msg, feedWidth, maxBubbleWidth, ReferenceEquals(msg, lastOutgoing));
                 rowPanel.Location = new Point(16, y);
                 pnlMessageFeed.Controls.Add(rowPanel);
                 messageRowLookup[msg.Id] = rowPanel;
-                y += rowPanel.Height + 6;
+                y += rowPanel.Height + Scale(2);
             }
 
             pnlMessageFeed.AutoScrollMinSize = new Size(0, y + 12);
@@ -148,9 +149,9 @@ partial class ChatsView
     private Panel CreateMessageRowPanel(ChatMessage msg, int feedWidth, int maxBubbleWidth, bool showDeliveryStatus)
     {
         var rowPanel = new Panel { Width = feedWidth, BackColor = Color.White };
-        const int avatarSize = 28;
-        int incomingLeft = avatarSize + 8;
-        int y = 0;
+        int avatarSize = Scale(30);
+        int incomingLeft = avatarSize + Scale(8);
+        int y = Scale(4);
 
         if (!msg.IsOutgoing && activeConversation.IsGroup)
         {
@@ -223,8 +224,7 @@ partial class ChatsView
                 ControlLayout.ApplyRoundedCorners(pnlQuote, 12);
                 pnlQuote.Location = new Point(msg.IsOutgoing ? Math.Max(0, feedWidth - pnlQuote.Width) : incomingLeft, y);
                 rowPanel.Controls.Add(pnlQuote);
-                // Tuck closely above the main reply bubble (slight 6px overlap)
-                y += pnlQuote.Height - 6;
+                y += pnlQuote.Height + Scale(4);
             }
         }
 
@@ -249,10 +249,20 @@ partial class ChatsView
 
         // Hover Action Bar right next to the message bubble (left for outgoing, right for incoming)
         FlowLayoutPanel actionBar = CreateHoverActionBar(msg);
-        int actionX = msg.IsOutgoing
-            ? Math.Max(0, bubble.Left - actionBar.Width - 6)
-            : Math.Min(feedWidth - actionBar.Width, bubble.Right + 6);
-        actionBar.Location = new Point(actionX, y + Math.Max(0, (bubble.Height - actionBar.Height) / 2));
+        int actionGap = Scale(6);
+        int actionX = msg.IsOutgoing ? bubble.Left - actionBar.Width - actionGap : bubble.Right + actionGap;
+        int actionY = y + Math.Max(0, (bubble.Height - actionBar.Height) / 2);
+        if (actionX < 0 || actionX + actionBar.Width > feedWidth)
+        {
+            actionX = msg.IsOutgoing ? bubble.Left : Math.Max(0, bubble.Right - actionBar.Width);
+            actionY = y - actionBar.Height - Scale(2);
+            if (actionY < 0)
+            {
+                actionY = y + bubble.Height + Scale(2);
+            }
+        }
+
+        actionBar.Location = new Point(actionX, actionY);
         actionBar.Visible = false;
         rowPanel.Controls.Add(actionBar);
         actionBar.BringToFront();
@@ -391,6 +401,8 @@ partial class ChatsView
         };
         btn.FlatAppearance.BorderSize = 0;
         btn.FlatAppearance.MouseOverBackColor = QuickBtnBgColor;
+        btn.FlatAppearance.MouseDownBackColor = SelectedItemBgColor;
+        ControlLayout.KeepRoundedCorners(btn, 8);
         tipChats.SetToolTip(btn, tooltip);
         btn.Click += (_, _) => onClick();
         return btn;
@@ -460,34 +472,4 @@ partial class ChatsView
         }
     }
 
-    private void ScrollFeedToBottom()
-    {
-        if (pnlMessageFeed.VerticalScroll.Visible)
-        {
-            pnlMessageFeed.AutoScrollPosition = new Point(0, pnlMessageFeed.VerticalScroll.Maximum);
-        }
-    }
-
-    private void ScrollToAndHighlightMessage(string messageId)
-    {
-        if (!messageRowLookup.TryGetValue(messageId, out Control? row))
-        {
-            return;
-        }
-
-        pnlMessageFeed.ScrollControlIntoView(row);
-        row.BackColor = HighlightRowBgColor;
-
-        var timer = new System.Windows.Forms.Timer { Interval = 1400 };
-        timer.Tick += (_, _) =>
-        {
-            timer.Stop();
-            timer.Dispose();
-            if (!row.IsDisposed)
-            {
-                row.BackColor = Color.White;
-            }
-        };
-        timer.Start();
-    }
 }
