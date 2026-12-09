@@ -16,19 +16,17 @@ partial class FriendsView
             {
                 Name = $"pnlNav{section}",
                 Dock = DockStyle.Top,
-                Height = Scale(46),
+                Height = Scale(50),
                 BackColor = Color.White,
                 Cursor = Cursors.Hand,
-                Padding = new Padding(Scale(10), Scale(6), Scale(10), Scale(6)),
+                Padding = new Padding(Scale(12), Scale(6), Scale(12), Scale(6)),
                 Margin = new Padding(0, 0, 0, Scale(4)),
             };
-            row.SizeChanged += (_, _) => ControlLayout.ApplyRoundedCorners(row, Scale(8));
-
             var pic = new PictureBox
             {
                 Image = GetIcon($"{iconKey}-dark"),
                 Dock = DockStyle.Left,
-                Width = Scale(26),
+                Width = 26,
                 SizeMode = PictureBoxSizeMode.CenterImage,
                 BackColor = Color.White,
                 Cursor = Cursors.Hand,
@@ -38,8 +36,7 @@ partial class FriendsView
             var lbl = new Label
             {
                 Text = title,
-                Dock = DockStyle.Fill,
-                Padding = new Padding(Scale(8), 0, 0, 0),
+                AutoSize = false,
                 TextAlign = ContentAlignment.MiddleLeft,
                 Font = navFont,
                 ForeColor = HeadingColor,
@@ -47,6 +44,34 @@ partial class FriendsView
                 AutoEllipsis = true,
                 Cursor = Cursors.Hand,
             };
+
+            bool isLayingOutRow = false;
+            void LayoutRow()
+            {
+                if (isLayingOutRow)
+                {
+                    return;
+                }
+
+                isLayingOutRow = true;
+                try
+                {
+                    ControlLayout.ApplyRoundedCorners(row, Scale(12));
+                    int left = pic.Right + Scale(10);
+                    lbl.Bounds = new Rectangle(
+                        left,
+                        0,
+                        Math.Max(0, row.ClientSize.Width - left - row.Padding.Right),
+                        row.ClientSize.Height);
+                }
+                finally
+                {
+                    isLayingOutRow = false;
+                }
+            }
+
+            row.SizeChanged += (_, _) => LayoutRow();
+            row.Layout += (_, _) => LayoutRow();
 
             EventHandler onSelect = (_, _) => SelectSection(section);
             EventHandler onEnter = (_, _) =>
@@ -74,6 +99,7 @@ partial class FriendsView
             row.Controls.Add(lbl);
             row.Controls.Add(pic);
             pnlSidebarMenu.Controls.Add(row);
+            LayoutRow();
             navItems[section] = (row, pic, lbl);
         }
     }
@@ -93,7 +119,7 @@ partial class FriendsView
             Font? font = isActive ? navActiveFont : navFont;
             item.Icon.Image = GetIcon(isActive ? $"{iconKey}-active" : $"{iconKey}-dark");
             SetNavRowColors(item.Row, item.Icon, item.Text, bg, fg, font);
-            ControlLayout.ApplyRoundedCorners(item.Row, Scale(8));
+            ControlLayout.ApplyRoundedCorners(item.Row, Scale(12));
         }
     }
 
@@ -120,19 +146,32 @@ partial class FriendsView
         if (section == FriendsSection.FriendsList)
         {
             txtSearchFriend.PlaceholderText = "Tìm bạn";
-            cmbSortFriends.Items.Clear();
-            cmbSortFriends.Items.AddRange(["Tên (A-Z)", "Tên (Z-A)"]);
+            cmbSortFriends.SetItems("Tên (A-Z)", "Tên (Z-A)");
             cmbSortFriends.SelectedIndex = 0;
 
-            cmbFilterFriends.Items.Clear();
-            cmbFilterFriends.Items.AddRange(["Tất cả", "Bạn mới", "Đang hoạt động"]);
+            cmbFilterFriends.SetItems("Tất cả", "Bạn mới", "Đang hoạt động");
             cmbFilterFriends.SelectedIndex = 0;
         }
 
         isSyncingControls = false;
     }
 
-    private void GlobalSearch_SizeChanged(object? sender, EventArgs e) => ControlLayout.ApplyRoundedCorners(pnlGlobalSearchBox, Scale(8));
+    private void SearchHost_Resize(object? sender, EventArgs e) => LayoutSearchInputs();
+
+    private void LayoutSearchInputs()
+    {
+        CenterSearchText(pnlGlobalSearchBox, picGlobalSearch, txtGlobalSearch, 0);
+        CenterSearchText(pnlSearchFriendBox, picSearchFriend, txtSearchFriend, -Scale(2));
+    }
+
+    private void CenterSearchText(Panel host, PictureBox icon, TextBox input, int yOffset)
+    {
+        int height = input.PreferredHeight;
+        int left = icon.Right + Scale(8);
+        int width = Math.Max(0, host.ClientSize.Width - host.Padding.Right - left);
+        int top = icon.Top + Math.Max(0, (icon.Height - height) / 2) + yOffset;
+        input.SetBounds(left, Math.Max(0, top), width, height);
+    }
 
     private void txtGlobalSearch_TextChanged(object? sender, EventArgs e) => RenderActiveSection();
 

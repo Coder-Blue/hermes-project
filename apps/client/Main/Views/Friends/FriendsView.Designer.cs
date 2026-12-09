@@ -1,6 +1,8 @@
 using client.Core.Theme;
 using System.ComponentModel;
 
+using client.Components.Inputs;
+
 namespace client.Main.Views.Friends;
 
 partial class FriendsView
@@ -14,6 +16,7 @@ partial class FriendsView
     private Panel pnlGlobalSearchBox = null;
     private PictureBox picGlobalSearch = null;
     private TextBox txtGlobalSearch = null;
+    private Panel pnlTopGap = null;
     private Button btnAddFriend = null;
     private Panel pnlSidebarMenu = null;
 
@@ -31,10 +34,10 @@ partial class FriendsView
     private TextBox txtSearchFriend = null;
     private Panel pnlSortHost = null;
     private PictureBox picSortIcon = null;
-    private ComboBox cmbSortFriends = null;
+    private RoundedSelect cmbSortFriends = null;
     private Panel pnlFilterHost = null;
     private PictureBox picFilterIcon = null;
-    private ComboBox cmbFilterFriends = null;
+    private RoundedSelect cmbFilterFriends = null;
     private Panel pnlListContainer = null;
 
     protected override void Dispose(bool disposing)
@@ -61,6 +64,7 @@ partial class FriendsView
         pnlGlobalSearchBox = new Panel();
         picGlobalSearch = new PictureBox();
         txtGlobalSearch = new TextBox();
+        pnlTopGap = new Panel();
         btnAddFriend = new Button();
         pnlSidebarMenu = new Panel();
 
@@ -77,10 +81,10 @@ partial class FriendsView
         txtSearchFriend = new TextBox();
         pnlSortHost = new Panel();
         picSortIcon = new PictureBox();
-        cmbSortFriends = new ComboBox();
+        cmbSortFriends = new RoundedSelect();
         pnlFilterHost = new Panel();
         picFilterIcon = new PictureBox();
-        cmbFilterFriends = new ComboBox();
+        cmbFilterFriends = new RoundedSelect();
         pnlListContainer = new Panel();
 
         pnlFriendsSidebar.SuspendLayout();
@@ -112,6 +116,7 @@ partial class FriendsView
 
         pnlSidebarTop.BackColor = Color.White;
         pnlSidebarTop.Controls.Add(pnlGlobalSearchBox);
+        pnlSidebarTop.Controls.Add(pnlTopGap);
         pnlSidebarTop.Controls.Add(btnAddFriend);
         pnlSidebarTop.Dock = DockStyle.Top;
         pnlSidebarTop.Height = 56;
@@ -123,21 +128,27 @@ partial class FriendsView
         pnlGlobalSearchBox.Controls.Add(picGlobalSearch);
         pnlGlobalSearchBox.Dock = DockStyle.Fill;
         pnlGlobalSearchBox.Name = "pnlGlobalSearchBox";
-        pnlGlobalSearchBox.Padding = new Padding(8, 6, 8, 5);
+        pnlGlobalSearchBox.Padding = new Padding(12, 8, 10, 8);
 
         picGlobalSearch.BackColor = AppPalette.SurfaceMuted;
         picGlobalSearch.Dock = DockStyle.Left;
         picGlobalSearch.Name = "picGlobalSearch";
         picGlobalSearch.SizeMode = PictureBoxSizeMode.CenterImage;
         picGlobalSearch.TabStop = false;
-        picGlobalSearch.Width = 22;
+        picGlobalSearch.Width = 32;
 
         txtGlobalSearch.BackColor = AppPalette.SurfaceMuted;
         txtGlobalSearch.BorderStyle = BorderStyle.None;
-        txtGlobalSearch.Dock = DockStyle.Fill;
+        txtGlobalSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        txtGlobalSearch.Dock = DockStyle.None;
         txtGlobalSearch.Name = "txtGlobalSearch";
         txtGlobalSearch.PlaceholderText = "Tìm kiếm";
         txtGlobalSearch.TextChanged += txtGlobalSearch_TextChanged;
+
+        pnlTopGap.BackColor = Color.White;
+        pnlTopGap.Dock = DockStyle.Right;
+        pnlTopGap.Name = "pnlTopGap";
+        pnlTopGap.Width = 10;
 
         btnAddFriend.BackColor = Color.White;
         btnAddFriend.Cursor = Cursors.Hand;
@@ -145,7 +156,7 @@ partial class FriendsView
         btnAddFriend.FlatAppearance.BorderSize = 0;
         btnAddFriend.FlatStyle = FlatStyle.Flat;
         btnAddFriend.Name = "btnAddFriend";
-        btnAddFriend.Width = 36;
+        btnAddFriend.Width = 48;
         btnAddFriend.Click += btnAddFriend_Click;
 
         pnlSidebarMenu.BackColor = Color.White;
@@ -173,13 +184,13 @@ partial class FriendsView
         picContentHeader.Name = "picContentHeader";
         picContentHeader.SizeMode = PictureBoxSizeMode.CenterImage;
         picContentHeader.TabStop = false;
-        picContentHeader.Width = 28;
+        picContentHeader.Width = 34;
 
         lblContentTitle.AutoEllipsis = true;
         lblContentTitle.BackColor = Color.White;
         lblContentTitle.Dock = DockStyle.Fill;
         lblContentTitle.Name = "lblContentTitle";
-        lblContentTitle.Padding = new Padding(8, 0, 0, 0);
+        lblContentTitle.Padding = new Padding(6, 0, 0, 0);
         lblContentTitle.Text = "Danh sách bạn bè";
         lblContentTitle.TextAlign = ContentAlignment.MiddleLeft;
 
@@ -215,7 +226,7 @@ partial class FriendsView
         tblFilterToolbar.Controls.Add(pnlSortHost, 1, 0);
         tblFilterToolbar.Controls.Add(pnlFilterHost, 2, 0);
         tblFilterToolbar.Dock = DockStyle.Top;
-        tblFilterToolbar.Height = 48;
+        tblFilterToolbar.Height = 54;
         tblFilterToolbar.Name = "tblFilterToolbar";
         tblFilterToolbar.Padding = new Padding(0, 0, 0, 10);
         tblFilterToolbar.RowCount = 1;
@@ -227,18 +238,19 @@ partial class FriendsView
         pnlSearchFriendBox.Dock = DockStyle.Fill;
         pnlSearchFriendBox.Margin = new Padding(0, 0, 10, 0);
         pnlSearchFriendBox.Name = "pnlSearchFriendBox";
-        pnlSearchFriendBox.Padding = new Padding(10, 7, 10, 6);
+        pnlSearchFriendBox.Padding = new Padding(12, 7, 12, 7);
 
         picSearchFriend.BackColor = AppPalette.Workspace;
         picSearchFriend.Dock = DockStyle.Left;
         picSearchFriend.Name = "picSearchFriend";
         picSearchFriend.SizeMode = PictureBoxSizeMode.CenterImage;
         picSearchFriend.TabStop = false;
-        picSearchFriend.Width = 22;
+        picSearchFriend.Width = 30;
 
         txtSearchFriend.BackColor = AppPalette.Workspace;
         txtSearchFriend.BorderStyle = BorderStyle.None;
-        txtSearchFriend.Dock = DockStyle.Fill;
+        txtSearchFriend.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        txtSearchFriend.Dock = DockStyle.None;
         txtSearchFriend.Name = "txtSearchFriend";
         txtSearchFriend.PlaceholderText = "Tìm bạn";
         txtSearchFriend.TextChanged += txtSearchFriend_TextChanged;
@@ -249,19 +261,16 @@ partial class FriendsView
         pnlSortHost.Dock = DockStyle.Fill;
         pnlSortHost.Margin = new Padding(0, 0, 10, 0);
         pnlSortHost.Name = "pnlSortHost";
-        pnlSortHost.Padding = new Padding(8, 5, 8, 4);
+        pnlSortHost.Padding = new Padding(12, 6, 12, 6);
 
         picSortIcon.BackColor = AppPalette.Workspace;
         picSortIcon.Dock = DockStyle.Left;
         picSortIcon.Name = "picSortIcon";
         picSortIcon.SizeMode = PictureBoxSizeMode.CenterImage;
         picSortIcon.TabStop = false;
-        picSortIcon.Width = 22;
+        picSortIcon.Width = 30;
 
-        cmbSortFriends.BackColor = AppPalette.Workspace;
         cmbSortFriends.Dock = DockStyle.Fill;
-        cmbSortFriends.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbSortFriends.FlatStyle = FlatStyle.Flat;
         cmbSortFriends.Name = "cmbSortFriends";
         cmbSortFriends.SelectedIndexChanged += FilterOrSort_Changed;
 
@@ -271,19 +280,16 @@ partial class FriendsView
         pnlFilterHost.Dock = DockStyle.Fill;
         pnlFilterHost.Margin = Padding.Empty;
         pnlFilterHost.Name = "pnlFilterHost";
-        pnlFilterHost.Padding = new Padding(8, 5, 8, 4);
+        pnlFilterHost.Padding = new Padding(12, 6, 12, 6);
 
         picFilterIcon.BackColor = AppPalette.Workspace;
         picFilterIcon.Dock = DockStyle.Left;
         picFilterIcon.Name = "picFilterIcon";
         picFilterIcon.SizeMode = PictureBoxSizeMode.CenterImage;
         picFilterIcon.TabStop = false;
-        picFilterIcon.Width = 22;
+        picFilterIcon.Width = 30;
 
-        cmbFilterFriends.BackColor = AppPalette.Workspace;
         cmbFilterFriends.Dock = DockStyle.Fill;
-        cmbFilterFriends.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbFilterFriends.FlatStyle = FlatStyle.Flat;
         cmbFilterFriends.Name = "cmbFilterFriends";
         cmbFilterFriends.SelectedIndexChanged += FilterOrSort_Changed;
 

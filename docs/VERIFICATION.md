@@ -171,6 +171,34 @@ reply and voice banners reserve their own DPI-scaled space, and the message
 feed scrolls to a full row boundary instead of clipping a bubble under the
 pinned-message bar.
 
+## Friends UI polish
+
+```text
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.slnx -warnaserror
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+dotnet test apps/client/client.slnx --no-build
+Passed!  - Failed: 0, Passed: 116, Skipped: 0, Total: 116
+
+pnpm quality
+Line budget: OK (98 owned files at or below 500 lines)
+Emoji audit: OK (116 text files scanned)
+EXIT 0
+```
+
+The friends view now scales its SVG icons with the DPI-aware layout, centers the
+sidebar and toolbar search text on their icons, adds a gap between the sidebar
+search and add-friend button, and keeps navigation labels close to their icons.
+Navigation rows and the shared-height toolbar are aligned, and the rounded
+`RoundedSelect` control replaces the square sort and filter combo boxes. Search,
+sort, and filter surfaces share the same corner radius and muted surface as the
+rest of the app.
+
 ## Configuration validation
 
 Every JSON file below parses:

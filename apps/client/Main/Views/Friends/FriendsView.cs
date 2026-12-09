@@ -137,8 +137,10 @@ public partial class FriendsView : UserControl
         txtGlobalSearch.Font = itemSubFont;
         txtGlobalSearch.ForeColor = HeadingColor;
 
-        btnAddFriend.BackColor = Color.White;
-        btnAddFriend.FlatAppearance.MouseOverBackColor = HoverRowBgColor;
+        btnAddFriend.BackColor = AppPalette.SurfaceMuted;
+        btnAddFriend.FlatAppearance.MouseOverBackColor = AppPalette.PrimarySoft;
+        btnAddFriend.FlatAppearance.MouseDownBackColor = AppPalette.PrimarySoft;
+        ControlLayout.KeepRoundedCorners(btnAddFriend, 10);
 
         pnlFriendsContent.BackColor = CanvasBgColor;
         pnlContentHeader.BackColor = Color.White;
@@ -154,23 +156,21 @@ public partial class FriendsView : UserControl
 
         pnlFriendsCard.BackColor = Color.White;
         tblFilterToolbar.BackColor = Color.White;
-        pnlSearchFriendBox.BackColor = Color.White;
-        picSearchFriend.BackColor = Color.White;
-        txtSearchFriend.BackColor = Color.White;
+        pnlSearchFriendBox.BackColor = AppPalette.SurfaceMuted;
+        picSearchFriend.BackColor = AppPalette.SurfaceMuted;
+        txtSearchFriend.BackColor = AppPalette.SurfaceMuted;
         txtSearchFriend.Font = itemSubFont;
         txtSearchFriend.ForeColor = HeadingColor;
 
-        pnlSortHost.BackColor = Color.White;
-        picSortIcon.BackColor = Color.White;
-        cmbSortFriends.BackColor = Color.White;
+        pnlSortHost.BackColor = AppPalette.SurfaceMuted;
+        picSortIcon.BackColor = AppPalette.SurfaceMuted;
+        cmbSortFriends.BackColor = AppPalette.SurfaceMuted;
         cmbSortFriends.Font = itemSubFont;
-        cmbSortFriends.ForeColor = HeadingColor;
 
-        pnlFilterHost.BackColor = Color.White;
-        picFilterIcon.BackColor = Color.White;
-        cmbFilterFriends.BackColor = Color.White;
+        pnlFilterHost.BackColor = AppPalette.SurfaceMuted;
+        picFilterIcon.BackColor = AppPalette.SurfaceMuted;
+        cmbFilterFriends.BackColor = AppPalette.SurfaceMuted;
         cmbFilterFriends.Font = itemSubFont;
-        cmbFilterFriends.ForeColor = HeadingColor;
 
         pnlListContainer.BackColor = Color.White;
         EnableVerticalOnlyScroll(pnlListContainer);
@@ -179,18 +179,19 @@ public partial class FriendsView : UserControl
         pnlFriendsSidebar.Paint += DrawRightBorder;
         pnlContentHeader.Paint -= DrawBottomBorder;
         pnlContentHeader.Paint += DrawBottomBorder;
-        pnlFriendsCard.Paint -= DrawCardBorder;
-        pnlFriendsCard.Paint += DrawCardBorder;
-        pnlSearchFriendBox.Paint -= DrawInputBorder;
-        pnlSearchFriendBox.Paint += DrawInputBorder;
-        pnlSortHost.Paint -= DrawInputBorder;
-        pnlSortHost.Paint += DrawInputBorder;
-        pnlFilterHost.Paint -= DrawInputBorder;
-        pnlFilterHost.Paint += DrawInputBorder;
 
-        pnlGlobalSearchBox.SizeChanged -= GlobalSearch_SizeChanged;
-        pnlGlobalSearchBox.SizeChanged += GlobalSearch_SizeChanged;
-        ControlLayout.ApplyRoundedCorners(pnlGlobalSearchBox, Scale(8));
+        ControlLayout.KeepRoundedCorners(pnlFriendsCard, 16);
+        ControlLayout.KeepRoundedCorners(pnlSearchFriendBox, 12);
+        ControlLayout.KeepRoundedCorners(pnlSortHost, 12);
+        ControlLayout.KeepRoundedCorners(pnlFilterHost, 12);
+        ControlLayout.KeepRoundedCorners(pnlGlobalSearchBox, 14);
+        pnlTopGap.BackColor = Color.White;
+
+        pnlGlobalSearchBox.SizeChanged -= SearchHost_Resize;
+        pnlGlobalSearchBox.SizeChanged += SearchHost_Resize;
+        pnlSearchFriendBox.SizeChanged -= SearchHost_Resize;
+        pnlSearchFriendBox.SizeChanged += SearchHost_Resize;
+        LayoutSearchInputs();
 
         UpdateNavigationHighlight();
         RenderActiveSection();
@@ -210,22 +211,22 @@ public partial class FriendsView : UserControl
 
     private void LoadSvgIcons()
     {
-        AddIcon("search", "search.svg", 16, MutedTextColor);
-        AddIcon("user-plus-top", "user-plus.svg", 18, HeadingColor);
-        AddIcon("contact-dark", "contact.svg", 18, HeadingColor);
-        AddIcon("contact-active", "contact.svg", 18, ActiveNavTextColor);
-        AddIcon("user-plus-dark", "user-plus.svg", 18, HeadingColor);
-        AddIcon("user-plus-active", "user-plus.svg", 18, ActiveNavTextColor);
-        AddIcon("arrow-up-down", "arrow-up-down.svg", 16, MutedTextColor);
-        AddIcon("filter", "filter.svg", 16, MutedTextColor);
-        AddIcon("more-horiz", "more-horizontal.svg", 18, MutedTextColor);
-        AddIcon("check-white", "check.svg", 14, Color.White);
-        AddIcon("x-dark", "x.svg", 14, HeadingColor);
-        AddIcon("user", "user.svg", 15, HeadingColor);
-        AddIcon("message", "message-circle.svg", 15, HeadingColor);
-        AddIcon("video", "video.svg", 15, HeadingColor);
-        AddIcon("block", "minus-circle.svg", 15, DangerColor);
-        AddIcon("unfriend", "user-minus.svg", 15, DangerColor);
+        AddIcon("search", "search.svg", 20, MutedTextColor);
+        AddIcon("user-plus-top", "user-plus.svg", 22, HeadingColor);
+        AddIcon("contact-dark", "contact.svg", 24, HeadingColor);
+        AddIcon("contact-active", "contact.svg", 24, ActiveNavTextColor);
+        AddIcon("user-plus-dark", "user-plus.svg", 24, HeadingColor);
+        AddIcon("user-plus-active", "user-plus.svg", 24, ActiveNavTextColor);
+        AddIcon("arrow-up-down", "arrow-up-down.svg", 20, MutedTextColor);
+        AddIcon("filter", "filter.svg", 20, MutedTextColor);
+        AddIcon("more-vert", "more-vertical.svg", 24, MutedTextColor);
+        AddIcon("check-white", "check.svg", 18, Color.White);
+        AddIcon("x-dark", "x.svg", 18, HeadingColor);
+        AddIcon("user", "user.svg", 18, HeadingColor);
+        AddIcon("message", "message-circle.svg", 18, HeadingColor);
+        AddIcon("video", "video.svg", 18, HeadingColor);
+        AddIcon("block", "minus-circle.svg", 18, DangerColor);
+        AddIcon("unfriend", "user-minus.svg", 18, DangerColor);
 
         picGlobalSearch.Image = GetIcon("search");
         btnAddFriend.Image = GetIcon("user-plus-top");
@@ -235,7 +236,7 @@ public partial class FriendsView : UserControl
     }
 
     private void AddIcon(string key, string fileName, int size, Color color) =>
-        icons[key] = SvgIconHelper.LoadIcon(fileName, size, color);
+        icons[key] = SvgIconHelper.LoadIcon(fileName, Scale(size), color);
 
     private Bitmap? GetIcon(string key) => icons.TryGetValue(key, out Bitmap? bmp) ? bmp : null;
 
@@ -259,24 +260,6 @@ public partial class FriendsView : UserControl
         {
             using var pen = new Pen(DividerColor);
             e.Graphics.DrawLine(pen, 0, c.Height - 1, c.Width, c.Height - 1);
-        }
-    }
-
-    private void DrawCardBorder(object? sender, PaintEventArgs e)
-    {
-        if (sender is Control c)
-        {
-            using var pen = new Pen(DividerColor);
-            e.Graphics.DrawRectangle(pen, 0, 0, c.Width - 1, c.Height - 1);
-        }
-    }
-
-    private void DrawInputBorder(object? sender, PaintEventArgs e)
-    {
-        if (sender is Control c)
-        {
-            using var pen = new Pen(DividerColor);
-            e.Graphics.DrawRectangle(pen, 0, 0, c.Width - 1, c.Height - 1);
         }
     }
 
