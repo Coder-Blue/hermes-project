@@ -29,6 +29,7 @@ public partial class MainForm : HermesForm
         currentUser = string.IsNullOrWhiteSpace(signedInUser) ? "demo@hermes.app" : signedInUser;
 
         InitializeComponent();
+        DoubleBuffered = true;
         ApplyMaterialTheme(isDateMode: false);
         LoadSvgIcons();
         ApplyCustomLayoutStyles();
@@ -45,8 +46,6 @@ public partial class MainForm : HermesForm
         chatsView.Visible = tab == MainTab.Chats;
         friendsView.Visible = tab == MainTab.Friends;
         navBar.SelectTab(tab);
-
-        ApplyCustomLayoutStyles();
     }
 
     public void SignOutToLogin()

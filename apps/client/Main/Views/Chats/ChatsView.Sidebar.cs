@@ -7,6 +7,11 @@ partial class ChatsView
 {
     private void RenderInfoSidebar()
     {
+        if (!IsHandleCreated)
+        {
+            return;
+        }
+
         pnlInfoDetails.SuspendLayout();
         int infoAvatarSize = Scale(60);
         picInfoAvatar.Height = infoAvatarSize;
@@ -70,7 +75,7 @@ partial class ChatsView
 
     private Panel CreateQuickActionItem(string caption, Bitmap? icon, Action onClick)
     {
-        int itemWidth = Scale(76);
+        int itemWidth = Scale(96);
         int itemHeight = Scale(82);
         int buttonSize = Scale(38);
         var item = new Panel

@@ -84,19 +84,32 @@ public sealed class AppButton : MaterialButton
 
         if (textSize.Width > 0)
         {
-            var textBounds = new Rectangle(
-                startX + iconSize + gap,
-                0,
-                textSize.Width,
-                Height);
+            if (iconSize == 0)
+            {
+                TextRenderer.DrawText(
+                    graphics,
+                    text,
+                    Font,
+                    ClientRectangle,
+                    Enabled ? AppPalette.TextInverse : AppPalette.TextMuted,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            }
+            else
+            {
+                var textBounds = new Rectangle(
+                    startX + iconSize + gap,
+                    0,
+                    textSize.Width,
+                    Height);
 
-            TextRenderer.DrawText(
-                graphics,
-                text,
-                Font,
-                textBounds,
-                Enabled ? AppPalette.TextInverse : AppPalette.TextMuted,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                TextRenderer.DrawText(
+                    graphics,
+                    text,
+                    Font,
+                    textBounds,
+                    Enabled ? AppPalette.TextInverse : AppPalette.TextMuted,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            }
         }
     }
 

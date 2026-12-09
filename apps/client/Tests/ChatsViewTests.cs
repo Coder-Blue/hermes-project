@@ -204,7 +204,15 @@ public sealed class ChatsViewTests
             var chatsView = ControlTestHelper.Find<ChatsView>(form, "chatsView");
             var composerInput = ControlTestHelper.Find<Panel>(chatsView, "pnlComposerInput");
             var txtMessage = ControlTestHelper.Find<TextBox>(composerInput, "txtMessage");
+            var placeholder = ControlTestHelper.Find<Label>(composerInput, "lblComposerPlaceholder");
             Assert.True(txtMessage.Height < composerInput.Height);
+            Assert.True(placeholder.Visible);
+            txtMessage.Focus();
+            Assert.True(placeholder.Visible);
+            txtMessage.Text = "xin chào";
+            Assert.False(placeholder.Visible);
+            txtMessage.Clear();
+            Assert.True(placeholder.Visible);
             int inputCenter = composerInput.PointToScreen(Point.Empty).Y + (composerInput.Height / 2);
 
             foreach (string buttonName in new[] { "btnAttach", "btnVoice", "btnEmoji", "btnSend" })

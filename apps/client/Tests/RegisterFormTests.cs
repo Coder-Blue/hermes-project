@@ -1,10 +1,9 @@
 using client.Auth.Login;
 using client.Auth.Register;
 using client.Components.Auth;
+using client.Components.Inputs;
 using client.Tests.Helpers;
-
 using MaterialSkin.Controls;
-
 using Xunit;
 
 namespace client.Tests;
@@ -48,15 +47,15 @@ public sealed class RegisterFormTests
             var title = ControlTestHelper.Find<Label>(form, "lblTitle");
             var subtitle = ControlTestHelper.Find<Label>(form, "lblSubtitle");
             var email = ControlTestHelper.Find<MaterialTextBox2>(form, "txtEmail");
-            var gender = ControlTestHelper.Find<MaterialComboBox>(form, "cmbGender");
+            var gender = ControlTestHelper.Find<RoundedSelect>(form, "cmbGender");
             var phone = ControlTestHelper.Find<MaterialTextBox2>(form, "txtPhone");
             var username = ControlTestHelper.Find<MaterialTextBox2>(form, "txtUsername");
             var password = ControlTestHelper.Find<MaterialTextBox2>(form, "txtPassword");
             var dobLabel = ControlTestHelper.Find<Label>(form, "lblDateOfBirth");
             var dobLayout = ControlTestHelper.Find<TableLayoutPanel>(form, "tblDob");
-            var day = ControlTestHelper.Find<MaterialComboBox>(form, "cmbDay");
-            var month = ControlTestHelper.Find<MaterialComboBox>(form, "cmbMonth");
-            var year = ControlTestHelper.Find<MaterialComboBox>(form, "cmbYear");
+            var day = ControlTestHelper.Find<RoundedSelect>(form, "cmbDay");
+            var month = ControlTestHelper.Find<RoundedSelect>(form, "cmbMonth");
+            var year = ControlTestHelper.Find<RoundedSelect>(form, "cmbYear");
             var terms = ControlTestHelper.Find<LinkLabel>(form, "lnkTermsNotice");
             var createButton = ControlTestHelper.Find<MaterialButton>(form, "btnCreateAccount");
             var haveAccount = ControlTestHelper.Find<Label>(form, "lblHaveAccount");
@@ -138,13 +137,13 @@ public sealed class RegisterFormTests
             form.Show();
 
             var email = ControlTestHelper.Find<MaterialTextBox2>(form, "txtEmail");
-            var gender = ControlTestHelper.Find<MaterialComboBox>(form, "cmbGender");
+            var gender = ControlTestHelper.Find<RoundedSelect>(form, "cmbGender");
             var phone = ControlTestHelper.Find<MaterialTextBox2>(form, "txtPhone");
             var username = ControlTestHelper.Find<MaterialTextBox2>(form, "txtUsername");
             var password = ControlTestHelper.Find<MaterialTextBox2>(form, "txtPassword");
-            var day = ControlTestHelper.Find<MaterialComboBox>(form, "cmbDay");
-            var month = ControlTestHelper.Find<MaterialComboBox>(form, "cmbMonth");
-            var year = ControlTestHelper.Find<MaterialComboBox>(form, "cmbYear");
+            var day = ControlTestHelper.Find<RoundedSelect>(form, "cmbDay");
+            var month = ControlTestHelper.Find<RoundedSelect>(form, "cmbMonth");
+            var year = ControlTestHelper.Find<RoundedSelect>(form, "cmbYear");
             var createButton = ControlTestHelper.Find<MaterialButton>(form, "btnCreateAccount");
             var errorLabel = ControlTestHelper.Find<Label>(form, "lblError");
 

@@ -79,6 +79,9 @@ public abstract class HermesForm : MaterialForm
                 case MaterialSwitch:
                     child.Font = AppTypeface.Create(9.5F, FontStyle.Regular);
                     break;
+                case client.Components.Inputs.RoundedSelect:
+                    child.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
+                    break;
             }
 
             ApplyBrandControlFonts(child);

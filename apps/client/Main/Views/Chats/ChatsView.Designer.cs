@@ -1,7 +1,5 @@
 using System.ComponentModel;
 
-using client.Components.Inputs;
-
 using MaterialSkin.Controls;
 
 namespace client.Main.Views.Chats;
@@ -15,7 +13,9 @@ partial class ChatsView
     private Panel pnlConversationsHeader;
     private Label lblConversationsTitle;
     private Panel pnlSearchHost;
-    private AppTextBox txtSearchChats;
+    private Panel pnlChatSearchBox;
+    private PictureBox picChatSearch;
+    private TextBox txtSearchChats;
     private Panel pnlConversationItems;
 
     private Panel pnlChatArea;
@@ -76,7 +76,9 @@ partial class ChatsView
         pnlConversationsHeader = new Panel();
         lblConversationsTitle = new Label();
         pnlSearchHost = new Panel();
-        txtSearchChats = new AppTextBox();
+        pnlChatSearchBox = new Panel();
+        picChatSearch = new PictureBox();
+        txtSearchChats = new TextBox();
         pnlConversationItems = new Panel();
         pnlChatArea = new Panel();
         pnlChatHeader = new Panel();
@@ -153,16 +155,30 @@ partial class ChatsView
         lblConversationsTitle.Text = "Đoạn chat";
         lblConversationsTitle.TextAlign = ContentAlignment.MiddleLeft;
 
-        pnlSearchHost.Controls.Add(txtSearchChats);
+        pnlSearchHost.Controls.Add(pnlChatSearchBox);
         pnlSearchHost.Dock = DockStyle.Top;
-        pnlSearchHost.Height = 48;
+        pnlSearchHost.Height = 52;
         pnlSearchHost.Name = "pnlSearchHost";
-        pnlSearchHost.Padding = new Padding(12, 4, 12, 8);
+        pnlSearchHost.Padding = new Padding(12, 6, 12, 8);
 
-        txtSearchChats.Dock = DockStyle.Fill;
-        txtSearchChats.Hint = "Tìm kiếm trên Hermes";
+        pnlChatSearchBox.BackColor = Color.FromArgb(241, 245, 249);
+        pnlChatSearchBox.Controls.Add(txtSearchChats);
+        pnlChatSearchBox.Controls.Add(picChatSearch);
+        pnlChatSearchBox.Dock = DockStyle.Fill;
+        pnlChatSearchBox.Name = "pnlChatSearchBox";
+
+        picChatSearch.BackColor = Color.FromArgb(241, 245, 249);
+        picChatSearch.Dock = DockStyle.Left;
+        picChatSearch.Name = "picChatSearch";
+        picChatSearch.SizeMode = PictureBoxSizeMode.CenterImage;
+        picChatSearch.TabStop = false;
+        picChatSearch.Width = 34;
+
+        txtSearchChats.BackColor = Color.FromArgb(241, 245, 249);
+        txtSearchChats.BorderStyle = BorderStyle.None;
+        txtSearchChats.Dock = DockStyle.None;
         txtSearchChats.Name = "txtSearchChats";
-        txtSearchChats.UseTallSize = false;
+        txtSearchChats.PlaceholderText = string.Empty;
         txtSearchChats.TextChanged += txtSearchChats_TextChanged;
 
         pnlConversationItems.AutoScroll = true;
@@ -335,7 +351,7 @@ partial class ChatsView
         txtMessage.Dock = DockStyle.None;
         txtMessage.Margin = new Padding(0);
         txtMessage.Name = "txtMessage";
-        txtMessage.PlaceholderText = "Nhập tin nhắn...";
+        txtMessage.PlaceholderText = string.Empty;
         txtMessage.KeyDown += txtMessage_KeyDown;
 
         btnSend.Cursor = Cursors.Hand;
@@ -352,7 +368,7 @@ partial class ChatsView
         pnlChatInfo.Dock = DockStyle.Right;
         pnlChatInfo.Name = "pnlChatInfo";
         pnlChatInfo.Padding = new Padding(1, 0, 0, 0);
-        pnlChatInfo.Width = 250;
+        pnlChatInfo.Width = 300;
 
         pnlInfoDetails.AutoScroll = true;
         pnlInfoDetails.Controls.Add(pnlInfoSections);

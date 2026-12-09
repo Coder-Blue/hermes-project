@@ -22,7 +22,7 @@ partial class RegisterForm
     private Label lblTitle;
     private Label lblSubtitle;
     private AppTextBox txtEmail;
-    private AppComboBox cmbGender;
+    private RoundedSelect cmbGender;
     private AppTextBox txtPhone;
     private AppTextBox txtUsername;
     private AppTextBox txtPassword;
@@ -30,9 +30,9 @@ partial class RegisterForm
     private PictureBox picDobIcon;
     private Label lblDateOfBirth;
     private TableLayoutPanel tblDob;
-    private AppComboBox cmbDay;
-    private AppComboBox cmbMonth;
-    private AppComboBox cmbYear;
+    private RoundedSelect cmbDay;
+    private RoundedSelect cmbMonth;
+    private RoundedSelect cmbYear;
     private LinkLabel lnkTermsNotice;
     private Label lblError;
     private AppButton btnCreateAccount;
@@ -64,7 +64,7 @@ partial class RegisterForm
         lblTitle = new Label();
         lblSubtitle = new Label();
         txtEmail = new AppTextBox();
-        cmbGender = new AppComboBox();
+        cmbGender = new RoundedSelect();
         txtPhone = new AppTextBox();
         txtUsername = new AppTextBox();
         txtPassword = new AppTextBox();
@@ -72,9 +72,9 @@ partial class RegisterForm
         picDobIcon = new PictureBox();
         lblDateOfBirth = new Label();
         tblDob = new TableLayoutPanel();
-        cmbDay = new AppComboBox();
-        cmbMonth = new AppComboBox();
-        cmbYear = new AppComboBox();
+        cmbDay = new RoundedSelect();
+        cmbMonth = new RoundedSelect();
+        cmbYear = new RoundedSelect();
         lnkTermsNotice = new LinkLabel();
         lblError = new Label();
         btnCreateAccount = new AppButton();
@@ -198,7 +198,7 @@ partial class RegisterForm
         cmbGender.Hint = "Giới tính *";
         cmbGender.Margin = new Padding(0, 0, 0, 12);
         cmbGender.Name = "cmbGender";
-        cmbGender.Size = new Size(380, 49);
+        cmbGender.Size = new Size(380, 24);
         cmbGender.StartIndex = -1;
         cmbGender.TabIndex = 3;
         cmbGender.SelectedIndexChanged += InputControl_Changed;
@@ -291,7 +291,7 @@ partial class RegisterForm
         cmbDay.Hint = "Ngày";
         cmbDay.Margin = new Padding(0, 0, 6, 0);
         cmbDay.Name = "cmbDay";
-        cmbDay.Size = new Size(127, 49);
+        cmbDay.Size = new Size(127, 24);
         cmbDay.StartIndex = -1;
         cmbDay.TabIndex = 0;
         cmbDay.SelectedIndexChanged += InputControl_Changed;
@@ -303,7 +303,7 @@ partial class RegisterForm
         cmbMonth.Hint = "Tháng";
         cmbMonth.Margin = new Padding(3, 0, 3, 0);
         cmbMonth.Name = "cmbMonth";
-        cmbMonth.Size = new Size(127, 49);
+        cmbMonth.Size = new Size(127, 24);
         cmbMonth.StartIndex = -1;
         cmbMonth.TabIndex = 1;
         cmbMonth.SelectedIndexChanged += InputControl_Changed;
@@ -315,7 +315,7 @@ partial class RegisterForm
         cmbYear.Hint = "Năm";
         cmbYear.Margin = new Padding(6, 0, 0, 0);
         cmbYear.Name = "cmbYear";
-        cmbYear.Size = new Size(127, 49);
+        cmbYear.Size = new Size(127, 24);
         cmbYear.StartIndex = -1;
         cmbYear.TabIndex = 2;
         cmbYear.SelectedIndexChanged += InputControl_Changed;

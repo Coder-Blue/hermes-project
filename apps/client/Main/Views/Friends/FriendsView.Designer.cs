@@ -142,7 +142,7 @@ partial class FriendsView
         txtGlobalSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         txtGlobalSearch.Dock = DockStyle.None;
         txtGlobalSearch.Name = "txtGlobalSearch";
-        txtGlobalSearch.PlaceholderText = "Tìm kiếm";
+        txtGlobalSearch.PlaceholderText = string.Empty;
         txtGlobalSearch.TextChanged += txtGlobalSearch_TextChanged;
 
         pnlTopGap.BackColor = Color.White;
@@ -252,7 +252,7 @@ partial class FriendsView
         txtSearchFriend.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         txtSearchFriend.Dock = DockStyle.None;
         txtSearchFriend.Name = "txtSearchFriend";
-        txtSearchFriend.PlaceholderText = "Tìm bạn";
+        txtSearchFriend.PlaceholderText = string.Empty;
         txtSearchFriend.TextChanged += txtSearchFriend_TextChanged;
 
         pnlSortHost.BackColor = AppPalette.Workspace;

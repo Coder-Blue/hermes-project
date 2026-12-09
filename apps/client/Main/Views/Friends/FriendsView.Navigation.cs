@@ -158,19 +158,91 @@ partial class FriendsView
 
     private void SearchHost_Resize(object? sender, EventArgs e) => LayoutSearchInputs();
 
-    private void LayoutSearchInputs()
+    private void EnsureSearchPlaceholders()
     {
-        CenterSearchText(pnlGlobalSearchBox, picGlobalSearch, txtGlobalSearch, 0);
-        CenterSearchText(pnlSearchFriendBox, picSearchFriend, txtSearchFriend, -Scale(2));
+        if (lblGlobalSearchPlaceholder is null)
+        {
+            lblGlobalSearchPlaceholder = CreateSearchPlaceholder(pnlGlobalSearchBox, txtGlobalSearch, "Tìm kiếm");
+            lblSearchFriendPlaceholder = CreateSearchPlaceholder(pnlSearchFriendBox, txtSearchFriend, "Tìm bạn");
+        }
+
+        ApplySearchPlaceholderStyle(lblGlobalSearchPlaceholder);
+        ApplySearchPlaceholderStyle(lblSearchFriendPlaceholder!);
     }
 
-    private void CenterSearchText(Panel host, PictureBox icon, TextBox input, int yOffset)
+    private void ApplySearchPlaceholderStyle(Label placeholder)
     {
-        int height = input.PreferredHeight;
-        int left = icon.Right + Scale(8);
+        placeholder.BackColor = Color.Transparent;
+        placeholder.Font = itemSubFont;
+        placeholder.ForeColor = MutedTextColor;
+    }
+
+    private Label CreateSearchPlaceholder(Panel host, TextBox input, string text)
+    {
+        var label = new Label
+        {
+            AutoSize = false,
+            BackColor = Color.Transparent,
+            Cursor = Cursors.IBeam,
+            Font = itemSubFont,
+            ForeColor = MutedTextColor,
+            Name = $"{input.Name}Placeholder",
+            TabStop = false,
+            Text = text,
+            TextAlign = ContentAlignment.MiddleLeft,
+        };
+        label.Click += (_, _) => input.Focus();
+        input.TextChanged += (_, _) => UpdateSearchPlaceholders();
+        host.Controls.Add(label);
+        label.BringToFront();
+        return label;
+    }
+
+    private void LayoutSearchInputs()
+    {
+        CenterSearchText(pnlGlobalSearchBox, picGlobalSearch, txtGlobalSearch, lblGlobalSearchPlaceholder);
+        CenterSearchText(pnlSearchFriendBox, picSearchFriend, txtSearchFriend, lblSearchFriendPlaceholder);
+        UpdateSearchPlaceholders();
+    }
+
+    private void UpdateSearchPlaceholders()
+    {
+        if (lblGlobalSearchPlaceholder is not null)
+        {
+            lblGlobalSearchPlaceholder.Visible = txtGlobalSearch.TextLength == 0;
+        }
+
+        if (lblSearchFriendPlaceholder is not null)
+        {
+            lblSearchFriendPlaceholder.Visible = txtSearchFriend.TextLength == 0;
+        }
+    }
+
+    private void CenterSearchText(Panel host, PictureBox icon, TextBox input, Label? placeholder)
+    {
+        int height = Math.Max(input.PreferredHeight, icon.Height);
+        int left = icon.Right + Scale(4);
         int width = Math.Max(0, host.ClientSize.Width - host.Padding.Right - left);
-        int top = icon.Top + Math.Max(0, (icon.Height - height) / 2) + yOffset;
-        input.SetBounds(left, Math.Max(0, top), width, height);
+        input.SetBounds(left, icon.Top, width, height);
+
+        if (placeholder is not null)
+        {
+            int textHeight = Math.Max(Scale(20), TextRenderer.MeasureText(placeholder.Text, placeholder.Font).Height);
+            placeholder.Bounds = new Rectangle(
+                left,
+                icon.Top + Math.Max(0, (icon.Height - textHeight) / 2) - Scale(2),
+                Math.Max(0, host.ClientSize.Width - host.Padding.Right - left),
+                textHeight);
+            placeholder.Visible = input.TextLength == 0;
+        }
+    }
+
+    private void CenterSearchText(Panel host, PictureBox icon, TextBox input)
+    {
+        int height = Math.Max(input.PreferredHeight, icon.Height);
+        int left = icon.Right + Scale(4);
+        int width = Math.Max(0, host.ClientSize.Width - host.Padding.Right - left);
+        input.SetBounds(left, icon.Top, width, height);
     }
 
     private void txtGlobalSearch_TextChanged(object? sender, EventArgs e) => RenderActiveSection();

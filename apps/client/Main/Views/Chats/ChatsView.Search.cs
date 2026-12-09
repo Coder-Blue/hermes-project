@@ -191,6 +191,36 @@ partial class ChatsView
         pnlChatArea.Controls.Add(pnlFeedTopMask);
         pnlChatArea.Layout += (_, _) => PositionFeedTopMask();
         PositionFeedTopMask();
+
+        lblComposerPlaceholder = new Label
+        {
+            AutoSize = false,
+            BackColor = QuickBtnBgColor,
+            Cursor = Cursors.IBeam,
+            Name = "lblComposerPlaceholder",
+            TabStop = false,
+            Text = "Nhập tin nhắn...",
+            TextAlign = ContentAlignment.MiddleLeft,
+        };
+        lblComposerPlaceholder.Click += (_, _) => txtMessage.Focus();
+        pnlComposerInput.Controls.Add(lblComposerPlaceholder);
+        lblComposerPlaceholder.BringToFront();
+        txtMessage.TextChanged += (_, _) => UpdateComposerPlaceholder();
+
+        lblChatSearchPlaceholder = new Label
+        {
+            AutoSize = false,
+            BackColor = QuickBtnBgColor,
+            Cursor = Cursors.IBeam,
+            Name = "lblChatSearchPlaceholder",
+            TabStop = false,
+            Text = "Tìm kiếm trên Hermes",
+            TextAlign = ContentAlignment.MiddleLeft,
+        };
+        lblChatSearchPlaceholder.Click += (_, _) => txtSearchChats.Focus();
+        pnlChatSearchBox.Controls.Add(lblChatSearchPlaceholder);
+        lblChatSearchPlaceholder.BringToFront();
+        txtSearchChats.TextChanged += (_, _) => UpdateChatSearchPlaceholder();
     }
 
     internal void OpenChatSearch()

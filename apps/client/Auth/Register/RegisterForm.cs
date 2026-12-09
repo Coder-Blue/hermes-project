@@ -174,29 +174,19 @@ public partial class RegisterForm : HermesForm
 
     private void PopulateDropdowns()
     {
-        cmbGender.Items.Clear();
-        cmbGender.Items.AddRange(["Nam", "Nữ", "Khác", "Không muốn tiết lộ"]);
+        cmbGender.SetItems("Nam", "Nữ", "Khác", "Không muốn tiết lộ");
         cmbGender.SelectedIndex = -1;
 
-        cmbDay.Items.Clear();
-        for (int day = 1; day <= 31; day++)
-        {
-            cmbDay.Items.Add(day.ToString());
-        }
-
+        cmbDay.SetItems(Enumerable.Range(1, 31).Select(day => day.ToString()));
         cmbDay.SelectedIndex = -1;
 
-        cmbMonth.Items.Clear();
-        cmbMonth.Items.AddRange(VietnameseMonthNames);
+        cmbMonth.SetItems(VietnameseMonthNames);
         cmbMonth.SelectedIndex = -1;
 
-        cmbYear.Items.Clear();
         int earliestYear = DateTime.Today.Year - MinimumBirthYearOffset;
-        for (int year = DateTime.Today.Year; year >= earliestYear; year--)
-        {
-            cmbYear.Items.Add(year.ToString());
-        }
-
+        cmbYear.SetItems(Enumerable.Range(earliestYear, DateTime.Today.Year - earliestYear + 1)
+            .Reverse()
+            .Select(year => year.ToString()));
         cmbYear.SelectedIndex = -1;
     }
 

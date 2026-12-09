@@ -31,7 +31,9 @@ public sealed class FriendsViewTests
             // Top search bar + Add Friend icon button only (no Create Group button).
             var txtGlobalSearch = ControlTestHelper.Find<TextBox>(sidebar, "txtGlobalSearch");
             var btnAddFriend = ControlTestHelper.Find<Button>(sidebar, "btnAddFriend");
-            Assert.Equal("Tìm kiếm", txtGlobalSearch.PlaceholderText);
+            var searchPlaceholder = ControlTestHelper.Find<Label>(sidebar, "txtGlobalSearchPlaceholder");
+            Assert.Equal("Tìm kiếm", searchPlaceholder.Text);
+            Assert.True(searchPlaceholder.Visible);
             Assert.NotNull(btnAddFriend.Image);
             Assert.Empty(sidebar.Controls.Find("btnCreateGroup", searchAllChildren: true));
 
