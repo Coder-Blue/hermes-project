@@ -13,6 +13,11 @@ public sealed class AppDialog : Form
     private Bitmap? icon;
 
     private AppDialog(string title, string message, string iconFileName)
+        : this(title, message, iconFileName, isConfirm: false)
+    {
+    }
+
+    private AppDialog(string title, string message, string iconFileName, bool isConfirm)
     {
         Text = title;
         AutoScaleDimensions = new SizeF(96F, 96F);
@@ -27,7 +32,7 @@ public sealed class AppDialog : Form
         StartPosition = FormStartPosition.CenterParent;
         ControlLayout.KeepRoundedCorners(this, 16);
 
-        BuildLayout(title, message, iconFileName);
+        BuildLayout(title, message, iconFileName, isConfirm);
         Paint += DrawBorder;
     }
 
@@ -44,6 +49,13 @@ public sealed class AppDialog : Form
         }
     }
 
+    public static bool ShowConfirm(IWin32Window? owner, string title, string message)
+    {
+        using var dialog = new AppDialog(title, message, "shield-check.svg", isConfirm: true);
+        DialogResult result = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
+        return result == DialogResult.OK;
+    }
+
     protected override CreateParams CreateParams
     {
         get
@@ -56,7 +68,7 @@ public sealed class AppDialog : Form
 
     protected override bool ProcessCmdKey(ref Message message, Keys keyData)
     {
-        if (keyData is Keys.Escape or Keys.Enter)
+        if (keyData == Keys.Escape)
         {
             Close();
             return true;
@@ -76,7 +88,7 @@ public sealed class AppDialog : Form
         }
     }
 
-    private void BuildLayout(string title, string message, string iconFileName)
+    private void BuildLayout(string title, string message, string iconFileName, bool isConfirm)
     {
         var root = new TableLayoutPanel
         {
@@ -144,24 +156,78 @@ public sealed class AppDialog : Form
             WordWrap = true,
         };
 
-        var closeButton = new AppButton
+        var actions = new FlowLayoutPanel
         {
             Anchor = AnchorStyles.None,
-            AutoSize = false,
-            DialogResult = DialogResult.OK,
+            AutoSize = true,
+            BackColor = AppPalette.Surface,
+            FlowDirection = FlowDirection.LeftToRight,
             Margin = new Padding(0),
-            Size = new Size(148, 44),
-            Text = "Đóng",
+            WrapContents = false,
         };
-        ButtonSurface.ApplyPrimary(closeButton, fonts.Button);
+
+        if (isConfirm)
+        {
+            var cancelButton = CreateSecondaryButton("Hủy", DialogResult.Cancel, fonts);
+            cancelButton.Margin = new Padding(0, 0, 12, 0);
+
+            var confirmButton = new AppButton
+            {
+                AutoSize = false,
+                DialogResult = DialogResult.OK,
+                Margin = new Padding(0),
+                Size = new Size(148, 44),
+                Text = "Đồng ý",
+            };
+            ButtonSurface.ApplyPrimary(confirmButton, fonts.Button);
+
+            actions.Controls.Add(cancelButton);
+            actions.Controls.Add(confirmButton);
+            AcceptButton = confirmButton;
+            CancelButton = cancelButton;
+        }
+        else
+        {
+            var closeButton = new AppButton
+            {
+                AutoSize = false,
+                DialogResult = DialogResult.OK,
+                Margin = new Padding(0),
+                Size = new Size(148, 44),
+                Text = "Đóng",
+            };
+            ButtonSurface.ApplyPrimary(closeButton, fonts.Button);
+
+            actions.Controls.Add(closeButton);
+            AcceptButton = closeButton;
+            CancelButton = closeButton;
+        }
 
         root.Controls.Add(iconHolder, 0, 0);
         root.Controls.Add(titleLabel, 0, 1);
         root.Controls.Add(messageBox, 0, 2);
-        root.Controls.Add(closeButton, 0, 3);
+        root.Controls.Add(actions, 0, 3);
         Controls.Add(root);
-        AcceptButton = closeButton;
-        CancelButton = closeButton;
+    }
+
+    private static Button CreateSecondaryButton(string text, DialogResult result, AppFonts fonts)
+    {
+        var button = new Button
+        {
+            AutoSize = false,
+            BackColor = AppPalette.Surface,
+            Cursor = Cursors.Hand,
+            DialogResult = result,
+            FlatStyle = FlatStyle.Flat,
+            Font = fonts.Button,
+            ForeColor = AppPalette.TextBody,
+            Size = new Size(148, 44),
+            Text = text,
+        };
+        button.FlatAppearance.BorderColor = AppPalette.Border;
+        button.FlatAppearance.BorderSize = 1;
+        ControlLayout.KeepRoundedCorners(button, 12);
+        return button;
     }
 
     private void DrawBorder(object? sender, PaintEventArgs e)

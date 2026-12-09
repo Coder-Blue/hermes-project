@@ -11,8 +11,8 @@ The repository is an initial scaffold:
 - `apps/server` is a Hono app with a welcome route, a health route, a local Node
   entry point, and two request-level Vitest tests.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
-  recovery, the main shell, rooms, chats, and friends placeholder views, with a
-  shared components, theme, validation helpers, and 90 xUnit tests under
+  recovery, the main shell, rooms, chats, and friends list and request views,
+  with shared components, theme, validation helpers, and 114 xUnit tests under
   `apps/client/Tests`.
   It is formatted with `dotnet format` and built with warnings as errors.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
@@ -108,18 +108,22 @@ apps/
           RoomsView.cs
           RoomsView.Designer.cs
         Chats/
-          ChatAvatarFactory.cs
-          ChatModels.cs
+          ChatDialogs.cs
           ChatSampleData.cs
+          ChatsView.Actions.cs
           ChatsView.cs
-          ChatsView.ConversationList.cs
           ChatsView.Designer.cs
-          ChatsView.Helpers.cs
-          ChatsView.InfoSidebar.cs
-          ChatsView.MessageFeed.cs
+          ChatsView.Feed.cs
+          ChatsView.Search.cs
+          ChatsView.Sidebar.cs
         Friends/
+          FriendDialogs.cs
+          FriendSampleData.cs
           FriendsView.cs
           FriendsView.Designer.cs
+          FriendsView.Lists.cs
+          FriendsView.Navigation.cs
+          FriendsView.Requests.cs
     Tests/
       client.Tests.csproj
       Helpers/
@@ -265,9 +269,12 @@ The signed-in shell. `MainForm` owns tab visibility, theme changes, and the
 profile and notification menus. The navbar is `Components/Navigation/MainNavBar`.
 `Views/Rooms` keeps its pure `RoomJoinSummary`; `Views/Chats` splits the view
 entry point, message actions, conversation feed, in-chat search, info sidebar,
-sample data, and themed dialogs across partial files; `Views/Friends` uses the
-shared empty state. Chats support reply, reaction, recall, forward, pin, voice
-notes, profile dialogs, and a searchable settings sidebar.
+sample data, and themed dialogs across partial files; `Views/Friends` splits the
+entry point, friend list, requests, navigation, sample data, and dialogs across
+partial files. Chats support reply, reaction, recall, forward, pin, voice notes,
+profile dialogs, and a searchable settings sidebar. Friends support search,
+sort, filter, alphabetical grouping, request acceptance and recall, and themed
+profile and confirmation dialogs.
 
 ### `Tests/`
 
