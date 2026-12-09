@@ -335,7 +335,7 @@ partial class ChatsView
         txtMessage.Dock = DockStyle.None;
         txtMessage.Margin = new Padding(0);
         txtMessage.Name = "txtMessage";
-        txtMessage.PlaceholderText = "Nhập tin nhắn...";
+        txtMessage.PlaceholderText = string.Empty;
         txtMessage.KeyDown += txtMessage_KeyDown;
 
         btnSend.Cursor = Cursors.Hand;
@@ -352,7 +352,7 @@ partial class ChatsView
         pnlChatInfo.Dock = DockStyle.Right;
         pnlChatInfo.Name = "pnlChatInfo";
         pnlChatInfo.Padding = new Padding(1, 0, 0, 0);
-        pnlChatInfo.Width = 250;
+        pnlChatInfo.Width = 300;
 
         pnlInfoDetails.AutoScroll = true;
         pnlInfoDetails.Controls.Add(pnlInfoSections);

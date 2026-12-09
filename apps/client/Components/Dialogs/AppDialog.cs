@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 
 using client.Components.Buttons;
 using client.Components.Layouts;
@@ -23,7 +24,7 @@ public sealed class AppDialog : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = AppPalette.Surface;
-        ClientSize = new Size(560, 330);
+        ClientSize = new Size(560, 360);
         FormBorderStyle = FormBorderStyle.None;
         KeyPreview = true;
         MaximizeBox = false;
@@ -57,6 +58,33 @@ public sealed class AppDialog : Form
             return parameters;
         }
     }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        ApplyRoundedWindow();
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        ApplyRoundedWindow();
+    }
+
+    private void ApplyRoundedWindow()
+    {
+        ControlLayout.ApplyRoundedCorners(this, 16);
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        {
+            return;
+        }
+
+        int preference = 2;
+        _ = DwmSetWindowAttribute(Handle, 33, ref preference, sizeof(int));
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr windowHandle, int attribute, ref int value, int size);
 
     protected override bool ProcessCmdKey(ref Message message, Keys keyData)
     {

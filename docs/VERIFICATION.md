@@ -251,6 +251,32 @@ and executable icon with 16, 24, 32, 48, 64, 128, and 256 px frames. Info and
 confirm dialogs center on the owning form and render over a dimmed, blurred
 backdrop captured from the app window.
 
+## UI polish follow-up
+
+```text
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.slnx -warnaserror
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+dotnet test apps/client/client.slnx --no-build
+Passed!  - Failed: 0, Passed: 119, Skipped: 0, Total: 119
+
+pnpm quality
+Line budget: OK (103 owned files at or below 500 lines)
+Emoji audit: OK (121 text files scanned)
+EXIT 0
+```
+
+The chat composer keeps a custom placeholder visible while focused and empty,
+the sidebar and filter search text is baseline-aligned with their icons, the
+chat info column has room for the wider Be Vietnam Pro labels, the brand mark
+is vertically centered with the Hermes wordmark, and the info dialog now uses a
+taller layout with rounded corners that survives DPI scaling.
+
 ## Configuration validation
 
 Every JSON file below parses:

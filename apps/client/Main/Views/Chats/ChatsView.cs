@@ -33,6 +33,7 @@ public partial class ChatsView : UserControl
     private bool isRenderingFeed;
 
     private Panel pnlFeedTopMask = null!;
+    private Label lblComposerPlaceholder = null!;
     private Label lblReplyBannerTitle = null!;
     private Label lblReplyBannerSnippet = null!;
     private Button btnCancelReply = null!;
@@ -186,6 +187,9 @@ public partial class ChatsView : UserControl
         pnlComposerInput.BackColor = QuickBtnBgColor;
         txtMessage.BackColor = QuickBtnBgColor;
         txtMessage.Font = composerFont;
+        lblComposerPlaceholder.BackColor = QuickBtnBgColor;
+        lblComposerPlaceholder.Font = composerFont;
+        lblComposerPlaceholder.ForeColor = MutedTextColor;
         ControlLayout.KeepRoundedCorners(pnlComposerInput, 12);
         pnlComposerInput.SizeChanged -= Composer_SizeChanged;
         pnlComposerInput.SizeChanged += Composer_SizeChanged;

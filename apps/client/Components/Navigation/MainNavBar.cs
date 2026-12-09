@@ -76,6 +76,33 @@ public partial class MainNavBar : UserControl
             isDateMode ? AppPalette.DateModeActive : AppPalette.PrimaryActive);
     }
 
+    protected override void OnLayout(LayoutEventArgs e)
+    {
+        base.OnLayout(e);
+        AlignBrand();
+    }
+
+    private void AlignBrand()
+    {
+        if (flpBrand is null || picLogo is null || lblBrand is null)
+        {
+            return;
+        }
+
+        int labelHeight = lblBrand.PreferredHeight;
+        int logoHeight = picLogo.Height;
+        int rowHeight = Math.Max(labelHeight, logoHeight);
+        int logoTop = Math.Max(0, (rowHeight - logoHeight) / 2);
+        int labelTop = Math.Max(0, (rowHeight - labelHeight) / 2);
+        if (picLogo.Margin.Top == logoTop && lblBrand.Margin.Top == labelTop)
+        {
+            return;
+        }
+
+        picLogo.Margin = new Padding(0, logoTop, 8, 0);
+        lblBrand.Margin = new Padding(0, labelTop, 0, 0);
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)

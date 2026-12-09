@@ -40,6 +40,8 @@ public partial class FriendsView : UserControl
     private bool resourcesDisposed;
     private int visibleItemCount;
 
+    private Label? lblGlobalSearchPlaceholder;
+    private Label? lblSearchFriendPlaceholder;
     private Font? headerTitleFont;
     private Font? summaryFont;
     private Font? navFont;
@@ -187,6 +189,7 @@ public partial class FriendsView : UserControl
         ControlLayout.KeepRoundedCorners(pnlGlobalSearchBox, 14);
         pnlTopGap.BackColor = Color.White;
 
+        EnsureSearchPlaceholders();
         pnlGlobalSearchBox.SizeChanged -= SearchHost_Resize;
         pnlGlobalSearchBox.SizeChanged += SearchHost_Resize;
         pnlSearchFriendBox.SizeChanged -= SearchHost_Resize;
