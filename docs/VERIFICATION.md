@@ -86,8 +86,8 @@ dotnet test apps/client/client.slnx --no-build
 Passed!  - Failed: 0, Passed: 82, Skipped: 0, Total: 82
 
 pnpm quality
-Line budget: OK (77 owned files at or below 500 lines)
-Emoji audit: OK (95 text files scanned)
+Line budget: OK (76 owned files at or below 500 lines)
+Emoji audit: OK (94 text files scanned)
 EXIT 0
 ```
 
@@ -95,9 +95,6 @@ The client tests cover split layout at minimum, 1366, 1920, and 2560 widths,
 Vietnamese copy, keyboard-accessible tabs, password toggles, the 18+ age gate,
 the three-to-five-person room cap, date mode color and copy, empty states, and
 pure validation helpers.
-
-Captured screens are in `docs/evidence/pr-17/`. They are window captures from
-the running build, not a Visual Studio Designer round trip.
 
 ## Configuration validation
 
