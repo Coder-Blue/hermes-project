@@ -1,6 +1,8 @@
+using client.Components.Layouts;
+
 using MaterialSkin.Controls;
 
-namespace client.Core.Ui;
+namespace client.Components.Buttons;
 
 internal static class ButtonSurface
 {

@@ -1,17 +1,18 @@
 using System.Drawing.Drawing2D;
 
+using client.Components.Layouts;
+
 using MaterialSkin;
 using MaterialSkin.Controls;
 
-namespace client.Core.Ui;
+namespace client.Components.Inputs;
 
-public sealed class AppTextBox : MaterialTextBox2
+public sealed class AppComboBox : MaterialComboBox
 {
     private const int CornerRadius = 10;
 
-    public AppTextBox()
+    public AppComboBox()
     {
-        UseTallSize = true;
         ControlLayout.KeepRoundedCorners(this, CornerRadius);
     }
 
@@ -25,7 +26,7 @@ public sealed class AppTextBox : MaterialTextBox2
             e.Graphics.FillRectangle(fillBrush, 0, Height - 3, Width, 3);
         }
 
-        if (!isFocused)
+        if (!Focused)
         {
             return;
         }
@@ -47,7 +48,7 @@ public sealed class AppTextBox : MaterialTextBox2
             return Blend(background, SkinManager.BackgroundDisabledColor, SkinManager.BackgroundDisabledColor.A);
         }
 
-        if (isFocused)
+        if (Focused)
         {
             return Blend(background, SkinManager.BackgroundFocusColor, SkinManager.BackgroundFocusColor.A);
         }

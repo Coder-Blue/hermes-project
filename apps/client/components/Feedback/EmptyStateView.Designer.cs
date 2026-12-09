@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace client.Main.Views.Shared;
+namespace client.Components.Feedback;
 
 partial class EmptyStateView
 {
@@ -25,6 +25,11 @@ partial class EmptyStateView
         }
 
         base.Dispose(disposing);
+
+        if (disposing)
+        {
+            DisposeFonts();
+        }
     }
 
     private void InitializeComponent()

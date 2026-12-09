@@ -56,8 +56,10 @@ static gate and the C# build.
 ```text
 apps/client/
   Program.cs              WinForms entry point
-  Auth/                   sign-in, sign-up, password recovery, shared brand pane
-  Core/                   theme, icons, layout, form base, pure validation
+  Auth/                   sign-in, sign-up, and password recovery flows
+  components/             React-style reusable UI: buttons, inputs, dialogs,
+                          feedback, brand pane, layouts, and icon navbar
+  Core/                   theme, icons, and pure validation
   Main/                   signed-in shell and rooms, chats, friends views
   Tests/                  xUnit project and STA test helpers
   Application/            planned use cases and view models

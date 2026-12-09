@@ -34,6 +34,11 @@ public sealed class SvgIconHelperTests
     [InlineData("settings.svg")]
     [InlineData("mic.svg")]
     [InlineData("volume-2.svg")]
+    [InlineData("info.svg")]
+    [InlineData("pin.svg")]
+    [InlineData("smile.svg")]
+    [InlineData("bell-off.svg")]
+    [InlineData("chevron-down.svg")]
     public void LoadsAllRequiredLucideSvgIconsAtRequestedSize(string iconFileName)
     {
         using Bitmap bitmap = SvgIconHelper.LoadIcon(iconFileName, 24, Color.FromArgb(63, 81, 181));

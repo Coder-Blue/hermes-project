@@ -1,4 +1,4 @@
-namespace client.Core.Ui;
+namespace client.Components.Layouts;
 
 internal static class WindowPlacement
 {

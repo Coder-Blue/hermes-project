@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-using client.Main.Views.Shared;
+using client.Components.Feedback;
 
 namespace client.Main.Views.Friends;
 

@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 using client.Core.Theme;
 
-namespace client.Core.Ui;
+namespace client.Components.Layouts;
 
 internal static class CardSurface
 {

@@ -5,7 +5,7 @@ using client.Core.Theme;
 using MaterialSkin;
 using MaterialSkin.Controls;
 
-namespace client.Core.Ui;
+namespace client.Components.Layouts;
 
 public abstract class HermesForm : MaterialForm
 {

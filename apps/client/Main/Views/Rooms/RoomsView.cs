@@ -1,8 +1,9 @@
 using System.ComponentModel;
-
+using client.Components.Buttons;
+using client.Components.Dialogs;
+using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
-using client.Core.Ui;
 
 namespace client.Main.Views.Rooms;
 
@@ -234,10 +235,13 @@ public partial class RoomsView : UserControl
         deviceSpeakerIcon?.Dispose();
         joinVideoIcon?.Dispose();
 
-        fonts.Dispose();
-
         Region? region = pnlCameraPreview.Region;
         pnlCameraPreview.Region = null;
         region?.Dispose();
+    }
+
+    private void DisposeFonts()
+    {
+        fonts.Dispose();
     }
 }

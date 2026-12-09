@@ -1,9 +1,10 @@
 using System.ComponentModel;
-
 using client.Auth.Login;
+using client.Components.Buttons;
+using client.Components.Dialogs;
+using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
-using client.Core.Ui;
 using client.Core.Validation;
 
 namespace client.Auth.PasswordRecovery;

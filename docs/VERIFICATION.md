@@ -83,18 +83,19 @@ Build succeeded.
     0 Error(s)
 
 dotnet test apps/client/client.slnx --no-build
-Passed!  - Failed: 0, Passed: 82, Skipped: 0, Total: 82
+Passed!  - Failed: 0, Passed: 90, Skipped: 0, Total: 90
 
 pnpm quality
-Line budget: OK (80 owned files at or below 500 lines)
-Emoji audit: OK (98 text files scanned)
+Line budget: OK (91 owned files at or below 500 lines)
+Emoji audit: OK (109 text files scanned)
 EXIT 0
 ```
 
 The client tests cover split layout at minimum, 1366, 1920, and 2560 widths,
 Vietnamese copy, keyboard-accessible tabs, password toggles, the 18+ age gate,
-the three-to-five-person room cap, date mode color and copy, empty states, and
-pure validation helpers.
+the three-to-five-person room cap, date mode color and copy, empty states,
+pure validation helpers, the icon navbar, and the chat three-column layout,
+conversation switching, search, send, and info sidebar.
 
 ## Configuration validation
 

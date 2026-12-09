@@ -1,12 +1,11 @@
+using client.Components.Feedback;
+using client.Components.Navigation;
 using client.Main;
 using client.Main.Views.Chats;
 using client.Main.Views.Friends;
 using client.Main.Views.Rooms;
-using client.Main.Views.Shared;
 using client.Tests.Helpers;
-
 using MaterialSkin.Controls;
-
 using Xunit;
 
 namespace client.Tests;
@@ -15,7 +14,7 @@ namespace client.Tests;
 public sealed class MainFormTests
 {
     [Fact]
-    public void MainFormHasFlushTopBarVietnameseTabsAndEmptyStateViews()
+    public void MainFormHasFlushTopBarVietnameseTabsAndViewSurfaces()
     {
         StaTestRunner.Run(() =>
         {
@@ -27,9 +26,11 @@ public sealed class MainFormTests
             Assert.True(form.MinimumSize.Width >= 1000);
             Assert.True(form.MinimumSize.Height >= 620);
 
-            var topBar = ControlTestHelper.Find<Panel>(form, "pnlTopBar");
+            var navigation = ControlTestHelper.Find<MainNavBar>(form, "mainNavBar");
+            var topBar = ControlTestHelper.Find<Panel>(navigation, "pnlTopBar");
             var workspace = ControlTestHelper.Find<Panel>(form, "pnlWorkspace");
-            Assert.Equal(DockStyle.Top, topBar.Dock);
+            Assert.Equal(DockStyle.Top, navigation.Dock);
+            Assert.Equal(DockStyle.Fill, topBar.Dock);
             Assert.Equal(DockStyle.Fill, workspace.Dock);
 
             // Top bar sits flush directly beneath MaterialForm's header and flush against left/right edges.
@@ -74,14 +75,15 @@ public sealed class MainFormTests
             var chatsView = ControlTestHelper.Find<ChatsView>(workspace, "chatsView");
             var friendsView = ControlTestHelper.Find<FriendsView>(workspace, "friendsView");
 
-            var chatsEmptyState = ControlTestHelper.Find<EmptyStateView>(chatsView, "emptyState");
+            var conversationList = ControlTestHelper.Find<Panel>(chatsView, "pnlConversationList");
+            Assert.Equal(DockStyle.Left, conversationList.Dock);
+            Assert.True(conversationList.Width >= 225);
+
             var friendsEmptyState = ControlTestHelper.Find<EmptyStateView>(friendsView, "emptyState");
-            var chatsHeading = ControlTestHelper.Find<Label>(chatsEmptyState, "lblEmptyHeading");
             var friendsHeading = ControlTestHelper.Find<Label>(friendsEmptyState, "lblEmptyHeading");
-            Assert.Equal("Chưa có cuộc trò chuyện", chatsHeading.Text);
             Assert.Equal("Chưa có bạn bè", friendsHeading.Text);
-            Assert.True(chatsHeading.Font.Bold);
-            Assert.True(chatsHeading.Font.Size >= 16);
+            Assert.True(friendsHeading.Font.Bold);
+            Assert.True(friendsHeading.Font.Size >= 16);
 
             Assert.True(roomsView.Visible);
             Assert.False(chatsView.Visible);

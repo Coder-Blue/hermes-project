@@ -1,6 +1,9 @@
 using System.ComponentModel;
 
-using client.Core.Ui;
+using client.Components.Buttons;
+using client.Components.Dialogs;
+using client.Components.Inputs;
+using client.Components.Layouts;
 
 using MaterialSkin.Controls;
 
@@ -64,6 +67,11 @@ partial class RoomsView
         }
 
         base.Dispose(disposing);
+
+        if (disposing)
+        {
+            DisposeFonts();
+        }
     }
 
     private void InitializeComponent()

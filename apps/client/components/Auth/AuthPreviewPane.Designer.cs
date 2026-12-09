@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace client.Auth.Shared;
+namespace client.Components.Auth;
 
 partial class AuthPreviewPane
 {
@@ -27,6 +27,11 @@ partial class AuthPreviewPane
         }
 
         base.Dispose(disposing);
+
+        if (disposing)
+        {
+            DisposeFonts();
+        }
     }
 
     private void InitializeComponent()
