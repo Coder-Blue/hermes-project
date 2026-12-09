@@ -53,6 +53,7 @@ public partial class ChatsView : UserControl
     private Font? searchTitleFont;
     private Font? nameBoldFont;
     private Font? bodyFont;
+    private Font? composerFont;
     private Font? italicMutedFont;
     private Font? smallMutedFont;
     private Font? tinyMutedFont;
@@ -181,6 +182,15 @@ public partial class ChatsView : UserControl
 
         pnlMessageInput.BackColor = Color.White;
         tblMessageInput.BackColor = Color.White;
+        pnlComposerInput.BackColor = QuickBtnBgColor;
+        txtMessage.BackColor = QuickBtnBgColor;
+        txtMessage.Font = composerFont;
+        ControlLayout.KeepRoundedCorners(pnlComposerInput, 12);
+        pnlComposerInput.SizeChanged -= Composer_SizeChanged;
+        pnlComposerInput.SizeChanged += Composer_SizeChanged;
+        tblMessageInput.SizeChanged -= Composer_SizeChanged;
+        tblMessageInput.SizeChanged += Composer_SizeChanged;
+        LayoutComposerInput();
         btnAttach.BackColor = QuickBtnBgColor;
         btnVoice.BackColor = isRecordingVoice ? Color.FromArgb(254, 226, 226) : QuickBtnBgColor;
         btnEmoji.BackColor = QuickBtnBgColor;
@@ -245,6 +255,7 @@ public partial class ChatsView : UserControl
         searchTitleFont ??= new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
         nameBoldFont ??= new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         bodyFont ??= new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        composerFont ??= new Font("Segoe UI", 11F, FontStyle.Regular);
         italicMutedFont ??= new Font("Segoe UI", 9.2F, FontStyle.Italic);
         smallMutedFont ??= new Font("Segoe UI", 8.2F, FontStyle.Regular);
         tinyMutedFont ??= new Font("Segoe UI", 7.6F, FontStyle.Regular);
@@ -360,20 +371,6 @@ public partial class ChatsView : UserControl
         btnChatInfo.FlatAppearance.MouseOverBackColor = SelectedItemBgColor;
     }
 
-    private void ApplyRoundedIconButtons()
-    {
-        foreach (Button button in new[] { btnVideoCall, btnChatInfo, btnAttach, btnVoice, btnEmoji, btnSend })
-        {
-            button.FlatAppearance.MouseOverBackColor = SelectedItemBgColor;
-            button.FlatAppearance.MouseDownBackColor = Color.FromArgb(224, 231, 255);
-            ControlLayout.KeepRoundedCorners(button, 12);
-        }
-
-        btnCancelReply.FlatAppearance.MouseOverBackColor = QuickBtnBgColor;
-        btnCancelReply.FlatAppearance.MouseDownBackColor = SelectedItemBgColor;
-        ControlLayout.KeepRoundedCorners(btnCancelReply, 8);
-    }
-
     private void DrawBottomBorder(object? sender, PaintEventArgs e)
     {
         if (sender is Control c)
@@ -483,6 +480,7 @@ public partial class ChatsView : UserControl
         searchTitleFont?.Dispose();
         nameBoldFont?.Dispose();
         bodyFont?.Dispose();
+        composerFont?.Dispose();
         italicMutedFont?.Dispose();
         smallMutedFont?.Dispose();
         tinyMutedFont?.Dispose();

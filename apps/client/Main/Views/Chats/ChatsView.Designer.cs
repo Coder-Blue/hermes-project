@@ -38,7 +38,8 @@ partial class ChatsView
     private Button btnAttach;
     private Button btnVoice;
     private Button btnEmoji;
-    private AppTextBox txtMessage;
+    private Panel pnlComposerInput;
+    private TextBox txtMessage;
     private Button btnSend;
 
     private Panel pnlChatInfo;
@@ -97,7 +98,8 @@ partial class ChatsView
         btnAttach = new Button();
         btnVoice = new Button();
         btnEmoji = new Button();
-        txtMessage = new AppTextBox();
+        pnlComposerInput = new Panel();
+        txtMessage = new TextBox();
         btnSend = new Button();
         pnlChatInfo = new Panel();
         pnlInfoDetails = new Panel();
@@ -293,7 +295,7 @@ partial class ChatsView
         tblMessageInput.Controls.Add(btnAttach, 0, 0);
         tblMessageInput.Controls.Add(btnVoice, 1, 0);
         tblMessageInput.Controls.Add(btnEmoji, 2, 0);
-        tblMessageInput.Controls.Add(txtMessage, 3, 0);
+        tblMessageInput.Controls.Add(pnlComposerInput, 3, 0);
         tblMessageInput.Controls.Add(btnSend, 4, 0);
         tblMessageInput.Dock = DockStyle.Fill;
         tblMessageInput.Name = "tblMessageInput";
@@ -321,12 +323,19 @@ partial class ChatsView
         btnEmoji.Name = "btnEmoji";
         btnEmoji.Click += btnEmoji_Click;
 
+        pnlComposerInput.BackColor = Color.FromArgb(241, 245, 249);
+        pnlComposerInput.Controls.Add(txtMessage);
+        pnlComposerInput.Dock = DockStyle.Fill;
+        pnlComposerInput.Margin = new Padding(6, 3, 6, 3);
+        pnlComposerInput.Name = "pnlComposerInput";
+
         txtMessage.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        txtMessage.BackColor = Color.FromArgb(241, 245, 249);
+        txtMessage.BorderStyle = BorderStyle.None;
         txtMessage.Dock = DockStyle.None;
-        txtMessage.Hint = "Nhập tin nhắn...";
-        txtMessage.Margin = new Padding(6, 0, 6, 0);
+        txtMessage.Margin = new Padding(0);
         txtMessage.Name = "txtMessage";
-        txtMessage.UseTallSize = false;
+        txtMessage.PlaceholderText = "Nhập tin nhắn...";
         txtMessage.KeyDown += txtMessage_KeyDown;
 
         btnSend.Cursor = Cursors.Hand;

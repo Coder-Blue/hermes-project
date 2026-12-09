@@ -186,8 +186,8 @@ dotnet test apps/client/client.slnx --no-build
 Passed!  - Failed: 0, Passed: 116, Skipped: 0, Total: 116
 
 pnpm quality
-Line budget: OK (98 owned files at or below 500 lines)
-Emoji audit: OK (116 text files scanned)
+Line budget: OK (99 owned files at or below 500 lines)
+Emoji audit: OK (117 text files scanned)
 EXIT 0
 ```
 
@@ -198,6 +198,31 @@ Navigation rows and the shared-height toolbar are aligned, and the rounded
 `RoundedSelect` control replaces the square sort and filter combo boxes. Search,
 sort, and filter surfaces share the same corner radius and muted surface as the
 rest of the app.
+
+## Chat composer sizing
+
+```text
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.slnx -warnaserror
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+dotnet test apps/client/client.slnx --no-build
+Passed!  - Failed: 0, Passed: 116, Skipped: 0, Total: 116
+
+pnpm quality
+Line budget: OK (99 owned files at or below 500 lines)
+Emoji audit: OK (117 text files scanned)
+EXIT 0
+```
+
+The composer input is hosted in a rounded 64px surface that matches the
+attach, voice, emoji, and send buttons. The text field is centered inside that
+surface with an 11pt font, so the input no longer looks smaller than the icon
+buttons.
 
 ## Configuration validation
 

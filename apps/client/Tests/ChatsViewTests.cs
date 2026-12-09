@@ -1,4 +1,3 @@
-using client.Components.Inputs;
 using client.Components.Navigation;
 using client.Main;
 using client.Main.Views.Chats;
@@ -170,7 +169,7 @@ public sealed class ChatsViewTests
             chatsView.StartReplyToMessageAt(0);
             Assert.True(replyBanner.Visible);
 
-            var txtMessage = ControlTestHelper.Find<AppTextBox>(chatsView, "txtMessage");
+            var txtMessage = ControlTestHelper.Find<TextBox>(chatsView, "txtMessage");
             txtMessage.Text = "Mình đã kiểm tra lại rồi nhé!";
             ControlTestHelper.Find<Button>(chatsView, "btnSend").PerformClick();
             Assert.False(replyBanner.Visible);
@@ -203,14 +202,16 @@ public sealed class ChatsViewTests
             form.SelectTab(MainTab.Chats);
 
             var chatsView = ControlTestHelper.Find<ChatsView>(form, "chatsView");
-            var txtMessage = ControlTestHelper.Find<AppTextBox>(chatsView, "txtMessage");
-            int inputCenter = txtMessage.Top + (txtMessage.Height / 2);
+            var composerInput = ControlTestHelper.Find<Panel>(chatsView, "pnlComposerInput");
+            var txtMessage = ControlTestHelper.Find<TextBox>(composerInput, "txtMessage");
+            Assert.True(txtMessage.Height < composerInput.Height);
+            int inputCenter = composerInput.PointToScreen(Point.Empty).Y + (composerInput.Height / 2);
 
             foreach (string buttonName in new[] { "btnAttach", "btnVoice", "btnEmoji", "btnSend" })
             {
                 var button = ControlTestHelper.Find<Button>(chatsView, buttonName);
                 Assert.NotNull(button.Region);
-                int buttonCenter = button.Top + (button.Height / 2);
+                int buttonCenter = button.PointToScreen(Point.Empty).Y + (button.Height / 2);
                 Assert.InRange(Math.Abs(inputCenter - buttonCenter), 0, 2);
             }
 

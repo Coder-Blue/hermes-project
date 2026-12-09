@@ -113,6 +113,7 @@ apps/
           ChatSampleData.cs
           ChatsView.Actions.cs
           ChatsView.cs
+          ChatsView.Composer.cs
           ChatsView.Designer.cs
           ChatsView.Feed.cs
           ChatsView.Scroll.cs
