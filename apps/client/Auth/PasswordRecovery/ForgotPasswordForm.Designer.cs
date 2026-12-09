@@ -18,7 +18,7 @@ partial class ForgotPasswordForm
     private TableLayoutPanel pnlStepEmail;
     private Label lblEmailTitle;
     private Label lblEmailSubtitle;
-    private MaterialTextBox2 txtEmail;
+    private AppTextBox txtEmail;
     private Label lblEmailError;
     private AppButton btnSendCode;
     private FlowLayoutPanel flpBackStep1;
@@ -28,10 +28,10 @@ partial class ForgotPasswordForm
     private TableLayoutPanel pnlStepReset;
     private Label lblResetTitle;
     private Label lblResetSubtitle;
-    private MaterialTextBox2 txtVerificationCode;
+    private AppTextBox txtVerificationCode;
     private LinkLabel lnkResendCode;
-    private MaterialTextBox2 txtNewPassword;
-    private MaterialTextBox2 txtConfirmPassword;
+    private AppTextBox txtNewPassword;
+    private AppTextBox txtConfirmPassword;
     private Label lblResetError;
     private AppButton btnResetPassword;
     private TableLayoutPanel tblResetFooter;
@@ -63,7 +63,7 @@ partial class ForgotPasswordForm
         pnlStepEmail = new TableLayoutPanel();
         lblEmailTitle = new Label();
         lblEmailSubtitle = new Label();
-        txtEmail = new MaterialTextBox2();
+        txtEmail = new AppTextBox();
         lblEmailError = new Label();
         btnSendCode = new AppButton();
         flpBackStep1 = new FlowLayoutPanel();
@@ -72,10 +72,10 @@ partial class ForgotPasswordForm
         pnlStepReset = new TableLayoutPanel();
         lblResetTitle = new Label();
         lblResetSubtitle = new Label();
-        txtVerificationCode = new MaterialTextBox2();
+        txtVerificationCode = new AppTextBox();
         lnkResendCode = new LinkLabel();
-        txtNewPassword = new MaterialTextBox2();
-        txtConfirmPassword = new MaterialTextBox2();
+        txtNewPassword = new AppTextBox();
+        txtConfirmPassword = new AppTextBox();
         lblResetError = new Label();
         btnResetPassword = new AppButton();
         tblResetFooter = new TableLayoutPanel();

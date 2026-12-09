@@ -100,13 +100,6 @@ public partial class RoomsView : UserControl
         lblCameraPlaceholder.Font = fonts.CameraLabel;
         lblCameraPlaceholder.ForeColor = AppPalette.CameraText;
 
-        ControlLayout.KeepRoundedCorners(cmbCamera, 10);
-        ControlLayout.KeepRoundedCorners(cmbMicrophone, 10);
-        ControlLayout.KeepRoundedCorners(cmbSpeaker, 10);
-        ControlLayout.KeepRoundedCorners(cmbMatchMode, 10);
-        ControlLayout.KeepRoundedCorners(cmbParticipantCount, 10);
-        ControlLayout.KeepRoundedCorners(cmbDatePreference, 10);
-
         // Future webcam / WebView2 media surface will attach inside pnlCameraPreview here.
         UpdateCameraPreviewLayout();
         CenterJoinControls();
@@ -216,7 +209,7 @@ public partial class RoomsView : UserControl
             return;
         }
 
-        MessageBox.Show(this, message, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        AppDialog.ShowInfo(this, title, message);
     }
 
     private void DisposeManagedResources()

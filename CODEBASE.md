@@ -75,6 +75,11 @@ apps/
         AppFonts.cs
         AppPalette.cs
       Ui/
+        AppButton.cs
+        AppComboBox.cs
+        AppDialog.cs
+        AppTextBox.cs
+        ButtonSurface.cs
         CardSurface.cs
         ControlLayout.cs
         HermesForm.cs
@@ -221,9 +226,11 @@ validation helpers.
 ### `Core/`
 
 Shared, UI-agnostic helpers that every screen uses: palette and font ownership
-(`Theme/`), card and window layout (`Ui/`), the MaterialSkin form base
-(`HermesForm`), SVG rendering (`SvgIconHelper`), and pure validation
-(`Validation/`). Forms depend on Core; Core never depends on a form.
+(`Theme/`), the rounded input, select, button, dialog, card, and window helpers
+(`Ui/`), the MaterialSkin form base (`HermesForm`), SVG rendering
+(`SvgIconHelper`), and pure validation (`Validation/`). `AppDialog` is the one
+modal used by the client; `MessageBox` is not used. Forms depend on Core; Core
+never depends on a form.
 
 ### `Auth/`
 

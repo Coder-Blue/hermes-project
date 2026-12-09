@@ -170,10 +170,6 @@ public partial class ForgotPasswordForm : HermesForm
             link.ActiveLinkColor = AppPalette.PrimaryDark;
         }
 
-        ControlLayout.KeepRoundedCorners(txtEmail, 10);
-        ControlLayout.KeepRoundedCorners(txtVerificationCode, 10);
-        ControlLayout.KeepRoundedCorners(txtNewPassword, 10);
-        ControlLayout.KeepRoundedCorners(txtConfirmPassword, 10);
     }
 
     private void LoadSvgIcons()
@@ -331,7 +327,7 @@ public partial class ForgotPasswordForm : HermesForm
             return;
         }
 
-        MessageBox.Show(this, message, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        AppDialog.ShowInfo(this, title, message);
     }
 
     private void DisposeManagedResources()

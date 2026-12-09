@@ -22,19 +22,19 @@ partial class RoomsView
     private FlowLayoutPanel flpCameraLabel;
     private PictureBox picDeviceCameraIcon;
     private Label lblCameraDevice;
-    private MaterialComboBox cmbCamera;
+    private AppComboBox cmbCamera;
 
     private Panel pnlMicDevice;
     private FlowLayoutPanel flpMicLabel;
     private PictureBox picDeviceMicIcon;
     private Label lblMicDevice;
-    private MaterialComboBox cmbMicrophone;
+    private AppComboBox cmbMicrophone;
 
     private Panel pnlSpeakerDevice;
     private FlowLayoutPanel flpSpeakerLabel;
     private PictureBox picDeviceSpeakerIcon;
     private Label lblSpeakerDevice;
-    private MaterialComboBox cmbSpeaker;
+    private AppComboBox cmbSpeaker;
 
     private Panel pnlRightHost;
     private TableLayoutPanel pnlJoinControls;
@@ -42,15 +42,15 @@ partial class RoomsView
     private Label lblReadySubtitle;
     private AppButton btnJoinNow;
     private Label lblMatchMode;
-    private MaterialComboBox cmbMatchMode;
+    private AppComboBox cmbMatchMode;
 
     private Panel pnlGroupOptions;
     private Label lblParticipantCount;
-    private MaterialComboBox cmbParticipantCount;
+    private AppComboBox cmbParticipantCount;
 
     private Panel pnlDateOptions;
     private Label lblDatePreference;
-    private MaterialComboBox cmbDatePreference;
+    private AppComboBox cmbDatePreference;
 
     protected override void Dispose(bool disposing)
     {
@@ -80,30 +80,30 @@ partial class RoomsView
         flpCameraLabel = new FlowLayoutPanel();
         picDeviceCameraIcon = new PictureBox();
         lblCameraDevice = new Label();
-        cmbCamera = new MaterialComboBox();
+        cmbCamera = new AppComboBox();
         pnlMicDevice = new Panel();
         flpMicLabel = new FlowLayoutPanel();
         picDeviceMicIcon = new PictureBox();
         lblMicDevice = new Label();
-        cmbMicrophone = new MaterialComboBox();
+        cmbMicrophone = new AppComboBox();
         pnlSpeakerDevice = new Panel();
         flpSpeakerLabel = new FlowLayoutPanel();
         picDeviceSpeakerIcon = new PictureBox();
         lblSpeakerDevice = new Label();
-        cmbSpeaker = new MaterialComboBox();
+        cmbSpeaker = new AppComboBox();
         pnlRightHost = new Panel();
         pnlJoinControls = new TableLayoutPanel();
         lblReadyHeading = new Label();
         lblReadySubtitle = new Label();
         btnJoinNow = new AppButton();
         lblMatchMode = new Label();
-        cmbMatchMode = new MaterialComboBox();
+        cmbMatchMode = new AppComboBox();
         pnlGroupOptions = new Panel();
         lblParticipantCount = new Label();
-        cmbParticipantCount = new MaterialComboBox();
+        cmbParticipantCount = new AppComboBox();
         pnlDateOptions = new Panel();
         lblDatePreference = new Label();
-        cmbDatePreference = new MaterialComboBox();
+        cmbDatePreference = new AppComboBox();
 
         tblRooms.SuspendLayout();
         tblLeftColumn.SuspendLayout();

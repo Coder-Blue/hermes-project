@@ -149,14 +149,6 @@ public partial class RegisterForm : HermesForm
         lblError.Font = Fonts.Caption;
         lblError.ForeColor = AppPalette.Danger;
 
-        ControlLayout.KeepRoundedCorners(cmbGender, 10);
-        ControlLayout.KeepRoundedCorners(cmbDay, 10);
-        ControlLayout.KeepRoundedCorners(cmbMonth, 10);
-        ControlLayout.KeepRoundedCorners(cmbYear, 10);
-        ControlLayout.KeepRoundedCorners(txtEmail, 10);
-        ControlLayout.KeepRoundedCorners(txtPhone, 10);
-        ControlLayout.KeepRoundedCorners(txtUsername, 10);
-        ControlLayout.KeepRoundedCorners(txtPassword, 10);
     }
 
     private void LoadSvgIcons()
@@ -365,7 +357,7 @@ public partial class RegisterForm : HermesForm
             return;
         }
 
-        MessageBox.Show(this, message, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        AppDialog.ShowInfo(this, title, message);
     }
 
     private void DisposeManagedResources()

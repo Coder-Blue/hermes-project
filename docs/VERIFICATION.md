@@ -86,8 +86,8 @@ dotnet test apps/client/client.slnx --no-build
 Passed!  - Failed: 0, Passed: 82, Skipped: 0, Total: 82
 
 pnpm quality
-Line budget: OK (77 owned files at or below 500 lines)
-Emoji audit: OK (95 text files scanned)
+Line budget: OK (80 owned files at or below 500 lines)
+Emoji audit: OK (98 text files scanned)
 EXIT 0
 ```
 

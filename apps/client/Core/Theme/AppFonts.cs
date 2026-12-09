@@ -10,6 +10,7 @@ internal sealed class AppFonts : IDisposable
         Brand = new Font("Segoe UI", 14F, FontStyle.Bold);
         Title = new Font("Segoe UI", 22F, FontStyle.Bold);
         Heading = new Font("Segoe UI", 20F, FontStyle.Bold);
+        DialogTitle = new Font("Segoe UI", 16F, FontStyle.Bold);
         Lead = new Font("Segoe UI", 12F, FontStyle.Regular);
         Subtitle = new Font("Segoe UI", 10F, FontStyle.Regular);
         Placeholder = new Font("Segoe UI", 10.5F, FontStyle.Regular);
@@ -29,6 +30,7 @@ internal sealed class AppFonts : IDisposable
             Brand,
             Title,
             Heading,
+            DialogTitle,
             Lead,
             Subtitle,
             Placeholder,
@@ -51,6 +53,8 @@ internal sealed class AppFonts : IDisposable
     public Font Title { get; }
 
     public Font Heading { get; }
+
+    public Font DialogTitle { get; }
 
     public Font Lead { get; }
 

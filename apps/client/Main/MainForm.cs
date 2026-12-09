@@ -203,17 +203,17 @@ public partial class MainForm : HermesForm
 
     private void mnuViewAllNotifications_Click(object? sender, EventArgs e)
     {
-        MessageBox.Show(this, "Lịch sử thông báo sẽ được kết nối với máy chủ sau.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        AppDialog.ShowInfo(this, "Thông báo", "Lịch sử thông báo sẽ được kết nối với máy chủ sau.");
     }
 
     private void mnuProfile_Click(object? sender, EventArgs e)
     {
-        MessageBox.Show(this, $"Đang đăng nhập với tài khoản: {currentUser}", "Hồ sơ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        AppDialog.ShowInfo(this, "Hồ sơ", $"Đang đăng nhập với tài khoản: {currentUser}");
     }
 
     private void mnuSettings_Click(object? sender, EventArgs e)
     {
-        MessageBox.Show(this, "Trang cài đặt sẽ được cập nhật sau.", "Cài đặt", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        AppDialog.ShowInfo(this, "Cài đặt", "Trang cài đặt sẽ được cập nhật sau.");
     }
 
     private void mnuSignOut_Click(object? sender, EventArgs e)

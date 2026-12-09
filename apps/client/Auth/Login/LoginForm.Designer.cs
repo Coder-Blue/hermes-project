@@ -17,8 +17,8 @@ partial class LoginForm
     private TableLayoutPanel pnlLoginCard;
     private Label lblTitle;
     private Label lblSubtitle;
-    private MaterialTextBox2 txtEmail;
-    private MaterialTextBox2 txtPassword;
+    private AppTextBox txtEmail;
+    private AppTextBox txtPassword;
     private TableLayoutPanel tblOptions;
     private MaterialCheckbox chkRememberMe;
     private LinkLabel lnkForgotPassword;
@@ -51,8 +51,8 @@ partial class LoginForm
         pnlLoginCard = new TableLayoutPanel();
         lblTitle = new Label();
         lblSubtitle = new Label();
-        txtEmail = new MaterialTextBox2();
-        txtPassword = new MaterialTextBox2();
+        txtEmail = new AppTextBox();
+        txtPassword = new AppTextBox();
         tblOptions = new TableLayoutPanel();
         chkRememberMe = new MaterialCheckbox();
         lnkForgotPassword = new LinkLabel();
