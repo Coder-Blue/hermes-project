@@ -1,5 +1,7 @@
 using System.ComponentModel;
 
+using client.Core.Ui;
+
 using MaterialSkin.Controls;
 
 namespace client.Main.Views.Rooms;
@@ -38,7 +40,7 @@ partial class RoomsView
     private TableLayoutPanel pnlJoinControls;
     private Label lblReadyHeading;
     private Label lblReadySubtitle;
-    private MaterialButton btnJoinNow;
+    private AppButton btnJoinNow;
     private Label lblMatchMode;
     private MaterialComboBox cmbMatchMode;
 
@@ -93,7 +95,7 @@ partial class RoomsView
         pnlJoinControls = new TableLayoutPanel();
         lblReadyHeading = new Label();
         lblReadySubtitle = new Label();
-        btnJoinNow = new MaterialButton();
+        btnJoinNow = new AppButton();
         lblMatchMode = new Label();
         cmbMatchMode = new MaterialComboBox();
         pnlGroupOptions = new Panel();

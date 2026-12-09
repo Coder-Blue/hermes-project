@@ -10,6 +10,10 @@ internal static class ButtonSurface
         button.DrawShadows = false;
         button.Cursor = Cursors.Hand;
         button.Font = font;
-        ControlLayout.KeepRoundedCorners(button, 12);
+
+        if (button is not AppButton)
+        {
+            ControlLayout.KeepRoundedCorners(button, 12);
+        }
     }
 }

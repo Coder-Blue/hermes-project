@@ -111,7 +111,7 @@ public partial class RoomsView : UserControl
         deviceCameraIcon = SvgIconHelper.LoadIcon("camera.svg", 16, AppPalette.DeviceIcon);
         deviceMicIcon = SvgIconHelper.LoadIcon("mic.svg", 16, AppPalette.DeviceIcon);
         deviceSpeakerIcon = SvgIconHelper.LoadIcon("volume-2.svg", 16, AppPalette.DeviceIcon);
-        joinVideoIcon = SvgIconHelper.LoadIcon("video.svg", 20, AppPalette.TextInverse);
+        joinVideoIcon = SvgIconHelper.LoadIcon("video.svg", 24, AppPalette.TextInverse);
 
         picCameraIcon.Image = cameraIcon;
         picDeviceCameraIcon.Image = deviceCameraIcon;

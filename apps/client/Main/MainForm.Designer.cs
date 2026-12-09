@@ -169,7 +169,7 @@ partial class MainForm
         pnlTabRooms.Controls.Add(btnTabRooms);
         pnlTabRooms.Margin = new Padding(0);
         pnlTabRooms.Name = "pnlTabRooms";
-        pnlTabRooms.Padding = new Padding(6);
+        pnlTabRooms.Padding = new Padding(4);
         pnlTabRooms.Size = new Size(64, 64);
 
         btnTabRooms.AccessibleDescription = "Chuyển đến khu vực phòng";
@@ -183,7 +183,7 @@ partial class MainForm
         btnTabRooms.Margin = new Padding(0);
         btnTabRooms.Name = "btnTabRooms";
         btnTabRooms.Padding = new Padding(0);
-        btnTabRooms.Size = new Size(52, 52);
+        btnTabRooms.Size = new Size(56, 56);
         btnTabRooms.TabIndex = 0;
         btnTabRooms.Text = string.Empty;
         btnTabRooms.UseVisualStyleBackColor = false;
@@ -193,7 +193,7 @@ partial class MainForm
         pnlTabChats.Controls.Add(btnTabChats);
         pnlTabChats.Margin = new Padding(0);
         pnlTabChats.Name = "pnlTabChats";
-        pnlTabChats.Padding = new Padding(6);
+        pnlTabChats.Padding = new Padding(4);
         pnlTabChats.Size = new Size(64, 64);
 
         btnTabChats.AccessibleDescription = "Chuyển đến khu vực trò chuyện";
@@ -207,7 +207,7 @@ partial class MainForm
         btnTabChats.Margin = new Padding(0);
         btnTabChats.Name = "btnTabChats";
         btnTabChats.Padding = new Padding(0);
-        btnTabChats.Size = new Size(52, 52);
+        btnTabChats.Size = new Size(56, 56);
         btnTabChats.TabIndex = 1;
         btnTabChats.Text = string.Empty;
         btnTabChats.UseVisualStyleBackColor = false;
@@ -217,7 +217,7 @@ partial class MainForm
         pnlTabFriends.Controls.Add(btnTabFriends);
         pnlTabFriends.Margin = new Padding(0);
         pnlTabFriends.Name = "pnlTabFriends";
-        pnlTabFriends.Padding = new Padding(6);
+        pnlTabFriends.Padding = new Padding(4);
         pnlTabFriends.Size = new Size(64, 64);
 
         btnTabFriends.AccessibleDescription = "Chuyển đến khu vực bạn bè";
@@ -231,7 +231,7 @@ partial class MainForm
         btnTabFriends.Margin = new Padding(0);
         btnTabFriends.Name = "btnTabFriends";
         btnTabFriends.Padding = new Padding(0);
-        btnTabFriends.Size = new Size(52, 52);
+        btnTabFriends.Size = new Size(56, 56);
         btnTabFriends.TabIndex = 2;
         btnTabFriends.Text = string.Empty;
         btnTabFriends.UseVisualStyleBackColor = false;

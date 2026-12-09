@@ -159,7 +159,7 @@ public partial class RegisterForm : HermesForm
         eyeIcon = SvgIconHelper.LoadIcon("eye.svg", 24, AppPalette.TextMuted);
         eyeOffIcon = SvgIconHelper.LoadIcon("eye-off.svg", 24, AppPalette.TextMuted);
         calendarIcon = SvgIconHelper.LoadIcon("calendar.svg", 16, AppPalette.TextMuted);
-        userPlusIcon = SvgIconHelper.LoadIcon("user-plus.svg", 20, AppPalette.TextInverse);
+        userPlusIcon = SvgIconHelper.LoadIcon("user-plus.svg", 24, AppPalette.TextInverse);
 
         txtEmail.LeadingIcon = mailIcon;
         txtPhone.LeadingIcon = phoneIcon;

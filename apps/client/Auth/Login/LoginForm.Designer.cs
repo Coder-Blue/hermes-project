@@ -1,6 +1,7 @@
 using System.ComponentModel;
 
 using client.Auth.Shared;
+using client.Core.Ui;
 
 using MaterialSkin.Controls;
 
@@ -22,7 +23,7 @@ partial class LoginForm
     private MaterialCheckbox chkRememberMe;
     private LinkLabel lnkForgotPassword;
     private Label lblError;
-    private MaterialButton btnLogin;
+    private AppButton btnLogin;
     private FlowLayoutPanel flpSignUp;
     private Label lblNoAccount;
     private LinkLabel lnkSignUp;
@@ -56,7 +57,7 @@ partial class LoginForm
         chkRememberMe = new MaterialCheckbox();
         lnkForgotPassword = new LinkLabel();
         lblError = new Label();
-        btnLogin = new MaterialButton();
+        btnLogin = new AppButton();
         flpSignUp = new FlowLayoutPanel();
         lblNoAccount = new Label();
         lnkSignUp = new LinkLabel();

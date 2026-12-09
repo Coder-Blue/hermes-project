@@ -174,13 +174,13 @@ public partial class ForgotPasswordForm : HermesForm
     private void LoadSvgIcons()
     {
         mailIcon = SvgIconHelper.LoadIcon("mail.svg", 24, AppPalette.TextMuted);
-        sendIcon = SvgIconHelper.LoadIcon("send.svg", 20, AppPalette.TextInverse);
+        sendIcon = SvgIconHelper.LoadIcon("send.svg", 24, AppPalette.TextInverse);
         arrowLeftIcon = SvgIconHelper.LoadIcon("arrow-left.svg", 16, AppPalette.Primary);
         keyRoundIcon = SvgIconHelper.LoadIcon("key-round.svg", 24, AppPalette.TextMuted);
         lockIcon = SvgIconHelper.LoadIcon("lock.svg", 24, AppPalette.TextMuted);
         eyeIcon = SvgIconHelper.LoadIcon("eye.svg", 24, AppPalette.TextMuted);
         eyeOffIcon = SvgIconHelper.LoadIcon("eye-off.svg", 24, AppPalette.TextMuted);
-        shieldCheckIcon = SvgIconHelper.LoadIcon("shield-check.svg", 20, AppPalette.TextInverse);
+        shieldCheckIcon = SvgIconHelper.LoadIcon("shield-check.svg", 24, AppPalette.TextInverse);
 
         txtEmail.LeadingIcon = mailIcon;
         btnSendCode.Icon = sendIcon;

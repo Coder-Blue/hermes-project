@@ -1,6 +1,7 @@
 using System.ComponentModel;
 
 using client.Auth.Shared;
+using client.Core.Ui;
 
 using MaterialSkin.Controls;
 
@@ -19,7 +20,7 @@ partial class ForgotPasswordForm
     private Label lblEmailSubtitle;
     private MaterialTextBox2 txtEmail;
     private Label lblEmailError;
-    private MaterialButton btnSendCode;
+    private AppButton btnSendCode;
     private FlowLayoutPanel flpBackStep1;
     private PictureBox picBackIcon1;
     private LinkLabel lnkBackToLogin;
@@ -32,7 +33,7 @@ partial class ForgotPasswordForm
     private MaterialTextBox2 txtNewPassword;
     private MaterialTextBox2 txtConfirmPassword;
     private Label lblResetError;
-    private MaterialButton btnResetPassword;
+    private AppButton btnResetPassword;
     private TableLayoutPanel tblResetFooter;
     private LinkLabel lnkChangeEmail;
     private FlowLayoutPanel flpBackStep2;
@@ -64,7 +65,7 @@ partial class ForgotPasswordForm
         lblEmailSubtitle = new Label();
         txtEmail = new MaterialTextBox2();
         lblEmailError = new Label();
-        btnSendCode = new MaterialButton();
+        btnSendCode = new AppButton();
         flpBackStep1 = new FlowLayoutPanel();
         picBackIcon1 = new PictureBox();
         lnkBackToLogin = new LinkLabel();
@@ -76,7 +77,7 @@ partial class ForgotPasswordForm
         txtNewPassword = new MaterialTextBox2();
         txtConfirmPassword = new MaterialTextBox2();
         lblResetError = new Label();
-        btnResetPassword = new MaterialButton();
+        btnResetPassword = new AppButton();
         tblResetFooter = new TableLayoutPanel();
         lnkChangeEmail = new LinkLabel();
         flpBackStep2 = new FlowLayoutPanel();

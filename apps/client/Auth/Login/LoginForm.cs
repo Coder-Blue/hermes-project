@@ -157,7 +157,7 @@ public partial class LoginForm : HermesForm
         lockIcon = SvgIconHelper.LoadIcon("lock.svg", 24, AppPalette.TextMuted);
         eyeIcon = SvgIconHelper.LoadIcon("eye.svg", 24, AppPalette.TextMuted);
         eyeOffIcon = SvgIconHelper.LoadIcon("eye-off.svg", 24, AppPalette.TextMuted);
-        loginIcon = SvgIconHelper.LoadIcon("log-in.svg", 20, AppPalette.TextInverse);
+        loginIcon = SvgIconHelper.LoadIcon("log-in.svg", 24, AppPalette.TextInverse);
 
         txtEmail.LeadingIcon = mailIcon;
         txtPassword.LeadingIcon = lockIcon;

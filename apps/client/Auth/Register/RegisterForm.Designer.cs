@@ -1,6 +1,7 @@
 using System.ComponentModel;
 
 using client.Auth.Shared;
+using client.Core.Ui;
 
 using MaterialSkin.Controls;
 
@@ -30,7 +31,7 @@ partial class RegisterForm
     private MaterialComboBox cmbYear;
     private LinkLabel lnkTermsNotice;
     private Label lblError;
-    private MaterialButton btnCreateAccount;
+    private AppButton btnCreateAccount;
     private FlowLayoutPanel flpSignIn;
     private Label lblHaveAccount;
     private LinkLabel lnkSignIn;
@@ -72,7 +73,7 @@ partial class RegisterForm
         cmbYear = new MaterialComboBox();
         lnkTermsNotice = new LinkLabel();
         lblError = new Label();
-        btnCreateAccount = new MaterialButton();
+        btnCreateAccount = new AppButton();
         flpSignIn = new FlowLayoutPanel();
         lblHaveAccount = new Label();
         lnkSignIn = new LinkLabel();

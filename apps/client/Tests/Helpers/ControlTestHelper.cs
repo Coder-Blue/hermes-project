@@ -6,5 +6,5 @@ internal static class ControlTestHelper
 {
     public static T Find<T>(Control parent, string name)
         where T : Control =>
-        Assert.IsType<T>(Assert.Single(parent.Controls.Find(name, searchAllChildren: true)));
+        Assert.IsAssignableFrom<T>(Assert.Single(parent.Controls.Find(name, searchAllChildren: true)));
 }
