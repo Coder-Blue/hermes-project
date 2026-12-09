@@ -1,3 +1,4 @@
+using client.Components.Inputs;
 using client.Components.Navigation;
 using client.Main;
 using client.Main.Views.Friends;
@@ -78,7 +79,7 @@ public sealed class FriendsViewTests
             Assert.True(defaultHeaders.Length >= 4);
 
             // Sort Z-A reverses alphabetical letter headers after "Bạn mới".
-            var cmbSort = ControlTestHelper.Find<ComboBox>(friendsView, "cmbSortFriends");
+            var cmbSort = ControlTestHelper.Find<RoundedSelect>(friendsView, "cmbSortFriends");
             Assert.Equal(new[] { "Tên (A-Z)", "Tên (Z-A)" }, cmbSort.Items.Cast<string>().ToArray());
             cmbSort.SelectedItem = "Tên (Z-A)";
             string[] descHeaders = friendsView.GetVisibleGroupHeaders();
@@ -86,7 +87,7 @@ public sealed class FriendsViewTests
             Assert.Equal(defaultHeaders.Skip(1).Reverse().ToArray(), descHeaders.Skip(1).ToArray());
 
             // Filter "Bạn mới" shows only new friends; "Đang hoạt động" filters online friends.
-            var cmbFilter = ControlTestHelper.Find<ComboBox>(friendsView, "cmbFilterFriends");
+            var cmbFilter = ControlTestHelper.Find<RoundedSelect>(friendsView, "cmbFilterFriends");
             Assert.Equal(new[] { "Tất cả", "Bạn mới", "Đang hoạt động" }, cmbFilter.Items.Cast<string>().ToArray());
             cmbFilter.SelectedItem = "Bạn mới";
             Assert.Equal(new[] { "Bạn mới" }, friendsView.GetVisibleGroupHeaders());
@@ -138,6 +139,41 @@ public sealed class FriendsViewTests
             friendsView.SelectSection(FriendsSection.FriendsList);
             Assert.Equal("Danh sách bạn bè", lblHeader.Text);
             Assert.Equal($"Bạn bè ({initialFriends + 1})", ControlTestHelper.Find<Label>(friendsView, "lblListSummary").Text);
+        });
+    }
+
+    [Fact]
+    public void FriendsViewUsesRoundedControlsAndAlignsToolbarAndHeader()
+    {
+        StaTestRunner.Run(() =>
+        {
+            using var form = new MainForm();
+            form.Show();
+            form.SelectTab(MainTab.Friends);
+
+            var friendsView = ControlTestHelper.Find<FriendsView>(form, "friendsView");
+            var searchBox = ControlTestHelper.Find<Panel>(friendsView, "pnlSearchFriendBox");
+            var sortHost = ControlTestHelper.Find<Panel>(friendsView, "pnlSortHost");
+            var filterHost = ControlTestHelper.Find<Panel>(friendsView, "pnlFilterHost");
+
+            Assert.NotNull(searchBox.Region);
+            Assert.NotNull(sortHost.Region);
+            Assert.NotNull(filterHost.Region);
+            Assert.NotNull(ControlTestHelper.Find<RoundedSelect>(friendsView, "cmbSortFriends").Region);
+            Assert.NotNull(ControlTestHelper.Find<RoundedSelect>(friendsView, "cmbFilterFriends").Region);
+
+            int searchCenter = searchBox.Top + (searchBox.Height / 2);
+            Assert.InRange(Math.Abs(searchCenter - (sortHost.Top + (sortHost.Height / 2))), 0, 2);
+            Assert.InRange(Math.Abs(searchCenter - (filterHost.Top + (filterHost.Height / 2))), 0, 2);
+            Assert.Equal(searchBox.Height, sortHost.Height);
+            Assert.Equal(searchBox.Height, filterHost.Height);
+
+            var headerIcon = ControlTestHelper.Find<PictureBox>(friendsView, "picContentHeader");
+            var headerTitle = ControlTestHelper.Find<Label>(friendsView, "lblContentTitle");
+            int iconCenter = headerIcon.Top + (headerIcon.Height / 2);
+            int titleCenter = headerTitle.Top + (headerTitle.Height / 2);
+            Assert.InRange(Math.Abs(iconCenter - titleCenter), 0, 2);
+            Assert.NotNull(friendsView.Controls.Find("btnAddFriend", searchAllChildren: true).FirstOrDefault()?.Region);
         });
     }
 }

@@ -160,7 +160,7 @@ partial class FriendsView
             TextAlign = ContentAlignment.MiddleLeft,
         };
 
-        var btnMore = CreateMoreButton(width - Scale(42), Scale(14));
+        var btnMore = CreateMoreButton(width - Scale(56), Scale(8));
         btnMore.Click += (_, _) => ShowFriendOptionsMenu(friend, btnMore);
 
         WireRowHover(row, [picAvatar, lblName, btnMore]);
@@ -219,9 +219,9 @@ partial class FriendsView
     {
         var btn = new Button
         {
-            Image = GetIcon("more-horiz"),
+            Image = GetIcon("more-vert"),
             Location = new Point(x, y),
-            Size = new Size(Scale(34), Scale(32)),
+            Size = new Size(Scale(48), Scale(44)),
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.White,
             Cursor = Cursors.Hand,
