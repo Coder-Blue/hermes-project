@@ -1,4 +1,3 @@
-using client.Components.Feedback;
 using client.Components.Navigation;
 using client.Main;
 using client.Main.Views.Chats;
@@ -79,11 +78,11 @@ public sealed class MainFormTests
             Assert.Equal(DockStyle.Left, conversationList.Dock);
             Assert.True(conversationList.Width >= 225);
 
-            var friendsEmptyState = ControlTestHelper.Find<EmptyStateView>(friendsView, "emptyState");
-            var friendsHeading = ControlTestHelper.Find<Label>(friendsEmptyState, "lblEmptyHeading");
-            Assert.Equal("Chưa có bạn bè", friendsHeading.Text);
-            Assert.True(friendsHeading.Font.Bold);
-            Assert.True(friendsHeading.Font.Size >= 16);
+            var friendsSidebar = ControlTestHelper.Find<Panel>(friendsView, "pnlFriendsSidebar");
+            var friendsContent = ControlTestHelper.Find<Panel>(friendsView, "pnlFriendsContent");
+            Assert.Equal(DockStyle.Left, friendsSidebar.Dock);
+            Assert.Equal(DockStyle.Fill, friendsContent.Dock);
+            Assert.True(friendsContent.Controls.Count > 0);
 
             Assert.True(roomsView.Visible);
             Assert.False(chatsView.Visible);

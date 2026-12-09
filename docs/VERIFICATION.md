@@ -121,6 +121,30 @@ The chat tests cover the compact three-column layout, group and direct settings,
 in-chat search filtering, reply, reaction, recall, pin, voice notes, profile
 actions, and the themed dialogs.
 
+## Friends view slice (PR 20)
+
+```text
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.slnx -warnaserror
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+dotnet test apps/client/client.slnx --no-build
+Passed!  - Failed: 0, Passed: 114, Skipped: 0, Total: 114
+
+pnpm quality
+Line budget: OK (96 owned files at or below 500 lines)
+Emoji audit: OK (114 text files scanned)
+EXIT 0
+```
+
+The friends tests cover the two-column layout, search, sort, filter,
+alphabetical grouping, friend removal, request acceptance and recall, and the
+shared themed confirmation dialog.
+
 ## Configuration validation
 
 Every JSON file below parses:
