@@ -26,6 +26,7 @@ public partial class RoomsView : UserControl
     public RoomsView()
     {
         InitializeComponent();
+        DoubleBuffered = true;
         LoadSvgIcons();
         PopulateSelectors();
         ApplyCustomLayoutStyles();
@@ -124,28 +125,22 @@ public partial class RoomsView : UserControl
     private void PopulateSelectors()
     {
         // Replace these demo values with real Windows audio and video device enumeration later.
-        cmbCamera.Items.Clear();
-        cmbCamera.Items.AddRange(["Camera mặc định", "Webcam tích hợp"]);
+        cmbCamera.SetItems("Camera mặc định", "Webcam tích hợp");
         cmbCamera.SelectedIndex = 0;
 
-        cmbMicrophone.Items.Clear();
-        cmbMicrophone.Items.AddRange(["Micro mặc định", "Micro tai nghe"]);
+        cmbMicrophone.SetItems("Micro mặc định", "Micro tai nghe");
         cmbMicrophone.SelectedIndex = 0;
 
-        cmbSpeaker.Items.Clear();
-        cmbSpeaker.Items.AddRange(["Loa mặc định", "Tai nghe"]);
+        cmbSpeaker.SetItems("Loa mặc định", "Tai nghe");
         cmbSpeaker.SelectedIndex = 0;
 
-        cmbMatchMode.Items.Clear();
-        cmbMatchMode.Items.AddRange(MatchModeLabels);
+        cmbMatchMode.SetItems(MatchModeLabels);
         cmbMatchMode.SelectedIndex = 0;
 
-        cmbParticipantCount.Items.Clear();
-        cmbParticipantCount.Items.AddRange(ParticipantOptions);
+        cmbParticipantCount.SetItems(ParticipantOptions);
         cmbParticipantCount.SelectedIndex = 1;
 
-        cmbDatePreference.Items.Clear();
-        cmbDatePreference.Items.AddRange(DatePreferenceOptions);
+        cmbDatePreference.SetItems(DatePreferenceOptions);
         cmbDatePreference.SelectedIndex = 0;
     }
 

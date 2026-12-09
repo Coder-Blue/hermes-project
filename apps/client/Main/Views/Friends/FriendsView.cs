@@ -54,6 +54,7 @@ public partial class FriendsView : UserControl
     public FriendsView()
     {
         InitializeComponent();
+        DoubleBuffered = true;
 
         friends = FriendSampleData.CreateSampleFriends();
         receivedRequests = FriendSampleData.CreateSampleReceivedRequests();
@@ -195,9 +196,7 @@ public partial class FriendsView : UserControl
         pnlSearchFriendBox.SizeChanged -= SearchHost_Resize;
         pnlSearchFriendBox.SizeChanged += SearchHost_Resize;
         LayoutSearchInputs();
-
         UpdateNavigationHighlight();
-        RenderActiveSection();
     }
 
     private void EnsureFonts()

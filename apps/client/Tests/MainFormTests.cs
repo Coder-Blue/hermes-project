@@ -1,3 +1,4 @@
+using client.Components.Inputs;
 using client.Components.Navigation;
 using client.Main;
 using client.Main.Views.Chats;
@@ -122,9 +123,9 @@ public sealed class MainFormTests
             Assert.Equal("Xem trước camera", ControlTestHelper.Find<Label>(cameraPreview, "lblCameraPlaceholder").Text);
 
             var deviceControls = ControlTestHelper.Find<TableLayoutPanel>(roomsView, "pnlDeviceControls");
-            var cmbCamera = ControlTestHelper.Find<MaterialComboBox>(deviceControls, "cmbCamera");
-            var cmbMicrophone = ControlTestHelper.Find<MaterialComboBox>(deviceControls, "cmbMicrophone");
-            var cmbSpeaker = ControlTestHelper.Find<MaterialComboBox>(deviceControls, "cmbSpeaker");
+            var cmbCamera = ControlTestHelper.Find<RoundedSelect>(deviceControls, "cmbCamera");
+            var cmbMicrophone = ControlTestHelper.Find<RoundedSelect>(deviceControls, "cmbMicrophone");
+            var cmbSpeaker = ControlTestHelper.Find<RoundedSelect>(deviceControls, "cmbSpeaker");
 
             Assert.Equal(3, deviceControls.ColumnCount);
             Assert.Equal(new[] { "Camera mặc định", "Webcam tích hợp" }, cmbCamera.Items.Cast<string>().ToArray());
@@ -135,12 +136,12 @@ public sealed class MainFormTests
             var heading = ControlTestHelper.Find<Label>(roomsView, "lblReadyHeading");
             var subtitle = ControlTestHelper.Find<Label>(roomsView, "lblReadySubtitle");
             var joinButton = ControlTestHelper.Find<MaterialButton>(roomsView, "btnJoinNow");
-            var matchMode = ControlTestHelper.Find<MaterialComboBox>(roomsView, "cmbMatchMode");
+            var matchMode = ControlTestHelper.Find<RoundedSelect>(roomsView, "cmbMatchMode");
             var groupPanel = ControlTestHelper.Find<Panel>(roomsView, "pnlGroupOptions");
-            var participantCount = ControlTestHelper.Find<MaterialComboBox>(roomsView, "cmbParticipantCount");
+            var participantCount = ControlTestHelper.Find<RoundedSelect>(roomsView, "cmbParticipantCount");
             var datePanel = ControlTestHelper.Find<Panel>(roomsView, "pnlDateOptions");
             var dateLabel = ControlTestHelper.Find<Label>(roomsView, "lblDatePreference");
-            var datePreference = ControlTestHelper.Find<MaterialComboBox>(roomsView, "cmbDatePreference");
+            var datePreference = ControlTestHelper.Find<RoundedSelect>(roomsView, "cmbDatePreference");
 
             Assert.Equal("Sẵn sàng tham gia?", heading.Text);
             Assert.Equal("Chọn cách bạn muốn gặp gỡ hôm nay.", subtitle.Text);
@@ -243,7 +244,7 @@ public sealed class MainFormTests
             Assert.False(loginForm.Visible);
             Assert.True(mainForm.Visible);
 
-            var matchMode = ControlTestHelper.Find<MaterialComboBox>(mainForm, "cmbMatchMode");
+            var matchMode = ControlTestHelper.Find<RoundedSelect>(mainForm, "cmbMatchMode");
             matchMode.SelectedItem = "Chế độ hẹn hò";
             Assert.True(mainForm.IsDateModeActive);
 
@@ -268,7 +269,7 @@ public sealed class MainFormTests
             using var form = new MainForm();
             form.Show();
 
-            var matchMode = ControlTestHelper.Find<MaterialComboBox>(form, "cmbMatchMode");
+            var matchMode = ControlTestHelper.Find<RoundedSelect>(form, "cmbMatchMode");
             Assert.Contains("Be Vietnam Pro", matchMode.Font.FontFamily.Name, StringComparison.OrdinalIgnoreCase);
         });
     }

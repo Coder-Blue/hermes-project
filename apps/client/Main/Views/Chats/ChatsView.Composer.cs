@@ -51,4 +51,64 @@ partial class ChatsView
             lblComposerPlaceholder.Visible = txtMessage.TextLength == 0;
         }
     }
+
+    private void ApplyChatSearchStyles()
+    {
+        pnlChatSearchBox.BackColor = QuickBtnBgColor;
+        picChatSearch.BackColor = QuickBtnBgColor;
+        txtSearchChats.BackColor = QuickBtnBgColor;
+        txtSearchChats.ForeColor = HeadingColor;
+        txtSearchChats.Font = bodyFont;
+        lblChatSearchPlaceholder.BackColor = QuickBtnBgColor;
+        lblChatSearchPlaceholder.Font = bodyFont;
+        lblChatSearchPlaceholder.ForeColor = MutedTextColor;
+        ControlLayout.KeepRoundedCorners(pnlChatSearchBox, 12);
+        pnlChatSearchBox.SizeChanged -= ChatSearch_Resize;
+        pnlChatSearchBox.SizeChanged += ChatSearch_Resize;
+        LayoutChatSearchBox();
+    }
+
+    private void ChatSearch_Resize(object? sender, EventArgs e) => LayoutChatSearchBox();
+
+    private void LayoutChatSearchBox()
+    {
+        if (txtSearchChats is null || pnlChatSearchBox is null)
+        {
+            return;
+        }
+
+        int textHeight = Math.Max(Scale(20), TextRenderer.MeasureText("Ag", bodyFont).Height);
+        int left = picChatSearch.Width + Scale(4);
+        int width = Math.Max(0, pnlChatSearchBox.ClientSize.Width - left - Scale(8));
+        txtSearchChats.Bounds = new Rectangle(
+            left,
+            Math.Max(0, (pnlChatSearchBox.ClientSize.Height - textHeight) / 2) - Scale(2),
+            width,
+            textHeight);
+
+        lblChatSearchPlaceholder.Bounds = txtSearchChats.Bounds;
+        UpdateChatSearchPlaceholder();
+    }
+
+    private void UpdateChatSearchPlaceholder()
+    {
+        if (lblChatSearchPlaceholder is not null)
+        {
+            lblChatSearchPlaceholder.Visible = txtSearchChats.TextLength == 0;
+        }
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        RenderInfoSidebar();
+    }
+
+    private void RefreshInfoSidebarIfReady()
+    {
+        if (IsHandleCreated)
+        {
+            RenderInfoSidebar();
+        }
+    }
 }

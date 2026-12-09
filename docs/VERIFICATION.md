@@ -277,6 +277,12 @@ chat info column has room for the wider Be Vietnam Pro labels, the brand mark
 is vertically centered with the Hermes wordmark, and the info dialog now uses a
 taller layout with rounded corners that survives DPI scaling.
 
+The chat search now uses the same rounded surface, leading icon, and centered
+placeholder as the friends view. Rooms and register dropdowns use the shared
+`RoundedSelect` pill, and all three main views are double-buffered. Tab
+switching no longer reapplies every view theme or rebuilds chat and friend
+lists; those renders stay tied to their own data changes.
+
 ## Configuration validation
 
 Every JSON file below parses:

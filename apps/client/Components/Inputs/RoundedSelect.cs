@@ -28,7 +28,8 @@ public sealed class RoundedSelect : Panel
 
         BackColor = AppPalette.SurfaceMuted;
         Cursor = Cursors.Hand;
-        Height = 44;
+        Font = AppTypeface.Create(10.5F, FontStyle.Regular);
+        Height = 26;
         TabStop = true;
         AccessibleRole = AccessibleRole.ComboBox;
         chevron = SvgIconHelper.LoadIcon("chevron-down.svg", 28, AppPalette.TextMuted);
@@ -68,7 +69,29 @@ public sealed class RoundedSelect : Panel
         set => SetSelectedItem(value);
     }
 
-    public void SetItems(params string[] values)
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string Hint
+    {
+        get => Placeholder ?? string.Empty;
+        set => Placeholder = value;
+    }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int StartIndex
+    {
+        get => SelectedIndex;
+        set => SelectedIndex = value;
+    }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ComboBoxStyle DropDownStyle { get; set; } = ComboBoxStyle.DropDownList;
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool UseTallSize { get; set; }
+
+    public void SetItems(params string[] values) => SetItems((IEnumerable<string>)values);
+
+    public void SetItems(IEnumerable<string> values)
     {
         items.Clear();
         items.AddRange(values);

@@ -26,19 +26,19 @@ partial class RoomsView
     private FlowLayoutPanel flpCameraLabel;
     private PictureBox picDeviceCameraIcon;
     private Label lblCameraDevice;
-    private AppComboBox cmbCamera;
+    private RoundedSelect cmbCamera;
 
     private Panel pnlMicDevice;
     private FlowLayoutPanel flpMicLabel;
     private PictureBox picDeviceMicIcon;
     private Label lblMicDevice;
-    private AppComboBox cmbMicrophone;
+    private RoundedSelect cmbMicrophone;
 
     private Panel pnlSpeakerDevice;
     private FlowLayoutPanel flpSpeakerLabel;
     private PictureBox picDeviceSpeakerIcon;
     private Label lblSpeakerDevice;
-    private AppComboBox cmbSpeaker;
+    private RoundedSelect cmbSpeaker;
 
     private Panel pnlRightHost;
     private TableLayoutPanel pnlJoinControls;
@@ -46,15 +46,15 @@ partial class RoomsView
     private Label lblReadySubtitle;
     private AppButton btnJoinNow;
     private Label lblMatchMode;
-    private AppComboBox cmbMatchMode;
+    private RoundedSelect cmbMatchMode;
 
     private Panel pnlGroupOptions;
     private Label lblParticipantCount;
-    private AppComboBox cmbParticipantCount;
+    private RoundedSelect cmbParticipantCount;
 
     private Panel pnlDateOptions;
     private Label lblDatePreference;
-    private AppComboBox cmbDatePreference;
+    private RoundedSelect cmbDatePreference;
 
     protected override void Dispose(bool disposing)
     {
@@ -89,30 +89,30 @@ partial class RoomsView
         flpCameraLabel = new FlowLayoutPanel();
         picDeviceCameraIcon = new PictureBox();
         lblCameraDevice = new Label();
-        cmbCamera = new AppComboBox();
+        cmbCamera = new RoundedSelect();
         pnlMicDevice = new Panel();
         flpMicLabel = new FlowLayoutPanel();
         picDeviceMicIcon = new PictureBox();
         lblMicDevice = new Label();
-        cmbMicrophone = new AppComboBox();
+        cmbMicrophone = new RoundedSelect();
         pnlSpeakerDevice = new Panel();
         flpSpeakerLabel = new FlowLayoutPanel();
         picDeviceSpeakerIcon = new PictureBox();
         lblSpeakerDevice = new Label();
-        cmbSpeaker = new AppComboBox();
+        cmbSpeaker = new RoundedSelect();
         pnlRightHost = new Panel();
         pnlJoinControls = new TableLayoutPanel();
         lblReadyHeading = new Label();
         lblReadySubtitle = new Label();
         btnJoinNow = new AppButton();
         lblMatchMode = new Label();
-        cmbMatchMode = new AppComboBox();
+        cmbMatchMode = new RoundedSelect();
         pnlGroupOptions = new Panel();
         lblParticipantCount = new Label();
-        cmbParticipantCount = new AppComboBox();
+        cmbParticipantCount = new RoundedSelect();
         pnlDateOptions = new Panel();
         lblDatePreference = new Label();
-        cmbDatePreference = new AppComboBox();
+        cmbDatePreference = new RoundedSelect();
 
         tblRooms.SuspendLayout();
         tblLeftColumn.SuspendLayout();
@@ -243,7 +243,7 @@ partial class RoomsView
         cmbCamera.Dock = DockStyle.Top;
         cmbCamera.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbCamera.Name = "cmbCamera";
-        cmbCamera.Size = new Size(180, 36);
+        cmbCamera.Size = new Size(180, 24);
         cmbCamera.TabIndex = 0;
         cmbCamera.UseTallSize = false;
 
@@ -280,7 +280,7 @@ partial class RoomsView
         cmbMicrophone.Dock = DockStyle.Top;
         cmbMicrophone.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbMicrophone.Name = "cmbMicrophone";
-        cmbMicrophone.Size = new Size(180, 36);
+        cmbMicrophone.Size = new Size(180, 24);
         cmbMicrophone.TabIndex = 1;
         cmbMicrophone.UseTallSize = false;
 
@@ -317,7 +317,7 @@ partial class RoomsView
         cmbSpeaker.Dock = DockStyle.Top;
         cmbSpeaker.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbSpeaker.Name = "cmbSpeaker";
-        cmbSpeaker.Size = new Size(180, 36);
+        cmbSpeaker.Size = new Size(180, 24);
         cmbSpeaker.TabIndex = 2;
         cmbSpeaker.UseTallSize = false;
 
@@ -396,7 +396,7 @@ partial class RoomsView
         cmbMatchMode.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbMatchMode.Margin = new Padding(0, 0, 0, 16);
         cmbMatchMode.Name = "cmbMatchMode";
-        cmbMatchMode.Size = new Size(340, 49);
+        cmbMatchMode.Size = new Size(340, 24);
         cmbMatchMode.TabIndex = 1;
         cmbMatchMode.SelectedIndexChanged += cmbMatchMode_SelectedIndexChanged;
 
@@ -419,7 +419,7 @@ partial class RoomsView
         cmbParticipantCount.Dock = DockStyle.Top;
         cmbParticipantCount.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbParticipantCount.Name = "cmbParticipantCount";
-        cmbParticipantCount.Size = new Size(340, 49);
+        cmbParticipantCount.Size = new Size(340, 24);
         cmbParticipantCount.TabIndex = 2;
 
         pnlDateOptions.AutoSize = true;
@@ -441,7 +441,7 @@ partial class RoomsView
         cmbDatePreference.Dock = DockStyle.Top;
         cmbDatePreference.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbDatePreference.Name = "cmbDatePreference";
-        cmbDatePreference.Size = new Size(340, 49);
+        cmbDatePreference.Size = new Size(340, 24);
         cmbDatePreference.TabIndex = 3;
 
         // RoomsView

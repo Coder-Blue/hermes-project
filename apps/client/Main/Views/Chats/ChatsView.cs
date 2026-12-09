@@ -34,6 +34,7 @@ public partial class ChatsView : UserControl
 
     private Panel pnlFeedTopMask = null!;
     private Label lblComposerPlaceholder = null!;
+    private Label lblChatSearchPlaceholder = null!;
     private Label lblReplyBannerTitle = null!;
     private Label lblReplyBannerSnippet = null!;
     private Button btnCancelReply = null!;
@@ -66,6 +67,7 @@ public partial class ChatsView : UserControl
     public ChatsView()
     {
         InitializeComponent();
+        DoubleBuffered = true;
         conversations = ChatSampleData.CreateSampleConversations();
         activeConversation = conversations[0];
 
@@ -147,6 +149,7 @@ public partial class ChatsView : UserControl
         pnlConversationsHeader.BackColor = Color.White;
         lblConversationsTitle.BackColor = Color.White;
         pnlSearchHost.BackColor = Color.White;
+        ApplyChatSearchStyles();
         pnlConversationItems.BackColor = Color.White;
         EnableVerticalOnlyScroll(pnlConversationItems);
 
@@ -246,12 +249,7 @@ public partial class ChatsView : UserControl
         pnlMessageInput.Paint -= DrawTopBorder;
         pnlMessageInput.Paint += DrawTopBorder;
 
-        if (conversations is not null)
-        {
-            RenderConversationList();
-            RenderMessageFeed();
-            RenderInfoSidebar();
-        }
+        RefreshInfoSidebarIfReady();
     }
 
     private void EnsureFonts()
@@ -310,7 +308,7 @@ public partial class ChatsView : UserControl
         AddIcon("alert-octagon", "alert-octagon.svg", 22, DangerRedColor);
         AddIcon("log-out", "log-out.svg", 22, DangerRedColor);
 
-        txtSearchChats.LeadingIcon = GetIcon("search-muted");
+        picChatSearch.Image = GetIcon("search-muted");
         btnVideoCall.Image = GetIcon("video");
         btnChatInfo.Image = GetIcon("info");
         picPinIcon.Image = GetIcon("pin-accent");
@@ -458,7 +456,7 @@ public partial class ChatsView : UserControl
         }
 
         resourcesDisposed = true;
-        txtSearchChats.LeadingIcon = null;
+        picChatSearch.Image = null;
         btnVideoCall.Image = null;
         btnChatInfo.Image = null;
         picPinIcon.Image = null;

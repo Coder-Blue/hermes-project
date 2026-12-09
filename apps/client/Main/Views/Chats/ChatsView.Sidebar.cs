@@ -7,6 +7,11 @@ partial class ChatsView
 {
     private void RenderInfoSidebar()
     {
+        if (!IsHandleCreated)
+        {
+            return;
+        }
+
         pnlInfoDetails.SuspendLayout();
         int infoAvatarSize = Scale(60);
         picInfoAvatar.Height = infoAvatarSize;

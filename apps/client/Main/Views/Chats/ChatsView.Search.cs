@@ -206,6 +206,21 @@ partial class ChatsView
         pnlComposerInput.Controls.Add(lblComposerPlaceholder);
         lblComposerPlaceholder.BringToFront();
         txtMessage.TextChanged += (_, _) => UpdateComposerPlaceholder();
+
+        lblChatSearchPlaceholder = new Label
+        {
+            AutoSize = false,
+            BackColor = QuickBtnBgColor,
+            Cursor = Cursors.IBeam,
+            Name = "lblChatSearchPlaceholder",
+            TabStop = false,
+            Text = "Tìm kiếm trên Hermes",
+            TextAlign = ContentAlignment.MiddleLeft,
+        };
+        lblChatSearchPlaceholder.Click += (_, _) => txtSearchChats.Focus();
+        pnlChatSearchBox.Controls.Add(lblChatSearchPlaceholder);
+        lblChatSearchPlaceholder.BringToFront();
+        txtSearchChats.TextChanged += (_, _) => UpdateChatSearchPlaceholder();
     }
 
     internal void OpenChatSearch()
