@@ -235,10 +235,13 @@ public partial class RoomsView : UserControl
         deviceSpeakerIcon?.Dispose();
         joinVideoIcon?.Dispose();
 
-        fonts.Dispose();
-
         Region? region = pnlCameraPreview.Region;
         pnlCameraPreview.Region = null;
         region?.Dispose();
+    }
+
+    private void DisposeFonts()
+    {
+        fonts.Dispose();
     }
 }

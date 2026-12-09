@@ -11,6 +11,7 @@ public partial class ChatsView : UserControl
     private readonly List<ChatConversation> conversations;
     private readonly List<Image> dynamicImages = [];
     private ChatConversation activeConversation;
+    private int lastFeedWidth;
     private bool resourcesDisposed;
 
     private Bitmap? searchIcon;
@@ -298,10 +299,19 @@ public partial class ChatsView : UserControl
 
     private void pnlMessageFeed_Resize(object? sender, EventArgs e)
     {
-        if (IsHandleCreated && Visible)
+        if (!IsHandleCreated || !Visible)
         {
-            RenderMessageFeed();
+            return;
         }
+
+        int width = pnlMessageFeed.ClientSize.Width;
+        if (width == lastFeedWidth)
+        {
+            return;
+        }
+
+        lastFeedWidth = width;
+        RenderMessageFeed();
     }
 
     private void ShowInfoDialog(string message, string title)
@@ -336,7 +346,10 @@ public partial class ChatsView : UserControl
         picInfoAvatar.Image = null;
 
         DisposeIcons();
+    }
 
+    private void DisposeAfterControls()
+    {
         foreach (Image image in dynamicImages)
         {
             image.Dispose();
@@ -370,13 +383,5 @@ public partial class ChatsView : UserControl
         userIcon?.Dispose();
         quickSearchIcon?.Dispose();
         chevronDownIcon?.Dispose();
-
-        foreach (Image image in dynamicImages)
-        {
-            image.Dispose();
-        }
-
-        dynamicImages.Clear();
-        fonts.Dispose();
     }
 }

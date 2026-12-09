@@ -27,6 +27,11 @@ partial class AuthPreviewPane
         }
 
         base.Dispose(disposing);
+
+        if (disposing)
+        {
+            DisposeFonts();
+        }
     }
 
     private void InitializeComponent()

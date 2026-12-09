@@ -67,13 +67,13 @@ public sealed class AppDialog : Form
 
     protected override void Dispose(bool disposing)
     {
+        base.Dispose(disposing);
+
         if (disposing)
         {
             icon?.Dispose();
             fonts.Dispose();
         }
-
-        base.Dispose(disposing);
     }
 
     private void BuildLayout(string title, string message, string iconFileName)

@@ -65,6 +65,10 @@ public partial class EmptyStateView : UserControl
         resourcesDisposed = true;
         picEmptyIcon.Image = null;
         icon?.Dispose();
+    }
+
+    private void DisposeFonts()
+    {
         fonts.Dispose();
     }
 }

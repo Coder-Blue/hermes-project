@@ -84,6 +84,11 @@ public partial class MainNavBar : UserControl
         }
 
         base.Dispose(disposing);
+
+        if (disposing)
+        {
+            fonts.Dispose();
+        }
     }
 
     private void ApplyTabStyles(Color barColor, Color activeTabColor)
@@ -175,6 +180,5 @@ public partial class MainNavBar : UserControl
         friendsTabIcon?.Dispose();
         bellIcon?.Dispose();
         profileIcon?.Dispose();
-        fonts.Dispose();
     }
 }

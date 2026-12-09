@@ -25,6 +25,11 @@ partial class EmptyStateView
         }
 
         base.Dispose(disposing);
+
+        if (disposing)
+        {
+            DisposeFonts();
+        }
     }
 
     private void InitializeComponent()

@@ -69,6 +69,10 @@ public partial class AuthPreviewPane : UserControl
         resourcesDisposed = true;
         picBrandMark.Image = null;
         brandIcon?.Dispose();
+    }
+
+    private void DisposeFonts()
+    {
         fonts.Dispose();
     }
 }

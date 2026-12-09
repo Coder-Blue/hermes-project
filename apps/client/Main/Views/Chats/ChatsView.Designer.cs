@@ -69,6 +69,11 @@ partial class ChatsView
         }
 
         base.Dispose(disposing);
+
+        if (disposing)
+        {
+            DisposeAfterControls();
+        }
     }
 
     private void InitializeComponent()

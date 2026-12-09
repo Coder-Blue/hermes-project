@@ -67,6 +67,11 @@ partial class RoomsView
         }
 
         base.Dispose(disposing);
+
+        if (disposing)
+        {
+            DisposeFonts();
+        }
     }
 
     private void InitializeComponent()
