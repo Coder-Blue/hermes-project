@@ -1,5 +1,3 @@
-using client.Helpers;
-
 using Xunit;
 
 namespace client.Tests;
@@ -7,14 +5,23 @@ namespace client.Tests;
 public sealed class SvgIconHelperTests
 {
     [Theory]
-    [InlineData("mail")]
-    [InlineData("lock")]
-    [InlineData("eye")]
-    [InlineData("eye-off")]
-    [InlineData("image")]
-    public void RendersAllRequiredLucideIconsAtRequestedSize(string iconName)
+    [InlineData("mail.svg")]
+    [InlineData("lock.svg")]
+    [InlineData("eye.svg")]
+    [InlineData("eye-off.svg")]
+    [InlineData("log-in.svg")]
+    [InlineData("image.svg")]
+    [InlineData("phone.svg")]
+    [InlineData("user.svg")]
+    [InlineData("user-plus.svg")]
+    [InlineData("calendar.svg")]
+    [InlineData("send.svg")]
+    [InlineData("arrow-left.svg")]
+    [InlineData("key-round.svg")]
+    [InlineData("shield-check.svg")]
+    public void LoadsAllRequiredLucideSvgIconsAtRequestedSize(string iconFileName)
     {
-        using Bitmap bitmap = SvgIconHelper.RenderIcon(iconName, Color.FromArgb(0x5E, 0x92, 0xF3), 24);
+        using Bitmap bitmap = SvgIconHelper.LoadIcon(iconFileName, 24, Color.FromArgb(63, 81, 181));
 
         Assert.Equal(24, bitmap.Width);
         Assert.Equal(24, bitmap.Height);
@@ -23,8 +30,8 @@ public sealed class SvgIconHelperTests
     [Fact]
     public void RecolorsStrokeWithoutFillingTransparentInterior()
     {
-        Color targetStroke = Color.FromArgb(0x5E, 0x92, 0xF3);
-        using Bitmap bitmap = SvgIconHelper.RenderIcon("mail", targetStroke, 48);
+        Color targetStroke = Color.FromArgb(63, 81, 181);
+        using Bitmap bitmap = SvgIconHelper.LoadIcon("mail.svg", 48, targetStroke);
 
         int coloredStrokePixels = 0;
         int transparentPixels = 0;
@@ -53,41 +60,20 @@ public sealed class SvgIconHelperTests
     }
 
     [Theory]
-    [InlineData(20, 96f, 20)]
-    [InlineData(20, 144f, 30)]
-    [InlineData(20, 192f, 40)]
-    public void ScalesIconPixelSizeForDeviceDpi(int logicalSize, float deviceDpi, int expectedPixels)
-    {
-        using Bitmap bitmap = SvgIconHelper.RenderIcon("lock", Color.Black, logicalSize, deviceDpi);
-
-        Assert.Equal(expectedPixels, bitmap.Width);
-        Assert.Equal(expectedPixels, bitmap.Height);
-    }
-
-    [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    [InlineData("../mail")]
-    [InlineData("sub/mail")]
-    [InlineData("nonexistent-icon")]
-    public void RejectsInvalidOrMissingIconNames(string iconName)
+    [InlineData("../mail.svg")]
+    [InlineData("sub/mail.svg")]
+    [InlineData("missing-icon.svg")]
+    public void RejectsInvalidOrMissingIconFileNames(string iconFileName)
     {
-        Assert.ThrowsAny<Exception>(() => SvgIconHelper.RenderIcon(iconName, Color.Black, 20));
+        Assert.ThrowsAny<Exception>(() => SvgIconHelper.LoadIcon(iconFileName, 24, Color.Black));
     }
 
-    [Theory]
-    [InlineData("mail")]
-    [InlineData("lock")]
-    [InlineData("eye")]
-    [InlineData("eye-off")]
-    [InlineData("image")]
-    public void FallsBackToEmbeddedSvgWhenDesignerShadowDirectoryLacksContentFiles(string iconName)
+    [Fact]
+    public void RejectsNonPositiveIconSize()
     {
-        string missingShadowDir = Path.Combine(Path.GetTempPath(), $"vs-designer-shadow-{Guid.NewGuid():N}");
-
-        using Bitmap bitmap = SvgIconHelper.RenderIcon(iconName, Color.FromArgb(0x5E, 0x92, 0xF3), 24, missingShadowDir);
-
-        Assert.Equal(24, bitmap.Width);
-        Assert.Equal(24, bitmap.Height);
+        Assert.Throws<ArgumentOutOfRangeException>(() => SvgIconHelper.LoadIcon("mail.svg", 0, Color.Black));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SvgIconHelper.LoadIcon("mail.svg", -16, Color.Black));
     }
 }
