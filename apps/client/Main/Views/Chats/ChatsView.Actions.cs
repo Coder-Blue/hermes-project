@@ -8,6 +8,7 @@ partial class ChatsView
         lblReplyBannerTitle.Text = message.IsOutgoing ? "Đang trả lời chính mình" : $"Đang trả lời {message.SenderName}";
         lblReplyBannerSnippet.Text = message.Text;
         pnlReplyBanner.Visible = true;
+        RefreshFeedAfterBannerChange();
         txtMessage.Focus();
     }
 
@@ -15,6 +16,23 @@ partial class ChatsView
     {
         replyingToMessage = null;
         pnlReplyBanner.Visible = false;
+        RefreshFeedAfterBannerChange();
+    }
+
+    private void RefreshFeedAfterBannerChange()
+    {
+        PerformLayout();
+        RenderMessageFeed();
+        if (!IsHandleCreated)
+        {
+            return;
+        }
+
+        BeginInvoke(() =>
+        {
+            PerformLayout();
+            RenderMessageFeed();
+        });
     }
 
     private void SendCurrentMessage()
@@ -187,7 +205,8 @@ partial class ChatsView
         isRecordingVoice = !isRecordingVoice;
         pnlVoiceBanner.Visible = isRecordingVoice;
         btnVoice.Image = GetIcon(isRecordingVoice ? "mic-red" : "mic");
-        btnVoice.BackColor = isRecordingVoice ? Color.FromArgb(254, 226, 226) : Color.White;
+        btnVoice.BackColor = isRecordingVoice ? Color.FromArgb(254, 226, 226) : QuickBtnBgColor;
+        RefreshFeedAfterBannerChange();
 
         if (!isRecordingVoice)
         {

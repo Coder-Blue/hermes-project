@@ -321,7 +321,8 @@ partial class ChatsView
         btnEmoji.Name = "btnEmoji";
         btnEmoji.Click += btnEmoji_Click;
 
-        txtMessage.Dock = DockStyle.Fill;
+        txtMessage.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        txtMessage.Dock = DockStyle.None;
         txtMessage.Hint = "Nhập tin nhắn...";
         txtMessage.Margin = new Padding(6, 0, 6, 0);
         txtMessage.Name = "txtMessage";

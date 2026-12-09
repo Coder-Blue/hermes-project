@@ -144,7 +144,7 @@ partial class ChatsView
         {
             Image = GetIcon(isExpanded ? "chevron-up" : "chevron-down"),
             Dock = DockStyle.Right,
-            Size = new Size(Scale(20), Scale(36)),
+            Size = new Size(Scale(34), Scale(36)),
             SizeMode = PictureBoxSizeMode.CenterImage,
             BackColor = Color.White,
             Cursor = Cursors.Hand,
@@ -437,6 +437,9 @@ partial class ChatsView
             Cursor = Cursors.Hand,
         };
         btnMore.FlatAppearance.BorderSize = 0;
+        btnMore.FlatAppearance.MouseOverBackColor = QuickBtnBgColor;
+        btnMore.FlatAppearance.MouseDownBackColor = SelectedItemBgColor;
+        ControlLayout.KeepRoundedCorners(btnMore, 8);
         btnMore.Click += (_, _) =>
         {
             var menu = new ContextMenuStrip();

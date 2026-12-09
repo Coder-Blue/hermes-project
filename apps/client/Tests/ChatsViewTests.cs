@@ -192,4 +192,37 @@ public sealed class ChatsViewTests
             Assert.Contains("gọi video", lastDialog, StringComparison.OrdinalIgnoreCase);
         });
     }
+
+    [Fact]
+    public void ChatComposerAlignsInputWithRoundedIconButtonsAndReplyBannerFitsItsText()
+    {
+        StaTestRunner.Run(() =>
+        {
+            using var form = new MainForm();
+            form.Show();
+            form.SelectTab(MainTab.Chats);
+
+            var chatsView = ControlTestHelper.Find<ChatsView>(form, "chatsView");
+            var txtMessage = ControlTestHelper.Find<AppTextBox>(chatsView, "txtMessage");
+            int inputCenter = txtMessage.Top + (txtMessage.Height / 2);
+
+            foreach (string buttonName in new[] { "btnAttach", "btnVoice", "btnEmoji", "btnSend" })
+            {
+                var button = ControlTestHelper.Find<Button>(chatsView, buttonName);
+                Assert.NotNull(button.Region);
+                int buttonCenter = button.Top + (button.Height / 2);
+                Assert.InRange(Math.Abs(inputCenter - buttonCenter), 0, 2);
+            }
+
+            chatsView.StartReplyToMessageAt(0);
+            var banner = ControlTestHelper.Find<Panel>(chatsView, "pnlReplyBanner");
+            var title = ControlTestHelper.Find<Label>(banner, "lblReplyBannerTitle");
+            var snippet = ControlTestHelper.Find<Label>(banner, "lblReplyBannerSnippet");
+
+            Assert.True(banner.Visible);
+            Assert.True(title.Height >= title.Font.Height);
+            Assert.True(title.Bottom <= snippet.Top);
+            Assert.True(snippet.Bottom <= banner.ClientSize.Height);
+        });
+    }
 }

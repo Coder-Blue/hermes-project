@@ -12,7 +12,7 @@ The repository is an initial scaffold:
   entry point, and two request-level Vitest tests.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
   recovery, the main shell, rooms, chats, and friends list and request views,
-  with shared components, theme, validation helpers, and 114 xUnit tests under
+  with shared components, theme, validation helpers, and 115 xUnit tests under
   `apps/client/Tests`.
   It is formatted with `dotnet format` and built with warnings as errors.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
@@ -114,6 +114,7 @@ apps/
           ChatsView.cs
           ChatsView.Designer.cs
           ChatsView.Feed.cs
+          ChatsView.Scroll.cs
           ChatsView.Search.cs
           ChatsView.Sidebar.cs
         Friends/
