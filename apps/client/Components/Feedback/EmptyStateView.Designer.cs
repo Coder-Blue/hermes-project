@@ -1,3 +1,4 @@
+using client.Core.Theme;
 using System.ComponentModel;
 
 namespace client.Components.Feedback;
@@ -96,7 +97,7 @@ partial class EmptyStateView
         // lblEmptyHeading
         lblEmptyHeading.Anchor = AnchorStyles.None;
         lblEmptyHeading.AutoSize = true;
-        lblEmptyHeading.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
+        lblEmptyHeading.Font = AppTypeface.Create(14F, FontStyle.Bold);
         lblEmptyHeading.ForeColor = Color.FromArgb(26, 32, 44);
         lblEmptyHeading.Margin = new Padding(0, 0, 0, 6);
         lblEmptyHeading.Name = "lblEmptyHeading";
@@ -106,7 +107,7 @@ partial class EmptyStateView
         // lblEmptyDescription
         lblEmptyDescription.Anchor = AnchorStyles.None;
         lblEmptyDescription.AutoSize = true;
-        lblEmptyDescription.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblEmptyDescription.Font = AppTypeface.Create(9.5F, FontStyle.Regular);
         lblEmptyDescription.ForeColor = Color.FromArgb(100, 116, 139);
         lblEmptyDescription.Margin = new Padding(0);
         lblEmptyDescription.MaximumSize = new Size(400, 0);

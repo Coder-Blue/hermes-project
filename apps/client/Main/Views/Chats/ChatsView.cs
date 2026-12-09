@@ -2,6 +2,7 @@ using System.ComponentModel;
 using client.Components.Dialogs;
 using client.Components.Layouts;
 using client.Core;
+using client.Core.Theme;
 
 namespace client.Main.Views.Chats;
 
@@ -251,15 +252,15 @@ public partial class ChatsView : UserControl
 
     private void EnsureFonts()
     {
-        titleFont ??= new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
-        searchTitleFont ??= new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
-        nameBoldFont ??= new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-        bodyFont ??= new Font("Segoe UI", 9.5F, FontStyle.Regular);
-        composerFont ??= new Font("Segoe UI", 11F, FontStyle.Regular);
-        italicMutedFont ??= new Font("Segoe UI", 9.2F, FontStyle.Italic);
-        smallMutedFont ??= new Font("Segoe UI", 8.2F, FontStyle.Regular);
-        tinyMutedFont ??= new Font("Segoe UI", 7.6F, FontStyle.Regular);
-        sectionFont ??= new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+        titleFont ??= AppTypeface.Create(14F, FontStyle.Bold);
+        searchTitleFont ??= AppTypeface.Create(11F, FontStyle.Bold);
+        nameBoldFont ??= AppTypeface.Create(9.5F, FontStyle.Bold);
+        bodyFont ??= AppTypeface.Create(9.5F, FontStyle.Regular);
+        composerFont ??= AppTypeface.Create(11F, FontStyle.Regular);
+        italicMutedFont ??= AppTypeface.Create(9.2F, FontStyle.Italic);
+        smallMutedFont ??= AppTypeface.Create(8.2F, FontStyle.Regular);
+        tinyMutedFont ??= AppTypeface.Create(7.6F, FontStyle.Regular);
+        sectionFont ??= AppTypeface.Create(9F, FontStyle.Bold);
     }
 
     private void LoadSvgIcons()

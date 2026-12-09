@@ -199,14 +199,14 @@ public partial class FriendsView : UserControl
 
     private void EnsureFonts()
     {
-        headerTitleFont ??= new Font("Segoe UI Semibold", 11.5F, FontStyle.Bold);
-        summaryFont ??= new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-        navFont ??= new Font("Segoe UI", 9.5F, FontStyle.Regular);
-        navActiveFont ??= new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-        groupHeaderFont ??= new Font("Segoe UI Semibold", 9.2F, FontStyle.Bold);
-        itemNameFont ??= new Font("Segoe UI Semibold", 9.8F, FontStyle.Bold);
-        itemSubFont ??= new Font("Segoe UI", 8.8F, FontStyle.Regular);
-        buttonFont ??= new Font("Segoe UI Semibold", 8.8F, FontStyle.Bold);
+        headerTitleFont ??= AppTypeface.Create(11.5F, FontStyle.Bold);
+        summaryFont ??= AppTypeface.Create(10F, FontStyle.Bold);
+        navFont ??= AppTypeface.Create(9.5F, FontStyle.Regular);
+        navActiveFont ??= AppTypeface.Create(9.5F, FontStyle.Bold);
+        groupHeaderFont ??= AppTypeface.Create(9.2F, FontStyle.Bold);
+        itemNameFont ??= AppTypeface.Create(9.8F, FontStyle.Bold);
+        itemSubFont ??= AppTypeface.Create(8.8F, FontStyle.Regular);
+        buttonFont ??= AppTypeface.Create(8.8F, FontStyle.Bold);
     }
 
     private void LoadSvgIcons()

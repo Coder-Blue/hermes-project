@@ -1,3 +1,4 @@
+using client.Core.Theme;
 using System.ComponentModel;
 
 using client.Components.Auth;
@@ -155,7 +156,7 @@ partial class ForgotPasswordForm
         // lblEmailTitle
         lblEmailTitle.AutoSize = true;
         lblEmailTitle.Dock = DockStyle.Fill;
-        lblEmailTitle.Font = new Font("Segoe UI Semibold", 22F, FontStyle.Bold);
+        lblEmailTitle.Font = AppTypeface.Create(22F, FontStyle.Bold);
         lblEmailTitle.ForeColor = Color.FromArgb(26, 32, 44);
         lblEmailTitle.Margin = new Padding(0, 0, 0, 6);
         lblEmailTitle.Name = "lblEmailTitle";
@@ -164,7 +165,7 @@ partial class ForgotPasswordForm
         // lblEmailSubtitle
         lblEmailSubtitle.AutoSize = true;
         lblEmailSubtitle.Dock = DockStyle.Fill;
-        lblEmailSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+        lblEmailSubtitle.Font = AppTypeface.Create(10F, FontStyle.Regular);
         lblEmailSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
         lblEmailSubtitle.Margin = new Padding(0, 0, 0, 22);
         lblEmailSubtitle.Name = "lblEmailSubtitle";
@@ -173,7 +174,7 @@ partial class ForgotPasswordForm
         // txtEmail
         txtEmail.AccessibleName = "Email";
         txtEmail.Dock = DockStyle.Fill;
-        txtEmail.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtEmail.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtEmail.Hint = "Email *";
         txtEmail.Margin = new Padding(0, 0, 0, 12);
         txtEmail.Name = "txtEmail";
@@ -185,7 +186,7 @@ partial class ForgotPasswordForm
         lblEmailError.AccessibleRole = AccessibleRole.Alert;
         lblEmailError.AutoSize = true;
         lblEmailError.Dock = DockStyle.Fill;
-        lblEmailError.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+        lblEmailError.Font = AppTypeface.Create(9F, FontStyle.Regular);
         lblEmailError.ForeColor = Color.FromArgb(211, 47, 47);
         lblEmailError.Margin = new Padding(0, 0, 0, 10);
         lblEmailError.Name = "lblEmailError";
@@ -228,7 +229,7 @@ partial class ForgotPasswordForm
         // lnkBackToLogin
         lnkBackToLogin.ActiveLinkColor = Color.FromArgb(48, 63, 159);
         lnkBackToLogin.AutoSize = true;
-        lnkBackToLogin.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lnkBackToLogin.Font = AppTypeface.Create(9.5F, FontStyle.Bold);
         lnkBackToLogin.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkBackToLogin.LinkColor = Color.FromArgb(63, 81, 181);
         lnkBackToLogin.Margin = new Padding(0);
@@ -270,7 +271,7 @@ partial class ForgotPasswordForm
         // lblResetTitle
         lblResetTitle.AutoSize = true;
         lblResetTitle.Dock = DockStyle.Fill;
-        lblResetTitle.Font = new Font("Segoe UI Semibold", 22F, FontStyle.Bold);
+        lblResetTitle.Font = AppTypeface.Create(22F, FontStyle.Bold);
         lblResetTitle.ForeColor = Color.FromArgb(26, 32, 44);
         lblResetTitle.Margin = new Padding(0, 0, 0, 6);
         lblResetTitle.Name = "lblResetTitle";
@@ -279,7 +280,7 @@ partial class ForgotPasswordForm
         // lblResetSubtitle
         lblResetSubtitle.AutoSize = true;
         lblResetSubtitle.Dock = DockStyle.Fill;
-        lblResetSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+        lblResetSubtitle.Font = AppTypeface.Create(10F, FontStyle.Regular);
         lblResetSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
         lblResetSubtitle.Margin = new Padding(0, 0, 0, 20);
         lblResetSubtitle.Name = "lblResetSubtitle";
@@ -288,7 +289,7 @@ partial class ForgotPasswordForm
         // txtVerificationCode
         txtVerificationCode.AccessibleName = "Mã xác minh";
         txtVerificationCode.Dock = DockStyle.Fill;
-        txtVerificationCode.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtVerificationCode.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtVerificationCode.Hint = "Mã xác minh *";
         txtVerificationCode.Margin = new Padding(0, 0, 0, 4);
         txtVerificationCode.MaxLength = 6;
@@ -301,7 +302,7 @@ partial class ForgotPasswordForm
         lnkResendCode.ActiveLinkColor = Color.FromArgb(48, 63, 159);
         lnkResendCode.Anchor = AnchorStyles.Right;
         lnkResendCode.AutoSize = true;
-        lnkResendCode.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lnkResendCode.Font = AppTypeface.Create(9.5F, FontStyle.Regular);
         lnkResendCode.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkResendCode.LinkColor = Color.FromArgb(63, 81, 181);
         lnkResendCode.Margin = new Padding(0, 0, 0, 12);
@@ -314,7 +315,7 @@ partial class ForgotPasswordForm
         txtNewPassword.AccessibleDescription = "Mật khẩu đang ẩn. Nhấn biểu tượng con mắt để hiện.";
         txtNewPassword.AccessibleName = "Mật khẩu mới";
         txtNewPassword.Dock = DockStyle.Fill;
-        txtNewPassword.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtNewPassword.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtNewPassword.Hint = "Mật khẩu mới *";
         txtNewPassword.Margin = new Padding(0, 0, 0, 12);
         txtNewPassword.Name = "txtNewPassword";
@@ -328,7 +329,7 @@ partial class ForgotPasswordForm
         txtConfirmPassword.AccessibleDescription = "Mật khẩu đang ẩn. Nhấn biểu tượng con mắt để hiện.";
         txtConfirmPassword.AccessibleName = "Nhập lại mật khẩu";
         txtConfirmPassword.Dock = DockStyle.Fill;
-        txtConfirmPassword.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtConfirmPassword.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtConfirmPassword.Hint = "Nhập lại mật khẩu *";
         txtConfirmPassword.Margin = new Padding(0, 0, 0, 12);
         txtConfirmPassword.Name = "txtConfirmPassword";
@@ -342,7 +343,7 @@ partial class ForgotPasswordForm
         lblResetError.AccessibleRole = AccessibleRole.Alert;
         lblResetError.AutoSize = true;
         lblResetError.Dock = DockStyle.Fill;
-        lblResetError.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+        lblResetError.Font = AppTypeface.Create(9F, FontStyle.Regular);
         lblResetError.ForeColor = Color.FromArgb(211, 47, 47);
         lblResetError.Margin = new Padding(0, 0, 0, 10);
         lblResetError.Name = "lblResetError";
@@ -380,7 +381,7 @@ partial class ForgotPasswordForm
         lnkChangeEmail.ActiveLinkColor = Color.FromArgb(48, 63, 159);
         lnkChangeEmail.Anchor = AnchorStyles.Left;
         lnkChangeEmail.AutoSize = true;
-        lnkChangeEmail.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lnkChangeEmail.Font = AppTypeface.Create(9.5F, FontStyle.Regular);
         lnkChangeEmail.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkChangeEmail.LinkColor = Color.FromArgb(63, 81, 181);
         lnkChangeEmail.Margin = new Padding(0);
@@ -412,7 +413,7 @@ partial class ForgotPasswordForm
         // lnkBackToLoginReset
         lnkBackToLoginReset.ActiveLinkColor = Color.FromArgb(48, 63, 159);
         lnkBackToLoginReset.AutoSize = true;
-        lnkBackToLoginReset.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lnkBackToLoginReset.Font = AppTypeface.Create(9.5F, FontStyle.Bold);
         lnkBackToLoginReset.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkBackToLoginReset.LinkColor = Color.FromArgb(63, 81, 181);
         lnkBackToLoginReset.Margin = new Padding(0);

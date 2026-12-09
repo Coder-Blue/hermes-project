@@ -1,4 +1,3 @@
-using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
 
@@ -37,8 +36,8 @@ public partial class AuthPreviewPane : UserControl
         picAppPreview.BackColor = AppPalette.Primary;
         pnlBrandContentHost.BackColor = AppPalette.Primary;
         pnlBrandContent.BackColor = AppPalette.Primary;
-        pnlBrandMark.BackColor = AppPalette.Surface;
-        picBrandMark.BackColor = AppPalette.Surface;
+        pnlBrandMark.BackColor = AppPalette.Primary;
+        picBrandMark.BackColor = AppPalette.Primary;
         lblBrandName.BackColor = AppPalette.Primary;
         lblBrandTagline.BackColor = AppPalette.Primary;
         lblAgeNote.BackColor = AppPalette.Primary;
@@ -50,12 +49,12 @@ public partial class AuthPreviewPane : UserControl
         lblAgeNote.Font = fonts.Caption;
         lblAgeNote.ForeColor = Color.FromArgb(199, 210, 254);
 
-        ControlLayout.KeepRoundedCorners(pnlBrandMark, 24);
+
     }
 
     private void LoadBrandIcon()
     {
-        brandIcon = SvgIconHelper.LoadIcon("video.svg", 56, AppPalette.Primary);
+        brandIcon = BrandAssets.LoadLogo(128);
         picBrandMark.Image = brandIcon;
     }
 

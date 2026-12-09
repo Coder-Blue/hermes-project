@@ -119,7 +119,7 @@ public partial class MainNavBar : UserControl
 
     private void LoadSvgIcons()
     {
-        logoIcon = SvgIconHelper.LoadIcon("video.svg", 32, AppPalette.TextInverse);
+        logoIcon = BrandAssets.LoadLogo(128);
         roomsTabIcon = SvgIconHelper.LoadIcon("video.svg", 36, AppPalette.TextInverse);
         chatsTabIcon = SvgIconHelper.LoadIcon("message-circle.svg", 36, AppPalette.TextInverse);
         friendsTabIcon = SvgIconHelper.LoadIcon("users.svg", 36, AppPalette.TextInverse);

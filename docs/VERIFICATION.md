@@ -224,6 +224,33 @@ attach, voice, emoji, and send buttons. The text field is centered inside that
 surface with an 11pt font, so the input no longer looks smaller than the icon
 buttons.
 
+## Brand fonts, logo, and modal backdrop
+
+```text
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.slnx -warnaserror
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+dotnet test apps/client/client.slnx --no-build
+Passed!  - Failed: 0, Passed: 119, Skipped: 0, Total: 119
+
+pnpm quality
+Line budget: OK (103 owned files at or below 500 lines)
+Emoji audit: OK (121 text files scanned)
+EXIT 0
+```
+
+Be Vietnam Pro is embedded from `Assets/Font` and loaded through
+`AppTypeface`, including the application default font. The transparent
+`hermes.svg` supplies the in-app mark, and `hermes-multi.ico` supplies the window
+and executable icon with 16, 24, 32, 48, 64, 128, and 256 px frames. Info and
+confirm dialogs center on the owning form and render over a dimmed, blurred
+backdrop captured from the app window.
+
 ## Configuration validation
 
 Every JSON file below parses:

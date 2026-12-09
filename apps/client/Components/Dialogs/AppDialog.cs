@@ -39,21 +39,13 @@ public sealed class AppDialog : Form
     public static void ShowInfo(IWin32Window? owner, string title, string message)
     {
         using var dialog = new AppDialog(title, message, "shield-check.svg");
-        if (owner is null)
-        {
-            dialog.ShowDialog();
-        }
-        else
-        {
-            dialog.ShowDialog(owner);
-        }
+        ShowWithBackdrop(dialog, owner);
     }
 
     public static bool ShowConfirm(IWin32Window? owner, string title, string message)
     {
         using var dialog = new AppDialog(title, message, "shield-check.svg", isConfirm: true);
-        DialogResult result = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
-        return result == DialogResult.OK;
+        return ShowWithBackdrop(dialog, owner) == DialogResult.OK;
     }
 
     protected override CreateParams CreateParams
@@ -86,6 +78,55 @@ public sealed class AppDialog : Form
             icon?.Dispose();
             fonts.Dispose();
         }
+    }
+
+    private static DialogResult ShowWithBackdrop(AppDialog dialog, IWin32Window? owner)
+    {
+        Form? ownerForm = ResolveOwner(owner);
+        if (ownerForm is null)
+        {
+            CenterOnScreen(dialog);
+            return dialog.ShowDialog();
+        }
+
+        using var backdrop = new DialogBackdrop(ownerForm);
+        backdrop.Show(ownerForm);
+        CenterOn(ownerForm, dialog);
+        return dialog.ShowDialog(ownerForm);
+    }
+
+    private static Form? ResolveOwner(IWin32Window? owner)
+    {
+        if (owner is Form ownerForm)
+        {
+            return ownerForm;
+        }
+
+        Form? activeForm = Form.ActiveForm;
+        if (activeForm is not null)
+        {
+            return activeForm;
+        }
+
+        return Application.OpenForms.Cast<Form>().LastOrDefault();
+    }
+
+    private static void CenterOn(Form host, Form dialog)
+    {
+        dialog.StartPosition = FormStartPosition.Manual;
+        Rectangle bounds = host.Bounds;
+        dialog.Location = new Point(
+            bounds.Left + ((bounds.Width - dialog.Width) / 2),
+            bounds.Top + ((bounds.Height - dialog.Height) / 2));
+    }
+
+    private static void CenterOnScreen(Form dialog)
+    {
+        Rectangle bounds = Screen.FromPoint(Cursor.Position).WorkingArea;
+        dialog.StartPosition = FormStartPosition.Manual;
+        dialog.Location = new Point(
+            bounds.Left + ((bounds.Width - dialog.Width) / 2),
+            bounds.Top + ((bounds.Height - dialog.Height) / 2));
     }
 
     private void BuildLayout(string title, string message, string iconFileName, bool isConfirm)

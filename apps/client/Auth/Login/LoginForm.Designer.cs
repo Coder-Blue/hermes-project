@@ -1,3 +1,4 @@
+using client.Core.Theme;
 using System.ComponentModel;
 
 using client.Components.Auth;
@@ -136,7 +137,7 @@ partial class LoginForm
         // lblTitle
         lblTitle.AutoSize = true;
         lblTitle.Dock = DockStyle.Fill;
-        lblTitle.Font = new Font("Segoe UI Semibold", 22F, FontStyle.Bold);
+        lblTitle.Font = AppTypeface.Create(22F, FontStyle.Bold);
         lblTitle.ForeColor = Color.FromArgb(26, 32, 44);
         lblTitle.Margin = new Padding(0, 0, 0, 4);
         lblTitle.Name = "lblTitle";
@@ -146,7 +147,7 @@ partial class LoginForm
         // lblSubtitle
         lblSubtitle.AutoSize = true;
         lblSubtitle.Dock = DockStyle.Fill;
-        lblSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+        lblSubtitle.Font = AppTypeface.Create(10F, FontStyle.Regular);
         lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
         lblSubtitle.Margin = new Padding(0, 0, 0, 24);
         lblSubtitle.Name = "lblSubtitle";
@@ -156,7 +157,7 @@ partial class LoginForm
         // txtEmail
         txtEmail.AccessibleName = "Email hoặc tên đăng nhập";
         txtEmail.Dock = DockStyle.Fill;
-        txtEmail.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtEmail.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtEmail.Hint = "Email hoặc tên đăng nhập";
         txtEmail.Margin = new Padding(0, 0, 0, 16);
         txtEmail.Name = "txtEmail";
@@ -169,7 +170,7 @@ partial class LoginForm
         txtPassword.AccessibleDescription = "Mật khẩu đang ẩn. Nhấn biểu tượng con mắt để hiện.";
         txtPassword.AccessibleName = "Mật khẩu";
         txtPassword.Dock = DockStyle.Fill;
-        txtPassword.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtPassword.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtPassword.Hint = "Mật khẩu";
         txtPassword.Margin = new Padding(0, 0, 0, 8);
         txtPassword.Name = "txtPassword";
@@ -209,7 +210,7 @@ partial class LoginForm
         lnkForgotPassword.ActiveLinkColor = Color.FromArgb(48, 63, 159);
         lnkForgotPassword.Anchor = AnchorStyles.Right;
         lnkForgotPassword.AutoSize = true;
-        lnkForgotPassword.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lnkForgotPassword.Font = AppTypeface.Create(9.5F, FontStyle.Regular);
         lnkForgotPassword.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkForgotPassword.LinkColor = Color.FromArgb(63, 81, 181);
         lnkForgotPassword.Margin = new Padding(0);
@@ -224,7 +225,7 @@ partial class LoginForm
         lblError.AccessibleRole = AccessibleRole.Alert;
         lblError.AutoSize = true;
         lblError.Dock = DockStyle.Fill;
-        lblError.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+        lblError.Font = AppTypeface.Create(9F, FontStyle.Regular);
         lblError.ForeColor = Color.FromArgb(211, 47, 47);
         lblError.Margin = new Padding(0, 0, 0, 8);
         lblError.Name = "lblError";
@@ -267,7 +268,7 @@ partial class LoginForm
 
         // lblNoAccount
         lblNoAccount.AutoSize = true;
-        lblNoAccount.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblNoAccount.Font = AppTypeface.Create(9.5F, FontStyle.Regular);
         lblNoAccount.ForeColor = Color.FromArgb(100, 116, 139);
         lblNoAccount.Margin = new Padding(0, 0, 2, 0);
         lblNoAccount.Name = "lblNoAccount";
@@ -277,7 +278,7 @@ partial class LoginForm
         // lnkSignUp
         lnkSignUp.ActiveLinkColor = Color.FromArgb(48, 63, 159);
         lnkSignUp.AutoSize = true;
-        lnkSignUp.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lnkSignUp.Font = AppTypeface.Create(9.5F, FontStyle.Bold);
         lnkSignUp.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkSignUp.LinkColor = Color.FromArgb(63, 81, 181);
         lnkSignUp.Margin = new Padding(0);

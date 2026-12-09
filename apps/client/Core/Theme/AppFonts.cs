@@ -6,23 +6,23 @@ internal sealed class AppFonts : IDisposable
 
     public AppFonts()
     {
-        Display = new Font("Segoe UI", 30F, FontStyle.Bold);
-        Brand = new Font("Segoe UI", 14F, FontStyle.Bold);
-        Title = new Font("Segoe UI", 22F, FontStyle.Bold);
-        Heading = new Font("Segoe UI", 20F, FontStyle.Bold);
-        DialogTitle = new Font("Segoe UI", 16F, FontStyle.Bold);
-        Lead = new Font("Segoe UI", 12F, FontStyle.Regular);
-        Subtitle = new Font("Segoe UI", 10F, FontStyle.Regular);
-        Placeholder = new Font("Segoe UI", 10.5F, FontStyle.Regular);
-        Body = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-        BodyStrong = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        Caption = new Font("Segoe UI", 9F, FontStyle.Regular);
-        Footnote = new Font("Segoe UI", 8.5F, FontStyle.Regular);
-        LinkStrong = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        Button = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        NavTab = new Font("Segoe UI", 9F, FontStyle.Regular);
-        NavTabActive = new Font("Segoe UI", 9F, FontStyle.Bold);
-        CameraLabel = new Font("Segoe UI", 11F, FontStyle.Regular);
+        Display = AppTypeface.Create(30F, FontStyle.Bold);
+        Brand = AppTypeface.Create(14F, FontStyle.Bold);
+        Title = AppTypeface.Create(22F, FontStyle.Bold);
+        Heading = AppTypeface.Create(20F, FontStyle.Bold);
+        DialogTitle = AppTypeface.Create(16F, FontStyle.Bold);
+        Lead = AppTypeface.Create(12F, FontStyle.Regular);
+        Subtitle = AppTypeface.Create(10F, FontStyle.Regular);
+        Placeholder = AppTypeface.Create(10.5F, FontStyle.Regular);
+        Body = AppTypeface.Create(9.5F, FontStyle.Regular);
+        BodyStrong = AppTypeface.Create(9.5F, FontStyle.Bold);
+        Caption = AppTypeface.Create(9F, FontStyle.Regular);
+        Footnote = AppTypeface.Create(8.5F, FontStyle.Regular);
+        LinkStrong = AppTypeface.Create(9.5F, FontStyle.Bold);
+        Button = AppTypeface.Create(10.5F, FontStyle.Bold);
+        NavTab = AppTypeface.Create(9F, FontStyle.Regular);
+        NavTabActive = AppTypeface.Create(9F, FontStyle.Bold);
+        CameraLabel = AppTypeface.Create(11F, FontStyle.Regular);
 
         ownedFonts =
         [

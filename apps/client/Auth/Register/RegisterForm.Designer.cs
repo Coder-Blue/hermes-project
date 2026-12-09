@@ -1,3 +1,4 @@
+using client.Core.Theme;
 using System.ComponentModel;
 
 using client.Components.Auth;
@@ -162,7 +163,7 @@ partial class RegisterForm
         // lblTitle
         lblTitle.AutoSize = true;
         lblTitle.Dock = DockStyle.Fill;
-        lblTitle.Font = new Font("Segoe UI Semibold", 22F, FontStyle.Bold);
+        lblTitle.Font = AppTypeface.Create(22F, FontStyle.Bold);
         lblTitle.ForeColor = Color.FromArgb(26, 32, 44);
         lblTitle.Margin = new Padding(0, 0, 0, 4);
         lblTitle.Name = "lblTitle";
@@ -172,7 +173,7 @@ partial class RegisterForm
         // lblSubtitle
         lblSubtitle.AutoSize = true;
         lblSubtitle.Dock = DockStyle.Fill;
-        lblSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+        lblSubtitle.Font = AppTypeface.Create(10F, FontStyle.Regular);
         lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
         lblSubtitle.Margin = new Padding(0, 0, 0, 18);
         lblSubtitle.Name = "lblSubtitle";
@@ -182,7 +183,7 @@ partial class RegisterForm
         // txtEmail
         txtEmail.AccessibleName = "Email";
         txtEmail.Dock = DockStyle.Fill;
-        txtEmail.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtEmail.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtEmail.Hint = "Email *";
         txtEmail.Margin = new Padding(0, 0, 0, 12);
         txtEmail.Name = "txtEmail";
@@ -205,7 +206,7 @@ partial class RegisterForm
         // txtPhone
         txtPhone.AccessibleName = "Số điện thoại";
         txtPhone.Dock = DockStyle.Fill;
-        txtPhone.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtPhone.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtPhone.Hint = "Số điện thoại *";
         txtPhone.Margin = new Padding(0, 0, 0, 12);
         txtPhone.Name = "txtPhone";
@@ -216,7 +217,7 @@ partial class RegisterForm
         // txtUsername
         txtUsername.AccessibleName = "Tên đăng nhập";
         txtUsername.Dock = DockStyle.Fill;
-        txtUsername.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtUsername.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtUsername.Hint = "Tên đăng nhập *";
         txtUsername.Margin = new Padding(0, 0, 0, 12);
         txtUsername.Name = "txtUsername";
@@ -228,7 +229,7 @@ partial class RegisterForm
         txtPassword.AccessibleDescription = "Mật khẩu đang ẩn. Nhấn biểu tượng con mắt để hiện.";
         txtPassword.AccessibleName = "Mật khẩu";
         txtPassword.Dock = DockStyle.Fill;
-        txtPassword.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        txtPassword.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
         txtPassword.Hint = "Mật khẩu *";
         txtPassword.Margin = new Padding(0, 0, 0, 14);
         txtPassword.Name = "txtPassword";
@@ -259,7 +260,7 @@ partial class RegisterForm
 
         // lblDateOfBirth
         lblDateOfBirth.AutoSize = true;
-        lblDateOfBirth.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+        lblDateOfBirth.Font = AppTypeface.Create(9.5F, FontStyle.Bold);
         lblDateOfBirth.ForeColor = Color.FromArgb(51, 65, 85);
         lblDateOfBirth.Margin = new Padding(0);
         lblDateOfBirth.Name = "lblDateOfBirth";
@@ -323,7 +324,7 @@ partial class RegisterForm
         lnkTermsNotice.ActiveLinkColor = Color.FromArgb(48, 63, 159);
         lnkTermsNotice.AutoSize = true;
         lnkTermsNotice.Dock = DockStyle.Fill;
-        lnkTermsNotice.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lnkTermsNotice.Font = AppTypeface.Create(8.5F, FontStyle.Regular);
         lnkTermsNotice.ForeColor = Color.FromArgb(100, 116, 139);
         lnkTermsNotice.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkTermsNotice.LinkColor = Color.FromArgb(63, 81, 181);
@@ -336,7 +337,7 @@ partial class RegisterForm
         // lblError
         lblError.AutoSize = true;
         lblError.Dock = DockStyle.Fill;
-        lblError.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+        lblError.Font = AppTypeface.Create(9F, FontStyle.Regular);
         lblError.ForeColor = Color.FromArgb(211, 47, 47);
         lblError.Margin = new Padding(0, 0, 0, 8);
         lblError.Name = "lblError";
@@ -370,7 +371,7 @@ partial class RegisterForm
 
         // lblHaveAccount
         lblHaveAccount.AutoSize = true;
-        lblHaveAccount.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblHaveAccount.Font = AppTypeface.Create(9.5F, FontStyle.Regular);
         lblHaveAccount.ForeColor = Color.FromArgb(100, 116, 139);
         lblHaveAccount.Margin = new Padding(0, 0, 2, 0);
         lblHaveAccount.Name = "lblHaveAccount";
@@ -380,7 +381,7 @@ partial class RegisterForm
         // lnkSignIn
         lnkSignIn.ActiveLinkColor = Color.FromArgb(48, 63, 159);
         lnkSignIn.AutoSize = true;
-        lnkSignIn.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lnkSignIn.Font = AppTypeface.Create(9.5F, FontStyle.Bold);
         lnkSignIn.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkSignIn.LinkColor = Color.FromArgb(63, 81, 181);
         lnkSignIn.Margin = new Padding(0);

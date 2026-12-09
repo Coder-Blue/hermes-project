@@ -260,6 +260,19 @@ public sealed class MainFormTests
         });
     }
 
+    [Fact]
+    public void MaterialControlsUseBundledBeVietnamProFont()
+    {
+        StaTestRunner.Run(() =>
+        {
+            using var form = new MainForm();
+            form.Show();
+
+            var matchMode = ControlTestHelper.Find<MaterialComboBox>(form, "cmbMatchMode");
+            Assert.Contains("Be Vietnam Pro", matchMode.Font.FontFamily.Name, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
     private static double ContrastRatio(Color first, Color second)
     {
         static double RelativeLuminance(Color color)
