@@ -1,6 +1,6 @@
 # Verification Record
 
-Date: 2026-12-07
+Date: 2026-12-09
 
 This record lists commands that were actually run in this repository and the
 results observed. A later change must rerun the relevant commands and update
@@ -70,6 +70,31 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 ```
+
+## Client UI slice (PR 17)
+
+```text
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.csproj -warnaserror
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+dotnet test apps/client/client.slnx --no-build
+Passed!  - Failed: 0, Passed: 82, Skipped: 0, Total: 82
+
+pnpm quality
+Line budget: OK (80 owned files at or below 500 lines)
+Emoji audit: OK (98 text files scanned)
+EXIT 0
+```
+
+The client tests cover split layout at minimum, 1366, 1920, and 2560 widths,
+Vietnamese copy, keyboard-accessible tabs, password toggles, the 18+ age gate,
+the three-to-five-person room cap, date mode color and copy, empty states, and
+pure validation helpers.
 
 ## Configuration validation
 

@@ -10,15 +10,18 @@ The repository is an initial scaffold:
 
 - `apps/server` is a Hono app with a welcome route, a health route, a local Node
   entry point, and two request-level Vitest tests.
-- `apps/client` is the default .NET 10 WinForms shell, formatted with
-  `dotnet format` and built with warnings as errors.
+- `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
+  recovery, the main shell, rooms, chats, and friends placeholder views, with a
+  shared theme, validation helpers, and 82 xUnit tests under `apps/client/Tests`.
+  It is formatted with `dotnet format` and built with warnings as errors.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
   file and emoji checks, and the lint workflows.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
-There is no Firebase project, authentication, matchmaking, WebRTC signaling,
-chat, or product UI yet. Treat every planned path below as a contract, not as
-code that already exists.
+There is no Firebase project, real authentication, matchmaking, WebRTC
+signaling, or chat transport yet. The client screens are demo UI over local
+validation; treat every planned path below as a contract, not as code that
+already exists.
 
 ## Runtime shape
 
@@ -47,11 +50,67 @@ after the server confirms it.
 apps/
   client/
     Program.cs
-    Form1.cs
-    Form1.Designer.cs
-    Form1.resx
     client.csproj
     client.slnx
+    Assets/
+      app.ico
+      Icons/*.svg
+    Auth/
+      Login/
+        LoginForm.cs
+        LoginForm.Designer.cs
+        LoginForm.resx
+      Register/
+        RegisterForm.cs
+        RegisterForm.Designer.cs
+      PasswordRecovery/
+        ForgotPasswordForm.cs
+        ForgotPasswordForm.Designer.cs
+      Shared/
+        AuthPreviewPane.cs
+        AuthPreviewPane.Designer.cs
+    Core/
+      SvgIconHelper.cs
+      Theme/
+        AppFonts.cs
+        AppPalette.cs
+      Ui/
+        AppButton.cs
+        AppComboBox.cs
+        AppDialog.cs
+        AppTextBox.cs
+        ButtonSurface.cs
+        CardSurface.cs
+        ControlLayout.cs
+        HermesForm.cs
+        WindowPlacement.cs
+      Validation/
+        AgeGate.cs
+        InputValidation.cs
+    Main/
+      MainForm.cs
+      MainForm.Designer.cs
+      Views/
+        Rooms/
+          RoomJoinSummary.cs
+          RoomsView.cs
+          RoomsView.Designer.cs
+        Chats/
+          ChatsView.cs
+          ChatsView.Designer.cs
+        Friends/
+          FriendsView.cs
+          FriendsView.Designer.cs
+        Shared/
+          EmptyStateView.cs
+          EmptyStateView.Designer.cs
+    Tests/
+      client.Tests.csproj
+      Helpers/
+        ControlTestHelper.cs
+        StaTestRunner.cs
+        WinFormsCollection.cs
+      *Tests.cs
   server/
     src/
       index.ts
@@ -164,16 +223,40 @@ validation helpers.
 
 ## Client layers
 
-### Current shell
+### `Core/`
 
-`Program.cs` initializes WinForms and runs `Form1`. `Form1.Designer.cs` is
-designer-owned. Do not put product behavior in the designer file.
+Shared, UI-agnostic helpers that every screen uses: palette and font ownership
+(`Theme/`), the rounded input, select, button, dialog, card, and window helpers
+(`Ui/`), the MaterialSkin form base (`HermesForm`), SVG rendering
+(`SvgIconHelper`), and pure validation (`Validation/`). `AppDialog` is the one
+modal used by the client; `MessageBox` is not used. Forms depend on Core; Core
+never depends on a form.
+
+### `Auth/`
+
+Authentication flows grouped by feature. `Login/`, `Register/`, and
+`PasswordRecovery/` each own their form, designer file, and resources.
+`Shared/AuthPreviewPane` is the single brand and preview column reused by all
+three, so a visual change lands once.
+
+### `Main/`
+
+The signed-in shell. `MainForm` owns navigation, theme changes, and the profile
+and notification menus. `Views/Rooms`, `Views/Chats`, and `Views/Friends` hold
+one screen each; `Views/Shared/EmptyStateView` is reused by both empty screens.
+`RoomJoinSummary` keeps match-mode labels and the join summary pure and testable.
+
+### `Tests/`
+
+The xUnit project lives inside the app folder so client code and client tests
+ship together. The main project excludes `Tests/**`. Tests run through the
+`StaTestRunner`, use `ControlTestHelper.Find` for named controls, and need the
+`WinForms` collection because MaterialSkin theme state is process-wide.
 
 ### Planned layers
 
 | Layer             | Responsibility                                                 |
 | ----------------- | -------------------------------------------------------------- |
-| `Presentation/`   | Forms, user controls, presenters, view models                  |
 | `Application/`    | use cases, command handlers, validation of local input         |
 | `Domain/`         | client models and display rules, no network or WinForms types  |
 | `Infrastructure/` | typed HTTP clients, WebSocket client, WebView2 bridge, storage |
@@ -306,8 +389,13 @@ matchable, and never sends a rejection reason to the other person.
 
 Server tests use Vitest and `app.request()` for route behavior. Domain tests are
 pure and table-driven. Add a test for every state transition and every refusal
-path. When the client test project lands, use xUnit and keep view models free of
-WinForms dependencies.
+path.
+
+Client tests use xUnit at `apps/client/Tests`. Pure helpers such as
+`InputValidation`, `AgeGate`, and `RoomJoinSummary` are table-tested. Form tests
+run on an STA thread through `StaTestRunner`, assert named controls, Vietnamese
+copy, navigation, DPI layout, password toggles, validation, the 18+ age gate,
+and the date-mode color change. Keep future view models free of WinForms types.
 
 ## Known risks
 
