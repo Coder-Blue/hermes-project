@@ -69,8 +69,10 @@ apps/
   client/                 .NET 10 WinForms desktop client
     client.csproj
     Program.cs
-    Auth/                 login, register, password recovery, shared brand pane
-    Core/                 theme, icons, layout, form base, pure validation
+    Auth/                 login, register, and password recovery flows
+    components/           reusable buttons, inputs, dialogs, feedback,
+                          brand pane, layouts, and icon navbar
+    Core/                 theme, icons, and pure validation
     Main/                 shell and rooms, chats, friends views
     Tests/                xUnit project and STA test helpers
   server/                 Hono API and realtime signaling service

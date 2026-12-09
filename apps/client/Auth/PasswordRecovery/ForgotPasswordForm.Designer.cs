@@ -1,7 +1,10 @@
 using System.ComponentModel;
 
-using client.Auth.Shared;
-using client.Core.Ui;
+using client.Components.Auth;
+using client.Components.Buttons;
+using client.Components.Dialogs;
+using client.Components.Inputs;
+using client.Components.Layouts;
 
 using MaterialSkin.Controls;
 

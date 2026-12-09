@@ -1,8 +1,11 @@
 using System.Drawing.Drawing2D;
 
+using client.Components.Buttons;
+using client.Components.Layouts;
+using client.Core;
 using client.Core.Theme;
 
-namespace client.Core.Ui;
+namespace client.Components.Dialogs;
 
 public sealed class AppDialog : Form
 {

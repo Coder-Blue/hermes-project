@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace client.Main.Views.Shared;
+namespace client.Components.Feedback;
 
 partial class EmptyStateView
 {

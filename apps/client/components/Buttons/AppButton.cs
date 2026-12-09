@@ -1,11 +1,12 @@
 using System.Drawing.Drawing2D;
 
+using client.Components.Layouts;
 using client.Core.Theme;
 
 using MaterialSkin;
 using MaterialSkin.Controls;
 
-namespace client.Core.Ui;
+namespace client.Components.Buttons;
 
 public sealed class AppButton : MaterialButton
 {

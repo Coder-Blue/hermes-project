@@ -1,7 +1,7 @@
 using System.Drawing.Drawing2D;
 using System.Runtime.CompilerServices;
 
-namespace client.Core.Ui;
+namespace client.Components.Layouts;
 
 internal static class ControlLayout
 {

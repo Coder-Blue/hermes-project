@@ -12,7 +12,8 @@ The repository is an initial scaffold:
   entry point, and two request-level Vitest tests.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
   recovery, the main shell, rooms, chats, and friends placeholder views, with a
-  shared theme, validation helpers, and 82 xUnit tests under `apps/client/Tests`.
+  shared components, theme, validation helpers, and 90 xUnit tests under
+  `apps/client/Tests`.
   It is formatted with `dotnet format` and built with warnings as errors.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
   file and emoji checks, and the lint workflows.
@@ -66,24 +67,35 @@ apps/
       PasswordRecovery/
         ForgotPasswordForm.cs
         ForgotPasswordForm.Designer.cs
-      Shared/
+    components/
+      Auth/
         AuthPreviewPane.cs
         AuthPreviewPane.Designer.cs
+      Buttons/
+        AppButton.cs
+        ButtonSurface.cs
+      Dialogs/
+        AppDialog.cs
+      Feedback/
+        EmptyStateView.cs
+        EmptyStateView.Designer.cs
+      Inputs/
+        AppComboBox.cs
+        AppTextBox.cs
+      Layouts/
+        CardSurface.cs
+        ControlLayout.cs
+        HermesForm.cs
+        WindowPlacement.cs
+      Navigation/
+        MainNavBar.cs
+        MainNavBar.Designer.cs
+        MainTab.cs
     Core/
       SvgIconHelper.cs
       Theme/
         AppFonts.cs
         AppPalette.cs
-      Ui/
-        AppButton.cs
-        AppComboBox.cs
-        AppDialog.cs
-        AppTextBox.cs
-        ButtonSurface.cs
-        CardSurface.cs
-        ControlLayout.cs
-        HermesForm.cs
-        WindowPlacement.cs
       Validation/
         AgeGate.cs
         InputValidation.cs
@@ -96,14 +108,18 @@ apps/
           RoomsView.cs
           RoomsView.Designer.cs
         Chats/
+          ChatAvatarFactory.cs
+          ChatModels.cs
+          ChatSampleData.cs
           ChatsView.cs
+          ChatsView.ConversationList.cs
           ChatsView.Designer.cs
+          ChatsView.Helpers.cs
+          ChatsView.InfoSidebar.cs
+          ChatsView.MessageFeed.cs
         Friends/
           FriendsView.cs
           FriendsView.Designer.cs
-        Shared/
-          EmptyStateView.cs
-          EmptyStateView.Designer.cs
     Tests/
       client.Tests.csproj
       Helpers/
@@ -223,28 +239,33 @@ validation helpers.
 
 ## Client layers
 
+### `components/`
+
+React-style reusable UI. `Buttons/` and `Inputs/` own the rounded controls,
+`Dialogs/` owns the one modal (`MessageBox` is not used), `Feedback/` owns the
+empty state, `Auth/` owns the shared brand pane, `Layouts/` owns the form base,
+card, and layout helpers, and `Navigation/` owns the icon navbar and `MainTab`.
+Screens compose these components; components never depend on a screen.
+
 ### `Core/`
 
-Shared, UI-agnostic helpers that every screen uses: palette and font ownership
-(`Theme/`), the rounded input, select, button, dialog, card, and window helpers
-(`Ui/`), the MaterialSkin form base (`HermesForm`), SVG rendering
-(`SvgIconHelper`), and pure validation (`Validation/`). `AppDialog` is the one
-modal used by the client; `MessageBox` is not used. Forms depend on Core; Core
-never depends on a form.
+Shared data-free helpers: palette and font ownership (`Theme/`), SVG rendering
+(`SvgIconHelper`), and pure validation (`Validation/`). Forms and components may
+depend on Core; Core never depends on a form or component.
 
 ### `Auth/`
 
 Authentication flows grouped by feature. `Login/`, `Register/`, and
-`PasswordRecovery/` each own their form, designer file, and resources.
-`Shared/AuthPreviewPane` is the single brand and preview column reused by all
-three, so a visual change lands once.
+`PasswordRecovery/` each own their form, designer file, and resources. The shared
+brand column lives in `components/Auth/AuthPreviewPane`.
 
 ### `Main/`
 
-The signed-in shell. `MainForm` owns navigation, theme changes, and the profile
-and notification menus. `Views/Rooms`, `Views/Chats`, and `Views/Friends` hold
-one screen each; `Views/Shared/EmptyStateView` is reused by both empty screens.
-`RoomJoinSummary` keeps match-mode labels and the join summary pure and testable.
+The signed-in shell. `MainForm` owns tab visibility, theme changes, and the
+profile and notification menus. The navbar is `components/Navigation/MainNavBar`.
+`Views/Rooms` keeps its pure `RoomJoinSummary`; `Views/Chats` splits models,
+sample data, avatar rendering, conversation list, message feed, and info sidebar
+across partial files; `Views/Friends` uses the shared empty state.
 
 ### `Tests/`
 
@@ -395,7 +416,9 @@ Client tests use xUnit at `apps/client/Tests`. Pure helpers such as
 `InputValidation`, `AgeGate`, and `RoomJoinSummary` are table-tested. Form tests
 run on an STA thread through `StaTestRunner`, assert named controls, Vietnamese
 copy, navigation, DPI layout, password toggles, validation, the 18+ age gate,
-and the date-mode color change. Keep future view models free of WinForms types.
+the date-mode color change, the icon navbar, and the chat view's three-column
+layout, conversation switching, search, sending, and info sidebar. Keep future
+view models free of WinForms types.
 
 ## Known risks
 

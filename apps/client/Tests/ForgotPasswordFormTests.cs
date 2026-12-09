@@ -1,6 +1,6 @@
 using client.Auth.Login;
 using client.Auth.PasswordRecovery;
-using client.Auth.Shared;
+using client.Components.Auth;
 using client.Tests.Helpers;
 
 using MaterialSkin.Controls;

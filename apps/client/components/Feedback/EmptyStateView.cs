@@ -1,8 +1,8 @@
+using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
-using client.Core.Ui;
 
-namespace client.Main.Views.Shared;
+namespace client.Components.Feedback;
 
 public partial class EmptyStateView : UserControl
 {

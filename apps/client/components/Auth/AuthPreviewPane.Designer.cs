@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace client.Auth.Shared;
+namespace client.Components.Auth;
 
 partial class AuthPreviewPane
 {

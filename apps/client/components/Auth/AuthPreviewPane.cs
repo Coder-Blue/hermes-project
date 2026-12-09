@@ -1,8 +1,8 @@
+using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
-using client.Core.Ui;
 
-namespace client.Auth.Shared;
+namespace client.Components.Auth;
 
 public partial class AuthPreviewPane : UserControl
 {
