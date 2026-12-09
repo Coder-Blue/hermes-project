@@ -1,32 +1,62 @@
 using System.ComponentModel;
 using client.Components.Dialogs;
 using client.Core;
-using client.Core.Theme;
 
 namespace client.Main.Views.Chats;
 
 public partial class ChatsView : UserControl
 {
-    private readonly AppFonts fonts = new();
+    private static readonly Color BorderLineColor = Color.FromArgb(226, 232, 240);
+    private static readonly Color SoftSurfaceColor = Color.FromArgb(248, 250, 252);
+    private static readonly Color SelectedItemBgColor = Color.FromArgb(238, 242, 255);
+    private static readonly Color IncomingBubbleColor = Color.FromArgb(241, 245, 249);
+    private static readonly Color ReplyQuoteBgColor = Color.FromArgb(241, 245, 249);
+    private static readonly Color OutgoingBubbleColor = Color.FromArgb(63, 81, 181);
+    private static readonly Color PrimaryAccentColor = Color.FromArgb(63, 81, 181);
+    private static readonly Color DangerRedColor = Color.FromArgb(220, 38, 38);
+    private static readonly Color HeadingColor = Color.FromArgb(26, 32, 44);
+    private static readonly Color MutedTextColor = Color.FromArgb(100, 116, 139);
+    private static readonly Color QuickBtnBgColor = Color.FromArgb(241, 245, 249);
+    private static readonly Color HighlightRowBgColor = Color.FromArgb(254, 249, 195);
+
     private readonly List<ChatConversation> conversations;
     private readonly List<Image> dynamicImages = [];
-    private ChatConversation activeConversation;
-    private int lastFeedWidth;
-    private bool resourcesDisposed;
+    private readonly Dictionary<string, Bitmap> icons = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Control> messageRowLookup = new(StringComparer.Ordinal);
+    private readonly HashSet<string> expandedSections = new(StringComparer.Ordinal);
 
-    private Bitmap? searchIcon;
-    private Bitmap? videoIcon;
-    private Bitmap? infoIcon;
-    private Bitmap? pinIcon;
-    private Bitmap? paperclipIcon;
-    private Bitmap? imageIcon;
-    private Bitmap? smileIcon;
-    private Bitmap? sendIcon;
-    private Bitmap? bellIcon;
-    private Bitmap? bellOffIcon;
-    private Bitmap? userIcon;
-    private Bitmap? quickSearchIcon;
-    private Bitmap? chevronDownIcon;
+    private ChatConversation activeConversation;
+    private ChatMessage? replyingToMessage;
+    private bool isRecordingVoice;
+    private bool isRenderingFeed;
+
+    private Label lblReplyBannerTitle = null!;
+    private Label lblReplyBannerSnippet = null!;
+    private Button btnCancelReply = null!;
+    private Label lblVoiceRecording = null!;
+    private Label lblE2eeText = null!;
+    private PictureBox picE2eeLock = null!;
+    private Panel pnlSearchHeader = null!;
+    private Label lblSearchTitle = null!;
+    private Panel pnlSearchHostRow = null!;
+    private Panel pnlSearchBox = null!;
+    private PictureBox picSearchIcon = null!;
+    private Button btnClearSearch = null!;
+    private TextBox txtSearchMessages = null!;
+    private Label lblSearchCount = null!;
+    private Panel pnlSearchResults = null!;
+    private Button btnCloseSearch = null!;
+
+    private Font? titleFont;
+    private Font? searchTitleFont;
+    private Font? nameBoldFont;
+    private Font? bodyFont;
+    private Font? italicMutedFont;
+    private Font? smallMutedFont;
+    private Font? tinyMutedFont;
+    private Font? sectionFont;
+
+    private bool resourcesDisposed;
 
     public ChatsView()
     {
@@ -35,9 +65,9 @@ public partial class ChatsView : UserControl
         activeConversation = conversations[0];
 
         LoadSvgIcons();
+        BuildBannerAndSearchPanels();
         ConfigureTooltips();
         ApplyCustomLayoutStyles();
-        RenderConversationList();
         LoadActiveConversation();
     }
 
@@ -58,82 +88,129 @@ public partial class ChatsView : UserControl
     internal void SelectConversationByName(string conversationName)
     {
         ChatConversation? match = conversations.FirstOrDefault(
-            conversation => string.Equals(conversation.Name, conversationName, StringComparison.OrdinalIgnoreCase));
-
+            c => string.Equals(c.Name, conversationName, StringComparison.OrdinalIgnoreCase));
         if (match is not null)
         {
             SelectConversation(match);
         }
     }
 
+    internal void StartReplyToMessageAt(int index)
+    {
+        if (index >= 0 && index < activeConversation.Messages.Count)
+        {
+            StartReplyToMessage(activeConversation.Messages[index]);
+        }
+    }
+
+    internal void ToggleReactionAt(int index, string reaction)
+    {
+        if (index >= 0 && index < activeConversation.Messages.Count)
+        {
+            ToggleMessageReaction(activeConversation.Messages[index], reaction);
+        }
+    }
+
+    internal string? GetMessageReactionAt(int index) =>
+        index >= 0 && index < activeConversation.Messages.Count ? activeConversation.Messages[index].Reaction : null;
+
+    internal void PinMessageAt(int index)
+    {
+        if (index >= 0 && index < activeConversation.Messages.Count)
+        {
+            PinMessage(activeConversation.Messages[index]);
+        }
+    }
+
+    internal void RecallMessageAt(int index)
+    {
+        if (index >= 0 && index < activeConversation.Messages.Count)
+        {
+            RecallMessage(activeConversation.Messages[index]);
+        }
+    }
+
+    internal string GetMessageTextAt(int index) =>
+        index >= 0 && index < activeConversation.Messages.Count ? activeConversation.Messages[index].Text : string.Empty;
+
     internal void ApplyCustomLayoutStyles()
     {
-        BackColor = AppPalette.Border;
+        EnsureFonts();
 
-        pnlConversationList.BackColor = AppPalette.Surface;
-        pnlConversationsHeader.BackColor = AppPalette.Surface;
-        lblConversationsTitle.BackColor = AppPalette.Surface;
-        pnlSearchHost.BackColor = AppPalette.Surface;
-        pnlConversationItems.BackColor = AppPalette.Surface;
+        BackColor = BorderLineColor;
+        pnlConversationList.BackColor = Color.White;
+        pnlConversationsHeader.BackColor = Color.White;
+        lblConversationsTitle.BackColor = Color.White;
+        pnlSearchHost.BackColor = Color.White;
+        pnlConversationItems.BackColor = Color.White;
         EnableVerticalOnlyScroll(pnlConversationItems);
 
-        pnlChatArea.BackColor = AppPalette.Surface;
-        pnlChatHeader.BackColor = AppPalette.Surface;
-        picActiveAvatar.BackColor = AppPalette.Surface;
-        pnlActiveHeaderText.BackColor = AppPalette.Surface;
-        lblActiveChatName.BackColor = AppPalette.Surface;
-        lblActiveChatStatus.BackColor = AppPalette.Surface;
-        flpChatHeaderActions.BackColor = AppPalette.Surface;
-        btnVideoCall.BackColor = AppPalette.Surface;
-        btnVideoCall.FlatAppearance.MouseOverBackColor = AppPalette.PrimarySoft;
+        pnlChatArea.BackColor = Color.White;
+        pnlChatHeader.BackColor = Color.White;
+        picActiveAvatar.BackColor = Color.White;
+        pnlActiveHeaderText.BackColor = Color.White;
+        lblActiveChatName.BackColor = Color.White;
+        lblActiveChatStatus.BackColor = Color.White;
+        flpChatHeaderActions.BackColor = Color.White;
+        btnVideoCall.BackColor = Color.White;
+        btnVideoCall.FlatAppearance.MouseOverBackColor = QuickBtnBgColor;
         UpdateInfoButtonHighlight();
 
-        pnlPinnedMessage.BackColor = AppPalette.SurfaceMuted;
-        picPinIcon.BackColor = AppPalette.SurfaceMuted;
-        lblPinnedText.BackColor = AppPalette.SurfaceMuted;
+        pnlPinnedMessage.BackColor = SoftSurfaceColor;
+        picPinIcon.BackColor = SoftSurfaceColor;
+        lblPinnedText.BackColor = SoftSurfaceColor;
 
-        pnlMessageFeed.BackColor = AppPalette.Surface;
+        pnlMessageFeed.BackColor = Color.White;
         EnableVerticalOnlyScroll(pnlMessageFeed);
 
-        pnlMessageInput.BackColor = AppPalette.Surface;
-        tblMessageInput.BackColor = AppPalette.Surface;
-        btnAttachFile.BackColor = AppPalette.Surface;
-        btnSendImage.BackColor = AppPalette.Surface;
-        btnEmoji.BackColor = AppPalette.Surface;
-        btnSend.BackColor = AppPalette.Surface;
+        pnlReplyBanner.BackColor = SoftSurfaceColor;
+        lblReplyBannerTitle.BackColor = SoftSurfaceColor;
+        lblReplyBannerSnippet.BackColor = SoftSurfaceColor;
+        btnCancelReply.BackColor = SoftSurfaceColor;
 
-        pnlChatInfo.BackColor = AppPalette.Surface;
-        pnlInfoSummary.BackColor = AppPalette.Surface;
-        picInfoAvatar.BackColor = AppPalette.Surface;
-        lblInfoName.BackColor = AppPalette.Surface;
-        lblInfoStatus.BackColor = AppPalette.Surface;
-        flpQuickActions.BackColor = AppPalette.Surface;
-        pnlInfoSections.BackColor = AppPalette.Surface;
-        EnableVerticalOnlyScroll(pnlChatInfo);
+        Color voiceBannerBg = Color.FromArgb(254, 242, 242);
+        pnlVoiceBanner.BackColor = voiceBannerBg;
+        lblVoiceRecording.BackColor = voiceBannerBg;
 
-        lblConversationsTitle.Font = fonts.Brand;
-        lblConversationsTitle.ForeColor = AppPalette.TextPrimary;
+        pnlMessageInput.BackColor = Color.White;
+        tblMessageInput.BackColor = Color.White;
+        btnAttach.BackColor = Color.White;
+        btnVoice.BackColor = isRecordingVoice ? Color.FromArgb(254, 226, 226) : Color.White;
+        btnEmoji.BackColor = Color.White;
+        btnSend.BackColor = Color.White;
 
-        lblActiveChatName.Font = fonts.BodyStrong;
-        lblActiveChatName.ForeColor = AppPalette.TextPrimary;
-        lblActiveChatStatus.Font = fonts.Caption;
-        lblActiveChatStatus.ForeColor = AppPalette.TextMuted;
+        pnlChatInfo.BackColor = Color.White;
+        pnlInfoDetails.BackColor = Color.White;
+        pnlInfoSummary.BackColor = Color.White;
+        picInfoAvatar.BackColor = Color.White;
+        lblInfoName.BackColor = Color.White;
+        lblInfoHandle.BackColor = Color.White;
+        lblInfoStatus.BackColor = Color.White;
+        flpQuickActions.BackColor = Color.White;
+        pnlInfoSections.BackColor = Color.White;
+        EnableVerticalOnlyScroll(pnlInfoDetails);
+        ApplySearchAndBadgeStyles();
 
-        lblPinnedText.Font = fonts.Caption;
-        lblPinnedText.ForeColor = AppPalette.TextBody;
-
-        lblInfoName.Font = fonts.BodyStrong;
-        lblInfoName.ForeColor = AppPalette.TextPrimary;
-        lblInfoStatus.Font = fonts.Caption;
-        lblInfoStatus.ForeColor = AppPalette.TextMuted;
-
-        StyleIconButton(btnVideoCall, 20);
-        StyleIconButton(btnChatInfo, 20);
-        StyleIconButton(btnAttachFile, 18);
-        StyleIconButton(btnSendImage, 18);
-        StyleIconButton(btnEmoji, 18);
-        StyleIconButton(btnSend, 20);
-        UpdateInfoButtonHighlight();
+        lblConversationsTitle.Font = titleFont;
+        lblConversationsTitle.ForeColor = HeadingColor;
+        lblActiveChatName.Font = nameBoldFont;
+        lblActiveChatName.ForeColor = HeadingColor;
+        lblActiveChatStatus.Font = smallMutedFont;
+        lblActiveChatStatus.ForeColor = MutedTextColor;
+        lblPinnedText.Font = smallMutedFont;
+        lblPinnedText.ForeColor = HeadingColor;
+        lblInfoName.Font = nameBoldFont;
+        lblInfoName.ForeColor = HeadingColor;
+        lblInfoHandle.Font = smallMutedFont;
+        lblInfoHandle.ForeColor = MutedTextColor;
+        lblInfoStatus.Font = smallMutedFont;
+        lblInfoStatus.ForeColor = MutedTextColor;
+        lblReplyBannerTitle.Font = sectionFont;
+        lblReplyBannerTitle.ForeColor = HeadingColor;
+        lblReplyBannerSnippet.Font = smallMutedFont;
+        lblReplyBannerSnippet.ForeColor = MutedTextColor;
+        lblVoiceRecording.Font = smallMutedFont;
+        lblVoiceRecording.ForeColor = DangerRedColor;
 
         pnlConversationList.Paint -= DrawRightBorder;
         pnlConversationList.Paint += DrawRightBorder;
@@ -146,7 +223,6 @@ public partial class ChatsView : UserControl
         pnlMessageInput.Paint -= DrawTopBorder;
         pnlMessageInput.Paint += DrawTopBorder;
 
-        // Re-render dynamic lists so theme passes never leave stale colors or widths.
         if (conversations is not null)
         {
             RenderConversationList();
@@ -155,44 +231,82 @@ public partial class ChatsView : UserControl
         }
     }
 
-    private void ReloadSvgIcons()
+    private void EnsureFonts()
     {
-        DisposeIcons();
-        LoadSvgIcons();
+        titleFont ??= new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
+        searchTitleFont ??= new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+        nameBoldFont ??= new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+        bodyFont ??= new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        italicMutedFont ??= new Font("Segoe UI", 9.2F, FontStyle.Italic);
+        smallMutedFont ??= new Font("Segoe UI", 8.2F, FontStyle.Regular);
+        tinyMutedFont ??= new Font("Segoe UI", 7.6F, FontStyle.Regular);
+        sectionFont ??= new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
     }
 
     private void LoadSvgIcons()
     {
-        searchIcon = SvgIconHelper.LoadIcon("search.svg", Scale(20), AppPalette.TextMuted);
-        videoIcon = SvgIconHelper.LoadIcon("video.svg", Scale(22), AppPalette.Primary);
-        infoIcon = SvgIconHelper.LoadIcon("info.svg", Scale(22), AppPalette.Primary);
-        pinIcon = SvgIconHelper.LoadIcon("pin.svg", Scale(16), AppPalette.Primary);
-        paperclipIcon = SvgIconHelper.LoadIcon("paperclip.svg", Scale(20), AppPalette.Primary);
-        imageIcon = SvgIconHelper.LoadIcon("image.svg", Scale(20), AppPalette.Primary);
-        smileIcon = SvgIconHelper.LoadIcon("smile.svg", Scale(20), AppPalette.Primary);
-        sendIcon = SvgIconHelper.LoadIcon("send.svg", Scale(20), AppPalette.Primary);
-        bellIcon = SvgIconHelper.LoadIcon("bell.svg", Scale(20), AppPalette.TextPrimary);
-        bellOffIcon = SvgIconHelper.LoadIcon("bell-off.svg", Scale(20), AppPalette.TextPrimary);
-        userIcon = SvgIconHelper.LoadIcon("user.svg", Scale(20), AppPalette.TextPrimary);
-        quickSearchIcon = SvgIconHelper.LoadIcon("search.svg", Scale(20), AppPalette.TextPrimary);
-        chevronDownIcon = SvgIconHelper.LoadIcon("chevron-down.svg", Scale(16), AppPalette.TextMuted);
+        AddIcon("search-muted", "search.svg", 20, MutedTextColor);
+        AddIcon("video", "video.svg", 26, PrimaryAccentColor);
+        AddIcon("info", "info.svg", 26, PrimaryAccentColor);
+        AddIcon("pin-accent", "pin.svg", 20, PrimaryAccentColor);
+        AddIcon("paperclip", "paperclip.svg", 24, PrimaryAccentColor);
+        AddIcon("mic", "mic.svg", 24, PrimaryAccentColor);
+        AddIcon("mic-red", "mic.svg", 24, DangerRedColor);
+        AddIcon("smile-accent", "smile.svg", 24, PrimaryAccentColor);
+        AddIcon("send", "send.svg", 24, PrimaryAccentColor);
+        AddIcon("reply-small", "reply.svg", 20, MutedTextColor);
+        AddIcon("corner-reply", "corner-up-left.svg", 18, MutedTextColor);
+        AddIcon("smile-small", "smile.svg", 20, MutedTextColor);
+        AddIcon("more-vert", "more-vertical.svg", 20, MutedTextColor);
+        AddIcon("more-horiz", "more-horizontal.svg", 22, MutedTextColor);
+        AddIcon("play-white", "play.svg", 20, Color.White);
+        AddIcon("play-dark", "play.svg", 20, HeadingColor);
+        AddIcon("x", "x.svg", 20, MutedTextColor);
+        AddIcon("chevron-down", "chevron-down.svg", 20, MutedTextColor);
+        AddIcon("chevron-up", "chevron-up.svg", 20, MutedTextColor);
+        AddIcon("bell", "bell.svg", 22, HeadingColor);
+        AddIcon("bell-off", "bell-off.svg", 22, HeadingColor);
+        AddIcon("user", "user.svg", 22, HeadingColor);
+        AddIcon("search", "search.svg", 22, HeadingColor);
+        AddIcon("pin", "pin.svg", 20, HeadingColor);
+        AddIcon("pencil", "pencil.svg", 20, HeadingColor);
+        AddIcon("image", "image.svg", 20, HeadingColor);
+        AddIcon("palette", "palette.svg", 20, HeadingColor);
+        AddIcon("smile", "smile.svg", 20, HeadingColor);
+        AddIcon("type", "type.svg", 20, HeadingColor);
+        AddIcon("user-plus", "user-plus.svg", 20, HeadingColor);
+        AddIcon("file-text", "file-text.svg", 20, HeadingColor);
+        AddIcon("link", "link.svg", 20, HeadingColor);
+        AddIcon("shield", "shield.svg", 20, HeadingColor);
+        AddIcon("eye", "eye.svg", 20, HeadingColor);
+        AddIcon("lock", "lock.svg", 18, MutedTextColor);
+        AddIcon("lock-dark", "lock.svg", 20, HeadingColor);
+        AddIcon("circle-slash", "circle-slash.svg", 20, HeadingColor);
+        AddIcon("minus-circle", "minus-circle.svg", 20, HeadingColor);
+        AddIcon("alert-octagon", "alert-octagon.svg", 20, DangerRedColor);
+        AddIcon("log-out", "log-out.svg", 20, DangerRedColor);
 
-        txtSearchChats.LeadingIcon = searchIcon;
-        btnVideoCall.Image = videoIcon;
-        btnChatInfo.Image = infoIcon;
-        picPinIcon.Image = pinIcon;
-        btnAttachFile.Image = paperclipIcon;
-        btnSendImage.Image = imageIcon;
-        btnEmoji.Image = smileIcon;
-        btnSend.Image = sendIcon;
+        txtSearchChats.LeadingIcon = GetIcon("search-muted");
+        btnVideoCall.Image = GetIcon("video");
+        btnChatInfo.Image = GetIcon("info");
+        picPinIcon.Image = GetIcon("pin-accent");
+        btnAttach.Image = GetIcon("paperclip");
+        btnVoice.Image = GetIcon("mic");
+        btnEmoji.Image = GetIcon("smile-accent");
+        btnSend.Image = GetIcon("send");
     }
+
+    private void AddIcon(string key, string fileName, int size, Color color) =>
+        icons[key] = SvgIconHelper.LoadIcon(fileName, size, color);
+
+    private Bitmap? GetIcon(string key) => icons.TryGetValue(key, out Bitmap? bmp) ? bmp : null;
 
     private void ConfigureTooltips()
     {
         tipChats.SetToolTip(btnVideoCall, "Gọi video");
         tipChats.SetToolTip(btnChatInfo, "Thông tin đoạn chat");
-        tipChats.SetToolTip(btnAttachFile, "Đính kèm tệp");
-        tipChats.SetToolTip(btnSendImage, "Gửi hình ảnh");
+        tipChats.SetToolTip(btnAttach, "Đính kèm tệp và hình ảnh");
+        tipChats.SetToolTip(btnVoice, "Gửi tin nhắn thoại");
         tipChats.SetToolTip(btnEmoji, "Biểu tượng cảm xúc");
         tipChats.SetToolTip(btnSend, "Gửi");
     }
@@ -200,6 +314,12 @@ public partial class ChatsView : UserControl
     private void SelectConversation(ChatConversation conversation)
     {
         activeConversation = conversation;
+        CancelReplyMode();
+        if (pnlChatSearch.Visible)
+        {
+            CloseChatSearch();
+        }
+
         RenderConversationList();
         LoadActiveConversation();
     }
@@ -208,111 +328,92 @@ public partial class ChatsView : UserControl
     {
         lblActiveChatName.Text = activeConversation.Name;
         lblActiveChatStatus.Text = activeConversation.StatusText;
-        int avatarSize = Scale(42);
-        picActiveAvatar.Size = new Size(avatarSize, avatarSize);
         picActiveAvatar.Image = TrackImage(
-            ChatAvatarFactory.Create(activeConversation.Initials, activeConversation.AvatarColor, avatarSize, activeConversation.IsOnline));
+            ChatSampleData.CreateAvatarBitmap(activeConversation.Initials, activeConversation.AvatarColor, 38, activeConversation.IsOnline));
 
+        UpdatePinnedMessageBar();
+        RenderMessageFeed();
+        RenderInfoSidebar();
+    }
+
+    private void UpdatePinnedMessageBar()
+    {
         bool hasPin = !string.IsNullOrWhiteSpace(activeConversation.PinnedContent);
         pnlPinnedMessage.Visible = hasPin;
         if (hasPin)
         {
             lblPinnedText.Text = $"Ghim bởi {activeConversation.PinnedSender}: {activeConversation.PinnedContent}";
         }
-
-        RenderMessageFeed();
-        RenderInfoSidebar();
-    }
-
-    private void SendCurrentMessage()
-    {
-        string text = txtMessage.Text.Trim();
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return;
-        }
-
-        foreach (ChatMessage existing in activeConversation.Messages)
-        {
-            if (existing.IsOutgoing)
-            {
-                existing.DeliveryStatus = null;
-            }
-        }
-
-        activeConversation.Messages.Add(new ChatMessage
-        {
-            SenderName = "Bạn",
-            SenderInitials = "BN",
-            SenderAvatarColor = AppPalette.Primary,
-            IsOutgoing = true,
-            Text = text,
-            DeliveryStatus = "Đã gửi",
-        });
-
-        activeConversation.LastPreview = $"Bạn: {text}";
-        activeConversation.Timestamp = "Vừa xong";
-        txtMessage.Text = string.Empty;
-
-        RenderConversationList();
-        RenderMessageFeed();
     }
 
     private void UpdateInfoButtonHighlight()
     {
-        btnChatInfo.BackColor = pnlChatInfo.Visible ? AppPalette.PrimarySoft : AppPalette.Surface;
-        btnChatInfo.FlatAppearance.MouseOverBackColor = AppPalette.PrimarySoft;
+        btnChatInfo.BackColor = pnlChatInfo.Visible ? SelectedItemBgColor : Color.White;
+        btnChatInfo.FlatAppearance.MouseOverBackColor = SelectedItemBgColor;
     }
 
-    private void txtSearchChats_TextChanged(object? sender, EventArgs e) => RenderConversationList();
-
-    private void btnVideoCall_Click(object? sender, EventArgs e) =>
-        ShowInfoDialog($"Đang bắt đầu cuộc gọi video với {activeConversation.Name}...", "Gọi video");
-
-    private void btnChatInfo_Click(object? sender, EventArgs e)
+    private void DrawBottomBorder(object? sender, PaintEventArgs e)
     {
-        pnlChatInfo.Visible = !pnlChatInfo.Visible;
-        UpdateInfoButtonHighlight();
-        PerformLayout();
-        RenderMessageFeed();
-    }
-
-    private void btnAttachFile_Click(object? sender, EventArgs e) =>
-        ShowInfoDialog("Tính năng đính kèm tệp sẽ được kết nối sau.", "Đính kèm tệp");
-
-    private void btnSendImage_Click(object? sender, EventArgs e) =>
-        ShowInfoDialog("Tính năng gửi hình ảnh sẽ được kết nối sau.", "Gửi hình ảnh");
-
-    private void btnEmoji_Click(object? sender, EventArgs e) =>
-        ShowInfoDialog("Bảng biểu tượng cảm xúc sẽ được kết nối sau.", "Biểu tượng cảm xúc");
-
-    private void btnSend_Click(object? sender, EventArgs e) => SendCurrentMessage();
-
-    private void txtMessage_KeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.KeyCode == Keys.Enter && !e.Shift)
+        if (sender is Control c)
         {
-            e.SuppressKeyPress = true;
-            SendCurrentMessage();
+            using var pen = new Pen(BorderLineColor);
+            e.Graphics.DrawLine(pen, 0, c.Height - 1, c.Width, c.Height - 1);
         }
     }
 
-    private void pnlMessageFeed_Resize(object? sender, EventArgs e)
+    private void DrawTopBorder(object? sender, PaintEventArgs e)
     {
-        if (!IsHandleCreated || !Visible)
+        if (sender is Control c)
         {
-            return;
+            using var pen = new Pen(BorderLineColor);
+            e.Graphics.DrawLine(pen, 0, 0, c.Width, 0);
         }
-
-        int width = pnlMessageFeed.ClientSize.Width;
-        if (width == lastFeedWidth)
-        {
-            return;
-        }
-
-        lastFeedWidth = width;
-        RenderMessageFeed();
     }
+
+    private void DrawLeftBorder(object? sender, PaintEventArgs e)
+    {
+        if (sender is Control c)
+        {
+            using var pen = new Pen(BorderLineColor);
+            e.Graphics.DrawLine(pen, 0, 0, 0, c.Height);
+        }
+    }
+
+    private void DrawRightBorder(object? sender, PaintEventArgs e)
+    {
+        if (sender is Control c)
+        {
+            using var pen = new Pen(BorderLineColor);
+            e.Graphics.DrawLine(pen, c.Width - 1, 0, c.Width - 1, c.Height);
+        }
+    }
+
+    private static void EnableVerticalOnlyScroll(Panel panel)
+    {
+        panel.AutoScroll = false;
+        panel.HorizontalScroll.Enabled = false;
+        panel.HorizontalScroll.Visible = false;
+        panel.HorizontalScroll.Maximum = 0;
+        panel.AutoScroll = true;
+    }
+
+    private static void ClearPanelControls(Control container)
+    {
+        while (container.Controls.Count > 0)
+        {
+            Control child = container.Controls[0];
+            container.Controls.RemoveAt(0);
+            child.Dispose();
+        }
+    }
+
+    private Bitmap TrackImage(Bitmap bitmap)
+    {
+        dynamicImages.Add(bitmap);
+        return bitmap;
+    }
+
+    private int Scale(int value) => Math.Max(1, (int)Math.Round(value * DeviceDpi / 96d));
 
     private void ShowInfoDialog(string message, string title)
     {
@@ -333,55 +434,36 @@ public partial class ChatsView : UserControl
         }
 
         resourcesDisposed = true;
-
         txtSearchChats.LeadingIcon = null;
         btnVideoCall.Image = null;
         btnChatInfo.Image = null;
         picPinIcon.Image = null;
-        btnAttachFile.Image = null;
-        btnSendImage.Image = null;
+        btnAttach.Image = null;
+        btnVoice.Image = null;
         btnEmoji.Image = null;
         btnSend.Image = null;
         picActiveAvatar.Image = null;
         picInfoAvatar.Image = null;
 
-        DisposeIcons();
-    }
+        foreach (Bitmap bmp in icons.Values)
+        {
+            bmp.Dispose();
+        }
 
-    private void DisposeAfterControls()
-    {
+        icons.Clear();
         foreach (Image image in dynamicImages)
         {
             image.Dispose();
         }
 
         dynamicImages.Clear();
-        fonts.Dispose();
-    }
-
-    private void DisposeIcons()
-    {
-        txtSearchChats.LeadingIcon = null;
-        btnVideoCall.Image = null;
-        btnChatInfo.Image = null;
-        picPinIcon.Image = null;
-        btnAttachFile.Image = null;
-        btnSendImage.Image = null;
-        btnEmoji.Image = null;
-        btnSend.Image = null;
-
-        searchIcon?.Dispose();
-        videoIcon?.Dispose();
-        infoIcon?.Dispose();
-        pinIcon?.Dispose();
-        paperclipIcon?.Dispose();
-        imageIcon?.Dispose();
-        smileIcon?.Dispose();
-        sendIcon?.Dispose();
-        bellIcon?.Dispose();
-        bellOffIcon?.Dispose();
-        userIcon?.Dispose();
-        quickSearchIcon?.Dispose();
-        chevronDownIcon?.Dispose();
+        titleFont?.Dispose();
+        searchTitleFont?.Dispose();
+        nameBoldFont?.Dispose();
+        bodyFont?.Dispose();
+        italicMutedFont?.Dispose();
+        smallMutedFont?.Dispose();
+        tinyMutedFont?.Dispose();
+        sectionFont?.Dispose();
     }
 }

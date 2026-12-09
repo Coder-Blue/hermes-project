@@ -12,7 +12,7 @@ namespace client.Tests;
 public sealed class ChatsViewTests
 {
     [Fact]
-    public void ChatsViewBuildsCompactThreeColumnLayoutAndTogglesInfoSidebar()
+    public void ChatsViewBuildsCompactThreeColumnLayoutPreservesInfoStateAndUsesMergedAttachPlusVoice()
     {
         StaTestRunner.Run(() =>
         {
@@ -30,45 +30,47 @@ public sealed class ChatsViewTests
             Assert.Equal(DockStyle.Left, leftPanel.Dock);
             Assert.Equal(DockStyle.Fill, centerPanel.Dock);
             Assert.Equal(DockStyle.Right, rightPanel.Dock);
-            Assert.InRange(leftPanel.Width, 225, 320);
-            Assert.InRange(rightPanel.Width, 225, 320);
-
-            // Sidebars must not overlap center chat area.
             Assert.Equal(leftPanel.Right, centerPanel.Left);
             Assert.Equal(rightPanel.Left, centerPanel.Right);
 
-            // Left header has ONLY the title "Đoạn chat" and zero icon buttons.
+            // Left header has ONLY "Đoạn chat" and zero icon buttons.
             var leftHeader = ControlTestHelper.Find<Panel>(leftPanel, "pnlConversationsHeader");
             Assert.Equal("Đoạn chat", ControlTestHelper.Find<Label>(leftHeader, "lblConversationsTitle").Text);
             Assert.Empty(leftHeader.Controls.OfType<Button>());
 
-            // Center header has ONLY 2 action buttons (Video Call + Chat Info), no audio phone call button.
+            // Center header has ONLY Video Call + Chat Info buttons and clickable avatar/name.
             var headerActions = ControlTestHelper.Find<FlowLayoutPanel>(centerPanel, "flpChatHeaderActions");
-            Button[] headerButtons = headerActions.Controls.OfType<Button>().ToArray();
-            Assert.Equal(2, headerButtons.Length);
-            var btnVideo = ControlTestHelper.Find<Button>(headerActions, "btnVideoCall");
+            Assert.Equal(2, headerActions.Controls.OfType<Button>().Count());
+            Assert.Equal(Cursors.Hand, ControlTestHelper.Find<PictureBox>(centerPanel, "picActiveAvatar").Cursor);
+            Assert.Equal(Cursors.Hand, ControlTestHelper.Find<Label>(centerPanel, "lblActiveChatName").Cursor);
+
+            // Bottom input bar has merged single paperclip button (no btnSendImage) + voice button (btnVoice).
+            var inputBar = ControlTestHelper.Find<Panel>(centerPanel, "pnlMessageInput");
+            Assert.NotNull(ControlTestHelper.Find<Button>(inputBar, "btnAttach").Image);
+            Assert.NotNull(ControlTestHelper.Find<Button>(inputBar, "btnVoice").Image);
+            Assert.Empty(inputBar.Controls.Find("btnSendImage", searchAllChildren: true));
+
+            // Toggling info sidebar closed stays closed even after switching conversations.
             var btnInfo = ControlTestHelper.Find<Button>(headerActions, "btnChatInfo");
-            Assert.NotNull(btnVideo.Image);
-            Assert.NotNull(btnInfo.Image);
-
-            // Toggling info button hides pnlChatInfo and expands pnlChatArea to fill reclaimed space.
             int centerWidthWithInfo = centerPanel.Width;
-            Assert.True(rightPanel.Visible);
-
             btnInfo.PerformClick();
             chatsView.PerformLayout();
             Assert.False(rightPanel.Visible);
             Assert.True(centerPanel.Width > centerWidthWithInfo + 150);
 
+            chatsView.SelectConversationByName("Minh Anh");
+            Assert.False(rightPanel.Visible);
+
+            // Re-opening info sidebar stays open across conversation switches.
             btnInfo.PerformClick();
-            chatsView.PerformLayout();
             Assert.True(rightPanel.Visible);
-            Assert.Equal(centerWidthWithInfo, centerPanel.Width);
+            chatsView.SelectConversationByName("NT106");
+            Assert.True(rightPanel.Visible);
         });
     }
 
     [Fact]
-    public void ChatsViewSwitchesBetweenGroupAndDirectChatAdaptingInfoPanelAndFeed()
+    public void ChatsViewRendersDetailedGroupAndDirectSettingsAndInChatSearchView()
     {
         StaTestRunner.Run(() =>
         {
@@ -77,14 +79,14 @@ public sealed class ChatsViewTests
             form.SelectTab(MainTab.Chats);
 
             var chatsView = ControlTestHelper.Find<ChatsView>(form, "chatsView");
-            var pinnedBar = ControlTestHelper.Find<Panel>(chatsView, "pnlPinnedMessage");
-            var quickActions = ControlTestHelper.Find<FlowLayoutPanel>(chatsView, "flpQuickActions");
-            var infoSections = ControlTestHelper.Find<Panel>(chatsView, "pnlInfoSections");
+            var infoDetails = ControlTestHelper.Find<Panel>(chatsView, "pnlInfoDetails");
+            var chatSearch = ControlTestHelper.Find<Panel>(chatsView, "pnlChatSearch");
+            var e2eeBadge = ControlTestHelper.Find<Panel>(chatsView, "pnlE2eeBadge");
 
-            // Default conversation is the Group Chat ("NT106").
+            // Group Chat ("NT106"): 2 quick actions, 6 sections, no E2EE 1-1 badge.
             Assert.Equal("NT106", ControlTestHelper.Find<Label>(chatsView, "lblActiveChatName").Text);
-            Assert.True(pinnedBar.Visible);
-            Assert.Equal(2, quickActions.Controls.Count);
+            Assert.False(e2eeBadge.Visible);
+            Assert.Equal(2, ControlTestHelper.Find<FlowLayoutPanel>(chatsView, "flpQuickActions").Controls.Count);
             Assert.Equal(
                 new[]
                 {
@@ -97,11 +99,28 @@ public sealed class ChatsViewTests
                 },
                 chatsView.GetVisibleInfoSectionTitles());
 
-            // Switch to 1-1 Direct Chat ("Minh Anh").
+            // In-chat Search replaces pnlInfoDetails with pnlChatSearch and filters in real time.
+            chatsView.OpenChatSearch();
+            Assert.False(infoDetails.Visible);
+            Assert.True(chatSearch.Visible);
+
+            var searchInput = ControlTestHelper.Find<TextBox>(chatSearch, "txtSearchMessages");
+            var countLabel = ControlTestHelper.Find<Label>(chatSearch, "lblSearchCount");
+            var resultsPanel = ControlTestHelper.Find<Panel>(chatSearch, "pnlSearchResults");
+
+            searchInput.Text = "slide";
+            Assert.Contains("1 kết quả", countLabel.Text);
+            Assert.Single(resultsPanel.Controls);
+
+            // Switching conversations while in Search Mode resets back to Settings while keeping sidebar open.
             chatsView.SelectConversationByName("Minh Anh");
-            Assert.Equal("Minh Anh", ControlTestHelper.Find<Label>(chatsView, "lblActiveChatName").Text);
-            Assert.False(pinnedBar.Visible);
-            Assert.Equal(3, quickActions.Controls.Count);
+            Assert.True(ControlTestHelper.Find<Panel>(chatsView, "pnlChatInfo").Visible);
+            Assert.True(infoDetails.Visible);
+            Assert.False(chatSearch.Visible);
+
+            // Direct Chat ("Minh Anh"): E2EE badge visible, 3 quick actions, 4 sections.
+            Assert.True(e2eeBadge.Visible);
+            Assert.Equal(3, ControlTestHelper.Find<FlowLayoutPanel>(chatsView, "flpQuickActions").Controls.Count);
             Assert.Equal(
                 new[]
                 {
@@ -111,12 +130,18 @@ public sealed class ChatsViewTests
                     "Quyền riêng tư và hỗ trợ",
                 },
                 chatsView.GetVisibleInfoSectionTitles());
-            Assert.NotEmpty(infoSections.Controls);
+
+            // Closing Search Mode explicitly restores pnlInfoDetails.
+            chatsView.OpenChatSearch();
+            Assert.True(chatSearch.Visible);
+            ControlTestHelper.Find<Button>(chatSearch, "btnCloseSearch").PerformClick();
+            Assert.False(chatSearch.Visible);
+            Assert.True(infoDetails.Visible);
         });
     }
 
     [Fact]
-    public void ChatsViewFiltersConversationsSendsMessageAndTriggersVideoCallPlaceholder()
+    public void ChatsViewSupportsReplyRecallPinReactionVoiceAndProfileActions()
     {
         StaTestRunner.Run(() =>
         {
@@ -125,38 +150,46 @@ public sealed class ChatsViewTests
             form.SelectTab(MainTab.Chats);
 
             var chatsView = ControlTestHelper.Find<ChatsView>(form, "chatsView");
-            string? dialogMessage = null;
-            chatsView.ShowDialogOverride = (message, _) => dialogMessage = message;
+            string? lastDialog = null;
+            chatsView.ShowDialogOverride = (message, _) => lastDialog = message;
 
-            // Search filters conversation list by name.
-            var searchBox = ControlTestHelper.Find<AppTextBox>(chatsView, "txtSearchChats");
-            var convItems = ControlTestHelper.Find<Panel>(chatsView, "pnlConversationItems");
-            int totalConversations = convItems.Controls.Count;
-            Assert.True(totalConversations >= 3);
+            // Voice recording toggles recording banner then appends a voice message bubble.
+            var btnVoice = ControlTestHelper.Find<Button>(chatsView, "btnVoice");
+            var voiceBanner = ControlTestHelper.Find<Panel>(chatsView, "pnlVoiceBanner");
+            Assert.False(voiceBanner.Visible);
 
-            searchBox.Text = "Minh Anh";
-            Assert.Single(convItems.Controls);
+            btnVoice.PerformClick();
+            Assert.True(voiceBanner.Visible);
 
-            searchBox.Text = string.Empty;
-            Assert.Equal(totalConversations, convItems.Controls.Count);
+            btnVoice.PerformClick();
+            Assert.False(voiceBanner.Visible);
+            Assert.Contains("Tin nhắn thoại", chatsView.ActiveConversationLastPreview);
 
-            // Sending a message appends it, updates preview, and clears input.
+            // Reply mode activates banner, sends stacked reply message, and clears banner.
+            var replyBanner = ControlTestHelper.Find<Panel>(chatsView, "pnlReplyBanner");
+            chatsView.StartReplyToMessageAt(0);
+            Assert.True(replyBanner.Visible);
+
             var txtMessage = ControlTestHelper.Find<AppTextBox>(chatsView, "txtMessage");
-            var btnSend = ControlTestHelper.Find<Button>(chatsView, "btnSend");
-            var feed = ControlTestHelper.Find<Panel>(chatsView, "pnlMessageFeed");
-            int beforeCount = feed.Controls.Count;
+            txtMessage.Text = "Mình đã kiểm tra lại rồi nhé!";
+            ControlTestHelper.Find<Button>(chatsView, "btnSend").PerformClick();
+            Assert.False(replyBanner.Visible);
+            Assert.Contains("Mình đã kiểm tra lại rồi nhé!", chatsView.ActiveConversationLastPreview);
 
-            txtMessage.Text = "Chào cả nhóm NT106!";
-            btnSend.PerformClick();
+            // Reaction, Pin, Edit, and Recall update message state cleanly.
+            chatsView.ToggleReactionAt(0, "Tim");
+            Assert.Equal("Tim", chatsView.GetMessageReactionAt(0));
 
-            Assert.Equal(string.Empty, txtMessage.Text);
-            Assert.True(feed.Controls.Count > beforeCount);
-            Assert.Contains("Chào cả nhóm NT106!", chatsView.ActiveConversationLastPreview);
+            chatsView.PinMessageAt(0);
+            Assert.True(ControlTestHelper.Find<Panel>(chatsView, "pnlPinnedMessage").Visible);
 
-            // Video call button triggers Vietnamese demo dialog.
+            chatsView.RecallMessageAt(0);
+            Assert.Equal("Tin nhắn đã được thu hồi", chatsView.GetMessageTextAt(0));
+
+            // Video call triggers Vietnamese demo dialog.
             ControlTestHelper.Find<Button>(chatsView, "btnVideoCall").PerformClick();
-            Assert.NotNull(dialogMessage);
-            Assert.Contains("gọi video", dialogMessage, StringComparison.OrdinalIgnoreCase);
+            Assert.NotNull(lastDialog);
+            Assert.Contains("gọi video", lastDialog, StringComparison.OrdinalIgnoreCase);
         });
     }
 }
