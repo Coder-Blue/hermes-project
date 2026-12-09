@@ -1,3 +1,5 @@
+using client.Auth.Login;
+
 namespace client;
 
 internal static class Program

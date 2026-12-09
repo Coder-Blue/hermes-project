@@ -124,6 +124,9 @@
 
 - Comments are one or two sentences and explain a non-obvious invariant,
   protocol rule, or platform workaround. Never narrate code.
+- Do not write XML documentation comments (`/// <summary>`, `<param>`,
+  `<returns>`). Prefer a clear type and member name, then a short plain comment
+  only when the reason is not obvious.
 - No banner comments, section essays, or changelog comments.
 - TypeScript is formatted by oxfmt. Do not hand-align.
 - C# is formatted by `dotnet format`. Do not hand-align.

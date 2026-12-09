@@ -16,7 +16,7 @@ disagree, fix the code or write an ADR; do not quietly rewrite the brief.
 - Data: Firebase is planned (Firestore primary, Realtime Database for presence
   and queue); no database is wired yet.
 - Realtime: Hono WebSocket signaling, WebRTC media, TURN fallback.
-- Tests: Vitest for the server; xUnit when the first client test project lands.
+- Tests: Vitest for the server; xUnit for the client under `apps/client/Tests`.
 - Lint: oxlint with vendored anti-slop rules, oxfmt, `dotnet format`, analyzers.
 - Hooks: Lefthook.
 - Agent context: Graphify, Context7, and shared skills in `.agents/skills`.
@@ -40,9 +40,10 @@ Run repository tooling from the root:
 | Run server                  | `pnpm --dir apps/server dev`                                  |
 | Test server                 | `pnpm --dir apps/server test`                                 |
 | Build server                | `pnpm --dir apps/server build`                                |
-| Format client               | `dotnet format apps/client/client.csproj`                     |
-| Verify client formatting    | `dotnet format apps/client/client.csproj --verify-no-changes` |
+| Format client               | `dotnet format apps/client/client.slnx`                       |
+| Verify client formatting    | `dotnet format apps/client/client.slnx --verify-no-changes`   |
 | Build client                | `dotnet build apps/client/client.csproj -warnaserror`         |
+| Test client                 | `dotnet test apps/client/client.slnx`                         |
 | Install hooks               | `pnpm exec lefthook install`                                  |
 
 `pnpm install` runs `lefthook install` through the `prepare` script. The
@@ -55,9 +56,10 @@ static gate and the C# build.
 ```text
 apps/client/
   Program.cs              WinForms entry point
-  Form1.cs                shell form
-  Form1.Designer.cs       designer serialization; do not hand-edit casually
-  Presentation/           planned forms, user controls, presenters
+  Auth/                   sign-in, sign-up, password recovery, shared brand pane
+  Core/                   theme, icons, layout, form base, pure validation
+  Main/                   signed-in shell and rooms, chats, friends views
+  Tests/                  xUnit project and STA test helpers
   Application/            planned use cases and view models
   Domain/                 planned client models and rules
   Infrastructure/         planned HTTP, WebSocket, WebView2 media bridge
@@ -115,6 +117,9 @@ State transitions are idempotent and carry a request id or idempotency key.
   500 lines. The vendored anti-slop plugin and generated files are exempt.
 - **Minimal comments.** Explain a non-obvious invariant, protocol constraint,
   or platform workaround. Never narrate code.
+- **No XML doc comments.** Do not add `/// <summary>` blocks or other XML
+  documentation comments to code. Use a short plain comment only when the
+  invariant cannot be expressed by a clear name or type.
 - **No secrets in the repository.** Tokens, TURN credentials, signing keys, and
   connection strings live in environment variables or a secret store.
 - **Blocking is immediate.** A block must stop matching, messaging, and calls

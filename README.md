@@ -69,8 +69,10 @@ apps/
   client/                 .NET 10 WinForms desktop client
     client.csproj
     Program.cs
-    Form1.cs
-    Form1.Designer.cs
+    Auth/                 login, register, password recovery, shared brand pane
+    Core/                 theme, icons, layout, form base, pure validation
+    Main/                 shell and rooms, chats, friends views
+    Tests/                xUnit project and STA test helpers
   server/                 Hono API and realtime signaling service
     src/index.ts          Hono app and routes
     src/dev.ts            local Node server entry point
