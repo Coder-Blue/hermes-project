@@ -109,8 +109,7 @@ public partial class RegisterForm : HermesForm
         tblMain.BackColor = AppPalette.Workspace;
 
         pnlRightSide.BackColor = AppPalette.Workspace;
-        pnlRightSide.HorizontalScroll.Enabled = false;
-        pnlRightSide.HorizontalScroll.Visible = false;
+        pnlRightSide.AutoScroll = false;
         CardSurface.Apply(pnlRegisterCard);
         CardSurface.AttachShadow(pnlRightSide, pnlRegisterCard);
         ButtonSurface.ApplyPrimary(btnCreateAccount, Fonts.Button);

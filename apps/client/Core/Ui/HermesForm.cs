@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 using client.Core.Theme;
 
 using MaterialSkin;
@@ -7,9 +9,29 @@ namespace client.Core.Ui;
 
 public abstract class HermesForm : MaterialForm
 {
+    private const int WmNcCalcSize = 0x0083;
+    private const int DwmwaBorderColor = 34;
+    private const int DwmwaCaptionColor = 35;
+    private const int DwmwaTextColor = 36;
+    private const int DwmwaUseImmersiveDarkMode = 20;
+    private const int DwmwaUseImmersiveDarkModeLegacy = 19;
+
+    private Color titleBarColor = AppPalette.Primary;
+    private Icon? windowIcon;
+
     protected HermesForm()
     {
         Fonts = new AppFonts();
+
+        // Keep the native Windows frame for standard window controls and accessibility.
+        FormStyle = FormStyles.StatusAndActionBar_None;
+        FormBorderStyle = FormBorderStyle.Sizable;
+        windowIcon = LoadWindowIcon();
+        if (windowIcon is not null)
+        {
+            Icon = windowIcon;
+        }
+
         MaterialSkinManager.Instance.AddFormToManage(this);
     }
 
@@ -32,6 +54,30 @@ public abstract class HermesForm : MaterialForm
                 AppPalette.PrimarySoft,
                 AppPalette.Accent,
                 TextShade.WHITE);
+
+        titleBarColor = isDateMode ? AppPalette.DateMode : AppPalette.Primary;
+        if (IsHandleCreated)
+        {
+            ApplyTitleBarColor();
+        }
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        ApplyTitleBarColor();
+    }
+
+    protected override void WndProc(ref Message message)
+    {
+        if (message.Msg == WmNcCalcSize)
+        {
+            // MaterialForm suppresses non-client layout; let Windows produce the native frame instead.
+            message.Result = DefWindowProc(message.HWnd, message.Msg, message.WParam, message.LParam);
+            return;
+        }
+
+        base.WndProc(ref message);
     }
 
     protected override void OnLayout(LayoutEventArgs levent)
@@ -51,6 +97,7 @@ public abstract class HermesForm : MaterialForm
 
         if (disposing)
         {
+            windowIcon?.Dispose();
             Fonts.Dispose();
         }
     }
@@ -63,4 +110,35 @@ public abstract class HermesForm : MaterialForm
             Padding = flushPadding;
         }
     }
+
+    private void ApplyTitleBarColor()
+    {
+        int darkMode = 1;
+        if (DwmSetWindowAttribute(Handle, DwmwaUseImmersiveDarkMode, ref darkMode, sizeof(int)) != 0)
+        {
+            DwmSetWindowAttribute(Handle, DwmwaUseImmersiveDarkModeLegacy, ref darkMode, sizeof(int));
+        }
+
+        int captionColor = ToColorRef(titleBarColor);
+        int borderColor = ToColorRef(AppPalette.PrimaryDark);
+        int textColor = ToColorRef(AppPalette.TextInverse);
+
+        DwmSetWindowAttribute(Handle, DwmwaCaptionColor, ref captionColor, sizeof(int));
+        DwmSetWindowAttribute(Handle, DwmwaBorderColor, ref borderColor, sizeof(int));
+        DwmSetWindowAttribute(Handle, DwmwaTextColor, ref textColor, sizeof(int));
+    }
+
+    private static Icon? LoadWindowIcon()
+    {
+        using Stream? iconStream = typeof(HermesForm).Assembly.GetManifestResourceStream("client.Assets.app.ico");
+        return iconStream is null ? null : new Icon(iconStream);
+    }
+
+    private static int ToColorRef(Color color) => color.R | (color.G << 8) | (color.B << 16);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr DefWindowProc(IntPtr windowHandle, int message, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr windowHandle, int attribute, ref int value, int size);
 }

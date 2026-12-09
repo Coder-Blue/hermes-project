@@ -65,9 +65,7 @@ public partial class RoomsView : UserControl
         lblSpeakerDevice.BackColor = AppPalette.Workspace;
 
         pnlRightHost.BackColor = AppPalette.Workspace;
-        pnlRightHost.AutoScroll = true;
-        pnlRightHost.HorizontalScroll.Enabled = false;
-        pnlRightHost.HorizontalScroll.Visible = false;
+        pnlRightHost.AutoScroll = false;
 
         CardSurface.Apply(pnlJoinControls);
         CardSurface.AttachShadow(pnlRightHost, pnlJoinControls);

@@ -21,6 +21,9 @@ public sealed class LoginFormTests
 
             Assert.IsAssignableFrom<MaterialForm>(form);
             Assert.Equal(AutoScaleMode.Dpi, form.AutoScaleMode);
+            Assert.Equal(FormBorderStyle.Sizable, form.FormBorderStyle);
+            Assert.NotNull(form.Icon);
+            Assert.Equal(0, form.UserArea.Top);
             Assert.True(form.MinimumSize.Width >= 900);
             Assert.True(form.MinimumSize.Height >= 560);
 

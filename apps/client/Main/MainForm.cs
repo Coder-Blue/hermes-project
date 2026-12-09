@@ -148,9 +148,9 @@ public partial class MainForm : HermesForm
     {
         // Replace the placeholder logo with the final Hermes image when it exists.
         logoIcon = SvgIconHelper.LoadIcon("video.svg", 24, AppPalette.TextInverse);
-        roomsTabIcon = SvgIconHelper.LoadIcon("video.svg", 20, AppPalette.TextInverse);
-        chatsTabIcon = SvgIconHelper.LoadIcon("message-circle.svg", 20, AppPalette.TextInverse);
-        friendsTabIcon = SvgIconHelper.LoadIcon("users.svg", 20, AppPalette.TextInverse);
+        roomsTabIcon = SvgIconHelper.LoadIcon("video.svg", 24, AppPalette.TextInverse);
+        chatsTabIcon = SvgIconHelper.LoadIcon("message-circle.svg", 24, AppPalette.TextInverse);
+        friendsTabIcon = SvgIconHelper.LoadIcon("users.svg", 24, AppPalette.TextInverse);
         bellIcon = SvgIconHelper.LoadIcon("bell.svg", 20, AppPalette.TextInverse);
         profileIcon = SvgIconHelper.LoadIcon("circle-user.svg", 24, AppPalette.TextInverse);
         menuUserIcon = SvgIconHelper.LoadIcon("user.svg", 16, AppPalette.DeviceIcon);

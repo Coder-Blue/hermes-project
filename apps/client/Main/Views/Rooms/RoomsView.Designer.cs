@@ -311,7 +311,7 @@ partial class RoomsView
         cmbSpeaker.UseTallSize = false;
 
         // pnlRightHost (Scrollable right column centering pnlJoinControls)
-        pnlRightHost.AutoScroll = true;
+        pnlRightHost.AutoScroll = false;
         pnlRightHost.AutoScrollMargin = new Size(0, 20);
         pnlRightHost.Controls.Add(pnlJoinControls);
         pnlRightHost.Dock = DockStyle.Fill;

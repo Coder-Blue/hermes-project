@@ -53,6 +53,7 @@ apps/
     client.csproj
     client.slnx
     Assets/
+      app.ico
       Icons/*.svg
     Auth/
       Login/

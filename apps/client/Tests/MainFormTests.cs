@@ -41,9 +41,12 @@ public sealed class MainFormTests
             var btnRooms = ControlTestHelper.Find<Button>(topBar, "btnTabRooms");
             var btnChats = ControlTestHelper.Find<Button>(topBar, "btnTabChats");
             var btnFriends = ControlTestHelper.Find<Button>(topBar, "btnTabFriends");
-            Assert.Equal("Phòng", btnRooms.Text);
-            Assert.Equal("Trò chuyện", btnChats.Text);
-            Assert.Equal("Bạn bè", btnFriends.Text);
+            Assert.Empty(btnRooms.Text);
+            Assert.Empty(btnChats.Text);
+            Assert.Empty(btnFriends.Text);
+            Assert.NotNull(btnRooms.Image);
+            Assert.NotNull(btnChats.Image);
+            Assert.NotNull(btnFriends.Image);
             Assert.True(btnRooms.TabStop);
             Assert.True(btnChats.TabStop);
             Assert.True(btnFriends.TabStop);
@@ -54,9 +57,9 @@ public sealed class MainFormTests
             var tabRooms = ControlTestHelper.Find<Panel>(topBar, "pnlTabRooms");
             var tabChats = ControlTestHelper.Find<Panel>(topBar, "pnlTabChats");
             var tabFriends = ControlTestHelper.Find<Panel>(topBar, "pnlTabFriends");
-            Assert.True(tabRooms.Width >= 90);
-            Assert.True(tabChats.Width >= 90);
-            Assert.True(tabFriends.Width >= 90);
+            Assert.True(tabRooms.Width >= 56);
+            Assert.True(tabChats.Width >= 56);
+            Assert.True(tabFriends.Width >= 56);
             Assert.True(tabChats.Left >= tabRooms.Right);
             Assert.True(tabFriends.Left >= tabChats.Right);
 

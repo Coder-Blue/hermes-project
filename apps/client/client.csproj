@@ -7,6 +7,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +21,9 @@
     </Content>
     <EmbeddedResource Include="Assets\Icons\*.svg">
       <LogicalName>client.Assets.Icons.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\app.ico">
+      <LogicalName>client.Assets.app.ico</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 

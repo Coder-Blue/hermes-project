@@ -106,7 +106,7 @@ partial class RegisterForm
         authPreviewPane.TabIndex = 0;
 
         // pnlRightSide (Scrollable container that keeps pnlRegisterCard centered)
-        pnlRightSide.AutoScroll = true;
+        pnlRightSide.AutoScroll = false;
         pnlRightSide.AutoScrollMargin = new Size(0, 24);
         pnlRightSide.BackColor = Color.White;
         pnlRightSide.Controls.Add(pnlRegisterCard);
@@ -394,7 +394,7 @@ partial class RegisterForm
         Controls.Add(tblMain);
         MaximizeBox = true;
         MinimizeBox = true;
-        MinimumSize = new Size(900, 600);
+        MinimumSize = new Size(900, 760);
         Name = "RegisterForm";
         Sizable = true;
         StartPosition = FormStartPosition.CenterScreen;

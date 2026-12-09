@@ -169,8 +169,8 @@ partial class MainForm
         pnlTabRooms.Controls.Add(btnTabRooms);
         pnlTabRooms.Margin = new Padding(0);
         pnlTabRooms.Name = "pnlTabRooms";
-        pnlTabRooms.Padding = new Padding(6, 8, 6, 8);
-        pnlTabRooms.Size = new Size(110, 64);
+        pnlTabRooms.Padding = new Padding(6);
+        pnlTabRooms.Size = new Size(64, 64);
 
         btnTabRooms.AccessibleDescription = "Chuyển đến khu vực phòng";
         btnTabRooms.AccessibleName = "Phòng";
@@ -178,17 +178,14 @@ partial class MainForm
         btnTabRooms.Dock = DockStyle.Fill;
         btnTabRooms.FlatAppearance.BorderSize = 0;
         btnTabRooms.FlatStyle = FlatStyle.Flat;
-        btnTabRooms.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
         btnTabRooms.ForeColor = Color.White;
-        btnTabRooms.ImageAlign = ContentAlignment.TopCenter;
+        btnTabRooms.ImageAlign = ContentAlignment.MiddleCenter;
         btnTabRooms.Margin = new Padding(0);
         btnTabRooms.Name = "btnTabRooms";
-        btnTabRooms.Padding = new Padding(0, 6, 0, 0);
-        btnTabRooms.Size = new Size(98, 48);
+        btnTabRooms.Padding = new Padding(0);
+        btnTabRooms.Size = new Size(52, 52);
         btnTabRooms.TabIndex = 0;
-        btnTabRooms.Text = "Phòng";
-        btnTabRooms.TextAlign = ContentAlignment.MiddleCenter;
-        btnTabRooms.TextImageRelation = TextImageRelation.ImageAboveText;
+        btnTabRooms.Text = string.Empty;
         btnTabRooms.UseVisualStyleBackColor = false;
         btnTabRooms.Click += TabRooms_Click;
 
@@ -196,8 +193,8 @@ partial class MainForm
         pnlTabChats.Controls.Add(btnTabChats);
         pnlTabChats.Margin = new Padding(0);
         pnlTabChats.Name = "pnlTabChats";
-        pnlTabChats.Padding = new Padding(6, 8, 6, 8);
-        pnlTabChats.Size = new Size(110, 64);
+        pnlTabChats.Padding = new Padding(6);
+        pnlTabChats.Size = new Size(64, 64);
 
         btnTabChats.AccessibleDescription = "Chuyển đến khu vực trò chuyện";
         btnTabChats.AccessibleName = "Trò chuyện";
@@ -205,17 +202,14 @@ partial class MainForm
         btnTabChats.Dock = DockStyle.Fill;
         btnTabChats.FlatAppearance.BorderSize = 0;
         btnTabChats.FlatStyle = FlatStyle.Flat;
-        btnTabChats.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
         btnTabChats.ForeColor = Color.White;
-        btnTabChats.ImageAlign = ContentAlignment.TopCenter;
+        btnTabChats.ImageAlign = ContentAlignment.MiddleCenter;
         btnTabChats.Margin = new Padding(0);
         btnTabChats.Name = "btnTabChats";
-        btnTabChats.Padding = new Padding(0, 6, 0, 0);
-        btnTabChats.Size = new Size(98, 48);
+        btnTabChats.Padding = new Padding(0);
+        btnTabChats.Size = new Size(52, 52);
         btnTabChats.TabIndex = 1;
-        btnTabChats.Text = "Trò chuyện";
-        btnTabChats.TextAlign = ContentAlignment.MiddleCenter;
-        btnTabChats.TextImageRelation = TextImageRelation.ImageAboveText;
+        btnTabChats.Text = string.Empty;
         btnTabChats.UseVisualStyleBackColor = false;
         btnTabChats.Click += TabChats_Click;
 
@@ -223,8 +217,8 @@ partial class MainForm
         pnlTabFriends.Controls.Add(btnTabFriends);
         pnlTabFriends.Margin = new Padding(0);
         pnlTabFriends.Name = "pnlTabFriends";
-        pnlTabFriends.Padding = new Padding(6, 8, 6, 8);
-        pnlTabFriends.Size = new Size(110, 64);
+        pnlTabFriends.Padding = new Padding(6);
+        pnlTabFriends.Size = new Size(64, 64);
 
         btnTabFriends.AccessibleDescription = "Chuyển đến khu vực bạn bè";
         btnTabFriends.AccessibleName = "Bạn bè";
@@ -232,17 +226,14 @@ partial class MainForm
         btnTabFriends.Dock = DockStyle.Fill;
         btnTabFriends.FlatAppearance.BorderSize = 0;
         btnTabFriends.FlatStyle = FlatStyle.Flat;
-        btnTabFriends.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
         btnTabFriends.ForeColor = Color.White;
-        btnTabFriends.ImageAlign = ContentAlignment.TopCenter;
+        btnTabFriends.ImageAlign = ContentAlignment.MiddleCenter;
         btnTabFriends.Margin = new Padding(0);
         btnTabFriends.Name = "btnTabFriends";
-        btnTabFriends.Padding = new Padding(0, 6, 0, 0);
-        btnTabFriends.Size = new Size(98, 48);
+        btnTabFriends.Padding = new Padding(0);
+        btnTabFriends.Size = new Size(52, 52);
         btnTabFriends.TabIndex = 2;
-        btnTabFriends.Text = "Bạn bè";
-        btnTabFriends.TextAlign = ContentAlignment.MiddleCenter;
-        btnTabFriends.TextImageRelation = TextImageRelation.ImageAboveText;
+        btnTabFriends.Text = string.Empty;
         btnTabFriends.UseVisualStyleBackColor = false;
         btnTabFriends.Click += TabFriends_Click;
 

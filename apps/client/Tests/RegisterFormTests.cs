@@ -43,7 +43,7 @@ public sealed class RegisterFormTests
             Assert.True(brandName.Font.Bold);
 
             var rightPanel = ControlTestHelper.Find<Panel>(form, "pnlRightSide");
-            Assert.True(rightPanel.AutoScroll);
+            Assert.False(rightPanel.AutoScroll);
 
             var title = ControlTestHelper.Find<Label>(form, "lblTitle");
             var subtitle = ControlTestHelper.Find<Label>(form, "lblSubtitle");
@@ -228,7 +228,7 @@ public sealed class RegisterFormTests
     }
 
     [Fact]
-    public void RegisterFormKeepsCardFixedWidthAndCenteredOnLargeScreensAndScrollableOnSmallScreens()
+    public void RegisterFormKeepsCardFixedWidthCenteredAndFittingAtMinimumSize()
     {
         StaTestRunner.Run(() =>
         {
@@ -247,11 +247,12 @@ public sealed class RegisterFormTests
             Assert.InRange(Math.Abs(card.Left - ((rightPanel.ClientSize.Width - card.Width) / 2)), 0, 2);
             Assert.InRange(Math.Abs(card.Top - ((rightPanel.ClientSize.Height - card.Height) / 2)), 0, 2);
 
-            // Minimum size: card stays within top >= 0 (never clipped off top) and width unchanged.
+            // Minimum size: the card still fits without scrolling or clipping.
             form.Size = form.MinimumSize;
             form.PerformLayout();
             Assert.Equal(initialWidth, card.Width);
             Assert.True(card.Top >= 0);
+            Assert.True(card.Bottom <= rightPanel.ClientSize.Height);
         });
     }
 
