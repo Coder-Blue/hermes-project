@@ -57,7 +57,7 @@ static gate and the C# build.
 apps/client/
   Program.cs              WinForms entry point
   Auth/                   sign-in, sign-up, and password recovery flows
-  components/             React-style reusable UI: buttons, inputs, dialogs,
+  Components/             React-style reusable UI: buttons, inputs, dialogs,
                           feedback, brand pane, layouts, and icon navbar
   Core/                   theme, icons, and pure validation
   Main/                   signed-in shell and rooms, chats, friends views

@@ -67,7 +67,7 @@ apps/
       PasswordRecovery/
         ForgotPasswordForm.cs
         ForgotPasswordForm.Designer.cs
-    components/
+    Components/
       Auth/
         AuthPreviewPane.cs
         AuthPreviewPane.Designer.cs
@@ -239,7 +239,7 @@ validation helpers.
 
 ## Client layers
 
-### `components/`
+### `Components/`
 
 React-style reusable UI. `Buttons/` and `Inputs/` own the rounded controls,
 `Dialogs/` owns the one modal (`MessageBox` is not used), `Feedback/` owns the
@@ -257,15 +257,17 @@ depend on Core; Core never depends on a form or component.
 
 Authentication flows grouped by feature. `Login/`, `Register/`, and
 `PasswordRecovery/` each own their form, designer file, and resources. The shared
-brand column lives in `components/Auth/AuthPreviewPane`.
+brand column lives in `Components/Auth/AuthPreviewPane`.
 
 ### `Main/`
 
 The signed-in shell. `MainForm` owns tab visibility, theme changes, and the
-profile and notification menus. The navbar is `components/Navigation/MainNavBar`.
-`Views/Rooms` keeps its pure `RoomJoinSummary`; `Views/Chats` splits models,
-sample data, avatar rendering, conversation list, message feed, and info sidebar
-across partial files; `Views/Friends` uses the shared empty state.
+profile and notification menus. The navbar is `Components/Navigation/MainNavBar`.
+`Views/Rooms` keeps its pure `RoomJoinSummary`; `Views/Chats` splits the view
+entry point, message actions, conversation feed, in-chat search, info sidebar,
+sample data, and themed dialogs across partial files; `Views/Friends` uses the
+shared empty state. Chats support reply, reaction, recall, forward, pin, voice
+notes, profile dialogs, and a searchable settings sidebar.
 
 ### `Tests/`
 

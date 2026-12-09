@@ -70,7 +70,7 @@ apps/
     client.csproj
     Program.cs
     Auth/                 login, register, and password recovery flows
-    components/           reusable buttons, inputs, dialogs, feedback,
+    Components/           reusable buttons, inputs, dialogs, feedback,
                           brand pane, layouts, and icon navbar
     Core/                 theme, icons, and pure validation
     Main/                 shell and rooms, chats, friends views

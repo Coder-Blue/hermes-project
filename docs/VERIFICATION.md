@@ -97,6 +97,30 @@ the three-to-five-person room cap, date mode color and copy, empty states,
 pure validation helpers, the icon navbar, and the chat three-column layout,
 conversation switching, search, send, and info sidebar.
 
+## Chat interactions slice (PR 19)
+
+```text
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.slnx -warnaserror
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+dotnet test apps/client/client.slnx --no-build
+Passed!  - Failed: 0, Passed: 90, Skipped: 0, Total: 90
+
+pnpm quality
+Line budget: OK (90 owned files at or below 500 lines)
+Emoji audit: OK (108 text files scanned)
+EXIT 0
+```
+
+The chat tests cover the compact three-column layout, group and direct settings,
+in-chat search filtering, reply, reaction, recall, pin, voice notes, profile
+actions, and the themed dialogs.
+
 ## Configuration validation
 
 Every JSON file below parses:
