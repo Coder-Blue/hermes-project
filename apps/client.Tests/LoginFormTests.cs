@@ -114,8 +114,12 @@ public sealed class LoginFormTests
 
             password.Text = "my-secret";
             loginButton.PerformClick();
-            Assert.True(errorLabel.Visible);
-            Assert.Contains("thành công", errorLabel.Text, StringComparison.OrdinalIgnoreCase);
+            Assert.False(errorLabel.Visible);
+            Assert.False(form.Visible);
+            Assert.NotNull(form.ActiveMainForm);
+            Assert.True(form.ActiveMainForm.Visible);
+            form.ActiveMainForm.SignOutToLogin();
+            Assert.True(form.Visible);
         });
     }
 

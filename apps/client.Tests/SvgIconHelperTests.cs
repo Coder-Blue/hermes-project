@@ -19,6 +19,19 @@ public sealed class SvgIconHelperTests
     [InlineData("arrow-left.svg")]
     [InlineData("key-round.svg")]
     [InlineData("shield-check.svg")]
+    [InlineData("video.svg")]
+    [InlineData("message-circle.svg")]
+    [InlineData("users.svg")]
+    [InlineData("bell.svg")]
+    [InlineData("circle-user.svg")]
+    [InlineData("more-vertical.svg")]
+    [InlineData("camera.svg")]
+    [InlineData("search.svg")]
+    [InlineData("paperclip.svg")]
+    [InlineData("log-out.svg")]
+    [InlineData("settings.svg")]
+    [InlineData("mic.svg")]
+    [InlineData("volume-2.svg")]
     public void LoadsAllRequiredLucideSvgIconsAtRequestedSize(string iconFileName)
     {
         using Bitmap bitmap = SvgIconHelper.LoadIcon(iconFileName, 24, Color.FromArgb(63, 81, 181));

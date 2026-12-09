@@ -125,6 +125,8 @@ public partial class LoginForm : MaterialForm
         SetAppPreviewImage(null);
     }
 
+    internal MainForm? ActiveMainForm { get; private set; }
+
     /// <summary>
     /// Sets or clears the left-column app preview image and toggles the placeholder automatically.
     /// </summary>
@@ -167,8 +169,32 @@ public partial class LoginForm : MaterialForm
             return;
         }
 
-        // Replace this demo message with your real authentication request later.
-        ShowStatusMessage($"Đăng nhập thử nghiệm thành công cho {email}.", isError: false);
+        // Replace this demo navigation with your real authentication request later.
+        lblError.Visible = false;
+        lblError.Text = string.Empty;
+        OpenMainForm(email);
+    }
+
+    public MainForm OpenMainForm(string userIdentifier)
+    {
+        var mainForm = new MainForm(this, userIdentifier);
+        CopyWindowBoundsTo(mainForm);
+
+        mainForm.FormClosed += (_, _) =>
+        {
+            ActiveMainForm = null;
+
+            // Exit the application cleanly if the user closed MainForm instead of signing out.
+            if (!mainForm.IsSigningOut && !IsDisposed)
+            {
+                Close();
+            }
+        };
+
+        ActiveMainForm = mainForm;
+        mainForm.Show();
+        Hide();
+        return mainForm;
     }
 
     private void txtInput_TextChanged(object? sender, EventArgs e)

@@ -1,0 +1,460 @@
+using System.ComponentModel;
+
+using MaterialSkin.Controls;
+
+namespace client.Views;
+
+partial class RoomsView
+{
+    private IContainer components = null;
+
+    private TableLayoutPanel tblRooms;
+    private TableLayoutPanel tblLeftColumn;
+    private Panel pnlCameraPreview;
+    private TableLayoutPanel pnlCameraPlaceholder;
+    private PictureBox picCameraIcon;
+    private Label lblCameraPlaceholder;
+
+    private TableLayoutPanel pnlDeviceControls;
+    private Panel pnlCameraDevice;
+    private FlowLayoutPanel flpCameraLabel;
+    private PictureBox picDeviceCameraIcon;
+    private Label lblCameraDevice;
+    private MaterialComboBox cmbCamera;
+
+    private Panel pnlMicDevice;
+    private FlowLayoutPanel flpMicLabel;
+    private PictureBox picDeviceMicIcon;
+    private Label lblMicDevice;
+    private MaterialComboBox cmbMicrophone;
+
+    private Panel pnlSpeakerDevice;
+    private FlowLayoutPanel flpSpeakerLabel;
+    private PictureBox picDeviceSpeakerIcon;
+    private Label lblSpeakerDevice;
+    private MaterialComboBox cmbSpeaker;
+
+    private Panel pnlRightHost;
+    private TableLayoutPanel pnlJoinControls;
+    private Label lblReadyHeading;
+    private MaterialButton btnJoinNow;
+    private Label lblMatchMode;
+    private MaterialComboBox cmbMatchMode;
+
+    private Panel pnlGroupOptions;
+    private Label lblParticipantCount;
+    private MaterialComboBox cmbParticipantCount;
+
+    private Panel pnlLoveOptions;
+    private Label lblLoveGender;
+    private MaterialComboBox cmbLoveGender;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            DisposeManagedResources();
+            if (components != null)
+            {
+                components.Dispose();
+            }
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void InitializeComponent()
+    {
+        components = new Container();
+        tblRooms = new TableLayoutPanel();
+        tblLeftColumn = new TableLayoutPanel();
+        pnlCameraPreview = new Panel();
+        pnlCameraPlaceholder = new TableLayoutPanel();
+        picCameraIcon = new PictureBox();
+        lblCameraPlaceholder = new Label();
+        pnlDeviceControls = new TableLayoutPanel();
+        pnlCameraDevice = new Panel();
+        flpCameraLabel = new FlowLayoutPanel();
+        picDeviceCameraIcon = new PictureBox();
+        lblCameraDevice = new Label();
+        cmbCamera = new MaterialComboBox();
+        pnlMicDevice = new Panel();
+        flpMicLabel = new FlowLayoutPanel();
+        picDeviceMicIcon = new PictureBox();
+        lblMicDevice = new Label();
+        cmbMicrophone = new MaterialComboBox();
+        pnlSpeakerDevice = new Panel();
+        flpSpeakerLabel = new FlowLayoutPanel();
+        picDeviceSpeakerIcon = new PictureBox();
+        lblSpeakerDevice = new Label();
+        cmbSpeaker = new MaterialComboBox();
+        pnlRightHost = new Panel();
+        pnlJoinControls = new TableLayoutPanel();
+        lblReadyHeading = new Label();
+        btnJoinNow = new MaterialButton();
+        lblMatchMode = new Label();
+        cmbMatchMode = new MaterialComboBox();
+        pnlGroupOptions = new Panel();
+        lblParticipantCount = new Label();
+        cmbParticipantCount = new MaterialComboBox();
+        pnlLoveOptions = new Panel();
+        lblLoveGender = new Label();
+        cmbLoveGender = new MaterialComboBox();
+
+        tblRooms.SuspendLayout();
+        tblLeftColumn.SuspendLayout();
+        pnlCameraPreview.SuspendLayout();
+        pnlCameraPlaceholder.SuspendLayout();
+        ((ISupportInitialize)picCameraIcon).BeginInit();
+        pnlDeviceControls.SuspendLayout();
+        pnlCameraDevice.SuspendLayout();
+        flpCameraLabel.SuspendLayout();
+        ((ISupportInitialize)picDeviceCameraIcon).BeginInit();
+        pnlMicDevice.SuspendLayout();
+        flpMicLabel.SuspendLayout();
+        ((ISupportInitialize)picDeviceMicIcon).BeginInit();
+        pnlSpeakerDevice.SuspendLayout();
+        flpSpeakerLabel.SuspendLayout();
+        ((ISupportInitialize)picDeviceSpeakerIcon).BeginInit();
+        pnlRightHost.SuspendLayout();
+        pnlJoinControls.SuspendLayout();
+        pnlGroupOptions.SuspendLayout();
+        pnlLoveOptions.SuspendLayout();
+        SuspendLayout();
+
+        // tblRooms (58% Camera + Devices / 42% Join & Matchmaking Controls)
+        tblRooms.ColumnCount = 2;
+        tblRooms.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58F));
+        tblRooms.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
+        tblRooms.Controls.Add(tblLeftColumn, 0, 0);
+        tblRooms.Controls.Add(pnlRightHost, 1, 0);
+        tblRooms.Dock = DockStyle.Fill;
+        tblRooms.Margin = new Padding(0);
+        tblRooms.Name = "tblRooms";
+        tblRooms.Padding = new Padding(28);
+        tblRooms.RowCount = 1;
+        tblRooms.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        // tblLeftColumn (Row 0: Camera Preview 100%, Row 1: Device Controls AutoSize)
+        tblLeftColumn.ColumnCount = 1;
+        tblLeftColumn.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tblLeftColumn.Controls.Add(pnlCameraPreview, 0, 0);
+        tblLeftColumn.Controls.Add(pnlDeviceControls, 0, 1);
+        tblLeftColumn.Dock = DockStyle.Fill;
+        tblLeftColumn.Margin = new Padding(0, 0, 24, 0);
+        tblLeftColumn.Name = "tblLeftColumn";
+        tblLeftColumn.RowCount = 2;
+        tblLeftColumn.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        tblLeftColumn.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        // pnlCameraPreview
+        pnlCameraPreview.BackColor = Color.FromArgb(30, 41, 59);
+        pnlCameraPreview.Controls.Add(pnlCameraPlaceholder);
+        pnlCameraPreview.Dock = DockStyle.Fill;
+        pnlCameraPreview.Margin = new Padding(0, 0, 0, 16);
+        pnlCameraPreview.Name = "pnlCameraPreview";
+        pnlCameraPreview.Resize += pnlCameraPreview_Resize;
+
+        // pnlCameraPlaceholder
+        pnlCameraPlaceholder.AutoSize = true;
+        pnlCameraPlaceholder.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        pnlCameraPlaceholder.ColumnCount = 1;
+        pnlCameraPlaceholder.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        pnlCameraPlaceholder.Controls.Add(picCameraIcon, 0, 0);
+        pnlCameraPlaceholder.Controls.Add(lblCameraPlaceholder, 0, 1);
+        pnlCameraPlaceholder.Name = "pnlCameraPlaceholder";
+        pnlCameraPlaceholder.RowCount = 2;
+        pnlCameraPlaceholder.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        pnlCameraPlaceholder.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        picCameraIcon.Anchor = AnchorStyles.None;
+        picCameraIcon.Margin = new Padding(0, 0, 0, 10);
+        picCameraIcon.Name = "picCameraIcon";
+        picCameraIcon.Size = new Size(48, 48);
+        picCameraIcon.SizeMode = PictureBoxSizeMode.CenterImage;
+        picCameraIcon.TabStop = false;
+
+        lblCameraPlaceholder.Anchor = AnchorStyles.None;
+        lblCameraPlaceholder.AutoSize = true;
+        lblCameraPlaceholder.Margin = new Padding(6, 0, 6, 0);
+        lblCameraPlaceholder.Name = "lblCameraPlaceholder";
+        lblCameraPlaceholder.Text = "Xem trước camera";
+        lblCameraPlaceholder.TextAlign = ContentAlignment.MiddleCenter;
+
+        // pnlDeviceControls (3 equal columns: Camera, Micro, Loa)
+        pnlDeviceControls.AutoSize = true;
+        pnlDeviceControls.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        pnlDeviceControls.ColumnCount = 3;
+        pnlDeviceControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+        pnlDeviceControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+        pnlDeviceControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34F));
+        pnlDeviceControls.Controls.Add(pnlCameraDevice, 0, 0);
+        pnlDeviceControls.Controls.Add(pnlMicDevice, 1, 0);
+        pnlDeviceControls.Controls.Add(pnlSpeakerDevice, 2, 0);
+        pnlDeviceControls.Dock = DockStyle.Fill;
+        pnlDeviceControls.Margin = new Padding(0);
+        pnlDeviceControls.Name = "pnlDeviceControls";
+        pnlDeviceControls.RowCount = 1;
+        pnlDeviceControls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        // 1. Camera selector
+        pnlCameraDevice.AutoSize = true;
+        pnlCameraDevice.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        pnlCameraDevice.Controls.Add(cmbCamera);
+        pnlCameraDevice.Controls.Add(flpCameraLabel);
+        pnlCameraDevice.Dock = DockStyle.Fill;
+        pnlCameraDevice.Margin = new Padding(0, 0, 10, 0);
+        pnlCameraDevice.Name = "pnlCameraDevice";
+
+        flpCameraLabel.AutoSize = true;
+        flpCameraLabel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        flpCameraLabel.Controls.Add(picDeviceCameraIcon);
+        flpCameraLabel.Controls.Add(lblCameraDevice);
+        flpCameraLabel.Dock = DockStyle.Top;
+        flpCameraLabel.Name = "flpCameraLabel";
+        flpCameraLabel.Padding = new Padding(0, 0, 0, 4);
+        flpCameraLabel.WrapContents = false;
+
+        picDeviceCameraIcon.Margin = new Padding(0, 2, 6, 0);
+        picDeviceCameraIcon.Name = "picDeviceCameraIcon";
+        picDeviceCameraIcon.Size = new Size(16, 16);
+        picDeviceCameraIcon.SizeMode = PictureBoxSizeMode.Zoom;
+        picDeviceCameraIcon.TabStop = false;
+
+        lblCameraDevice.AutoSize = true;
+        lblCameraDevice.Margin = new Padding(0);
+        lblCameraDevice.Name = "lblCameraDevice";
+        lblCameraDevice.Text = "Camera";
+
+        cmbCamera.Dock = DockStyle.Top;
+        cmbCamera.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbCamera.Name = "cmbCamera";
+        cmbCamera.Size = new Size(180, 36);
+        cmbCamera.TabIndex = 0;
+        cmbCamera.UseTallSize = false;
+
+        // 2. Micro selector
+        pnlMicDevice.AutoSize = true;
+        pnlMicDevice.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        pnlMicDevice.Controls.Add(cmbMicrophone);
+        pnlMicDevice.Controls.Add(flpMicLabel);
+        pnlMicDevice.Dock = DockStyle.Fill;
+        pnlMicDevice.Margin = new Padding(5, 0, 5, 0);
+        pnlMicDevice.Name = "pnlMicDevice";
+
+        flpMicLabel.AutoSize = true;
+        flpMicLabel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        flpMicLabel.Controls.Add(picDeviceMicIcon);
+        flpMicLabel.Controls.Add(lblMicDevice);
+        flpMicLabel.Dock = DockStyle.Top;
+        flpMicLabel.Name = "flpMicLabel";
+        flpMicLabel.Padding = new Padding(0, 0, 0, 4);
+        flpMicLabel.WrapContents = false;
+
+        picDeviceMicIcon.Margin = new Padding(0, 2, 6, 0);
+        picDeviceMicIcon.Name = "picDeviceMicIcon";
+        picDeviceMicIcon.Size = new Size(16, 16);
+        picDeviceMicIcon.SizeMode = PictureBoxSizeMode.Zoom;
+        picDeviceMicIcon.TabStop = false;
+
+        lblMicDevice.AutoSize = true;
+        lblMicDevice.Margin = new Padding(0);
+        lblMicDevice.Name = "lblMicDevice";
+        lblMicDevice.Text = "Micro (Đầu vào)";
+
+        cmbMicrophone.Dock = DockStyle.Top;
+        cmbMicrophone.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbMicrophone.Name = "cmbMicrophone";
+        cmbMicrophone.Size = new Size(180, 36);
+        cmbMicrophone.TabIndex = 1;
+        cmbMicrophone.UseTallSize = false;
+
+        // 3. Speaker selector
+        pnlSpeakerDevice.AutoSize = true;
+        pnlSpeakerDevice.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        pnlSpeakerDevice.Controls.Add(cmbSpeaker);
+        pnlSpeakerDevice.Controls.Add(flpSpeakerLabel);
+        pnlSpeakerDevice.Dock = DockStyle.Fill;
+        pnlSpeakerDevice.Margin = new Padding(10, 0, 0, 0);
+        pnlSpeakerDevice.Name = "pnlSpeakerDevice";
+
+        flpSpeakerLabel.AutoSize = true;
+        flpSpeakerLabel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        flpSpeakerLabel.Controls.Add(picDeviceSpeakerIcon);
+        flpSpeakerLabel.Controls.Add(lblSpeakerDevice);
+        flpSpeakerLabel.Dock = DockStyle.Top;
+        flpSpeakerLabel.Name = "flpSpeakerLabel";
+        flpSpeakerLabel.Padding = new Padding(0, 0, 0, 4);
+        flpSpeakerLabel.WrapContents = false;
+
+        picDeviceSpeakerIcon.Margin = new Padding(0, 2, 6, 0);
+        picDeviceSpeakerIcon.Name = "picDeviceSpeakerIcon";
+        picDeviceSpeakerIcon.Size = new Size(16, 16);
+        picDeviceSpeakerIcon.SizeMode = PictureBoxSizeMode.Zoom;
+        picDeviceSpeakerIcon.TabStop = false;
+
+        lblSpeakerDevice.AutoSize = true;
+        lblSpeakerDevice.Margin = new Padding(0);
+        lblSpeakerDevice.Name = "lblSpeakerDevice";
+        lblSpeakerDevice.Text = "Loa (Đầu ra)";
+
+        cmbSpeaker.Dock = DockStyle.Top;
+        cmbSpeaker.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbSpeaker.Name = "cmbSpeaker";
+        cmbSpeaker.Size = new Size(180, 36);
+        cmbSpeaker.TabIndex = 2;
+        cmbSpeaker.UseTallSize = false;
+
+        // pnlRightHost (Scrollable right column centering pnlJoinControls)
+        pnlRightHost.AutoScroll = true;
+        pnlRightHost.AutoScrollMargin = new Size(0, 20);
+        pnlRightHost.Controls.Add(pnlJoinControls);
+        pnlRightHost.Dock = DockStyle.Fill;
+        pnlRightHost.Margin = new Padding(0);
+        pnlRightHost.Name = "pnlRightHost";
+        pnlRightHost.Resize += pnlRightHost_Resize;
+
+        // pnlJoinControls (Fixed-max-width join & matchmaking container)
+        pnlJoinControls.AutoSize = true;
+        pnlJoinControls.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        pnlJoinControls.BackColor = Color.White;
+        pnlJoinControls.ColumnCount = 1;
+        pnlJoinControls.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 340F));
+        pnlJoinControls.Controls.Add(lblReadyHeading, 0, 0);
+        pnlJoinControls.Controls.Add(btnJoinNow, 0, 1);
+        pnlJoinControls.Controls.Add(lblMatchMode, 0, 2);
+        pnlJoinControls.Controls.Add(cmbMatchMode, 0, 3);
+        pnlJoinControls.Controls.Add(pnlGroupOptions, 0, 4);
+        pnlJoinControls.Controls.Add(pnlLoveOptions, 0, 5);
+        pnlJoinControls.Location = new Point(24, 60);
+        pnlJoinControls.Margin = new Padding(0);
+        pnlJoinControls.Name = "pnlJoinControls";
+        pnlJoinControls.Padding = new Padding(24);
+        pnlJoinControls.RowCount = 6;
+        pnlJoinControls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        pnlJoinControls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        pnlJoinControls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        pnlJoinControls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        pnlJoinControls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        pnlJoinControls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        lblReadyHeading.AutoSize = true;
+        lblReadyHeading.Dock = DockStyle.Fill;
+        lblReadyHeading.Margin = new Padding(0, 0, 0, 18);
+        lblReadyHeading.Name = "lblReadyHeading";
+        lblReadyHeading.Text = "Sẵn sàng tham gia?";
+        lblReadyHeading.TextAlign = ContentAlignment.MiddleCenter;
+
+        btnJoinNow.AutoSize = false;
+        btnJoinNow.CharacterCasing = MaterialButton.CharacterCasingEnum.Normal;
+        btnJoinNow.Dock = DockStyle.Fill;
+        btnJoinNow.HighEmphasis = true;
+        btnJoinNow.Margin = new Padding(0, 0, 0, 24);
+        btnJoinNow.Name = "btnJoinNow";
+        btnJoinNow.Size = new Size(340, 46);
+        btnJoinNow.TabIndex = 0;
+        btnJoinNow.Text = "Tham gia ngay";
+        btnJoinNow.Type = MaterialButton.MaterialButtonType.Contained;
+        btnJoinNow.UseAccentColor = false;
+        btnJoinNow.Click += btnJoinNow_Click;
+
+        lblMatchMode.AutoSize = true;
+        lblMatchMode.Dock = DockStyle.Fill;
+        lblMatchMode.Margin = new Padding(0, 0, 0, 6);
+        lblMatchMode.Name = "lblMatchMode";
+        lblMatchMode.Text = "Chế độ ghép";
+
+        cmbMatchMode.Dock = DockStyle.Fill;
+        cmbMatchMode.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbMatchMode.Margin = new Padding(0, 0, 0, 16);
+        cmbMatchMode.Name = "cmbMatchMode";
+        cmbMatchMode.Size = new Size(340, 49);
+        cmbMatchMode.TabIndex = 1;
+        cmbMatchMode.SelectedIndexChanged += cmbMatchMode_SelectedIndexChanged;
+
+        pnlGroupOptions.AutoSize = true;
+        pnlGroupOptions.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        pnlGroupOptions.Controls.Add(cmbParticipantCount);
+        pnlGroupOptions.Controls.Add(lblParticipantCount);
+        pnlGroupOptions.Dock = DockStyle.Fill;
+        pnlGroupOptions.Margin = new Padding(0, 0, 0, 4);
+        pnlGroupOptions.Name = "pnlGroupOptions";
+        pnlGroupOptions.Visible = false;
+
+        lblParticipantCount.AutoSize = true;
+        lblParticipantCount.Dock = DockStyle.Top;
+        lblParticipantCount.Name = "lblParticipantCount";
+        lblParticipantCount.Padding = new Padding(0, 0, 0, 6);
+        lblParticipantCount.Text = "Số người tham gia";
+
+        cmbParticipantCount.Dock = DockStyle.Top;
+        cmbParticipantCount.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbParticipantCount.Name = "cmbParticipantCount";
+        cmbParticipantCount.Size = new Size(340, 49);
+        cmbParticipantCount.TabIndex = 2;
+
+        pnlLoveOptions.AutoSize = true;
+        pnlLoveOptions.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        pnlLoveOptions.Controls.Add(cmbLoveGender);
+        pnlLoveOptions.Controls.Add(lblLoveGender);
+        pnlLoveOptions.Dock = DockStyle.Fill;
+        pnlLoveOptions.Margin = new Padding(0, 0, 0, 4);
+        pnlLoveOptions.Name = "pnlLoveOptions";
+        pnlLoveOptions.Visible = false;
+
+        lblLoveGender.AutoSize = true;
+        lblLoveGender.Dock = DockStyle.Top;
+        lblLoveGender.Name = "lblLoveGender";
+        lblLoveGender.Padding = new Padding(0, 0, 0, 6);
+        lblLoveGender.Text = "Bạn muốn tìm người yêu là?";
+
+        cmbLoveGender.Dock = DockStyle.Top;
+        cmbLoveGender.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbLoveGender.Name = "cmbLoveGender";
+        cmbLoveGender.Size = new Size(340, 49);
+        cmbLoveGender.TabIndex = 3;
+
+        // RoomsView
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        BackColor = Color.FromArgb(248, 250, 252);
+        Controls.Add(tblRooms);
+        Name = "RoomsView";
+        Size = new Size(1180, 660);
+
+        tblRooms.ResumeLayout(false);
+        tblLeftColumn.ResumeLayout(false);
+        tblLeftColumn.PerformLayout();
+        pnlCameraPreview.ResumeLayout(false);
+        pnlCameraPreview.PerformLayout();
+        pnlCameraPlaceholder.ResumeLayout(false);
+        pnlCameraPlaceholder.PerformLayout();
+        ((ISupportInitialize)picCameraIcon).EndInit();
+        pnlDeviceControls.ResumeLayout(false);
+        pnlDeviceControls.PerformLayout();
+        pnlCameraDevice.ResumeLayout(false);
+        pnlCameraDevice.PerformLayout();
+        flpCameraLabel.ResumeLayout(false);
+        flpCameraLabel.PerformLayout();
+        ((ISupportInitialize)picDeviceCameraIcon).EndInit();
+        pnlMicDevice.ResumeLayout(false);
+        pnlMicDevice.PerformLayout();
+        flpMicLabel.ResumeLayout(false);
+        flpMicLabel.PerformLayout();
+        ((ISupportInitialize)picDeviceMicIcon).EndInit();
+        pnlSpeakerDevice.ResumeLayout(false);
+        pnlSpeakerDevice.PerformLayout();
+        flpSpeakerLabel.ResumeLayout(false);
+        flpSpeakerLabel.PerformLayout();
+        ((ISupportInitialize)picDeviceSpeakerIcon).EndInit();
+        pnlRightHost.ResumeLayout(false);
+        pnlRightHost.PerformLayout();
+        pnlJoinControls.ResumeLayout(false);
+        pnlJoinControls.PerformLayout();
+        pnlGroupOptions.ResumeLayout(false);
+        pnlGroupOptions.PerformLayout();
+        pnlLoveOptions.ResumeLayout(false);
+        pnlLoveOptions.PerformLayout();
+        ResumeLayout(false);
+    }
+}
