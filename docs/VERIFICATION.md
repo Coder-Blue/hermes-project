@@ -11,8 +11,8 @@ this file when the result matters beyond one pull request.
 | Check            | Command                     | Result                                |
 | ---------------- | --------------------------- | ------------------------------------- |
 | Node.js          | `node --version`            | `v24.21.0`                            |
-| pnpm             | `pnpm --version`            | `12.4.2`                              |
-| .NET SDK         | `dotnet --version`          | `11.0.100`                            |
+| pnpm             | `pnpm --version`            | `12.28.0`                             |
+| .NET SDK         | `dotnet --version`          | `11.0.101`                            |
 | client target    | `apps/client/client.csproj` | `net10.0-windows`                     |
 | installed skills | `npx skills list`           | 21 managed skills in `.agents/skills` |
 | Graphify CLI     | `graphify --version`        | `0.9.71`                              |
