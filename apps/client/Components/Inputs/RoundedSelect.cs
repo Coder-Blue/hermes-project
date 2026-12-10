@@ -245,7 +245,17 @@ public sealed class RoundedSelect : Panel
             menu.Items.Add(menuItem);
         }
 
-        menu.Closed += (_, _) => menu.Dispose();
+        menu.Closed += (_, _) =>
+        {
+            if (IsHandleCreated && !IsDisposed)
+            {
+                BeginInvoke(menu.Dispose);
+            }
+            else
+            {
+                menu.Dispose();
+            }
+        };
         menu.Show(this, new Point(0, Height));
     }
 }

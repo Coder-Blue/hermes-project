@@ -1,0 +1,85 @@
+import type { Context } from "hono";
+import * as v from "valibot";
+import type { AppEnv } from "../lib/app-env.js";
+import { AppError, type ValidationIssue } from "../lib/app-error.js";
+
+type Schema = v.GenericSchema<unknown, unknown>;
+
+function formatIssuePath(root: string, path: v.IssuePathItem[] | undefined): string {
+  if (path === undefined || path.length === 0) {
+    return root;
+  }
+
+  const segments = path.map((segment) => String(segment.key));
+
+  return [root, ...segments].join(".");
+}
+
+function toValidationIssues(issues: v.BaseIssue<unknown>[], root: string): ValidationIssue[] {
+  return issues.map((issue) => ({
+    path: formatIssuePath(root, issue.path),
+    message: issue.message,
+  }));
+}
+
+export async function parseJsonBody<TSchema extends Schema>(
+  c: Context<AppEnv>,
+  schema: TSchema,
+): Promise<v.InferOutput<TSchema>> {
+  let raw: unknown;
+
+  try {
+    raw = await c.req.json();
+  } catch {
+    throw new AppError(400, "INVALID_JSON", "Dữ liệu JSON không hợp lệ.");
+  }
+
+  const result = v.safeParse(schema, raw);
+
+  if (!result.success) {
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      "Dữ liệu đầu vào không hợp lệ.",
+      toValidationIssues(result.issues, "body"),
+    );
+  }
+
+  return result.output;
+}
+
+export function parseParams<TSchema extends Schema>(
+  c: Context<AppEnv>,
+  schema: TSchema,
+): v.InferOutput<TSchema> {
+  const result = v.safeParse(schema, c.req.param());
+
+  if (!result.success) {
+    throw new AppError(
+      400,
+      "INVALID_PATH_PARAMETER",
+      "Tham số đường dẫn không hợp lệ.",
+      toValidationIssues(result.issues, "params"),
+    );
+  }
+
+  return result.output;
+}
+
+export function parseQuery<TSchema extends Schema>(
+  c: Context<AppEnv>,
+  schema: TSchema,
+): v.InferOutput<TSchema> {
+  const result = v.safeParse(schema, c.req.query());
+
+  if (!result.success) {
+    throw new AppError(
+      400,
+      "INVALID_QUERY",
+      "Tham số truy vấn không hợp lệ.",
+      toValidationIssues(result.issues, "query"),
+    );
+  }
+
+  return result.output;
+}

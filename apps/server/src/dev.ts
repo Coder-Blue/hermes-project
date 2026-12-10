@@ -1,9 +1,14 @@
 import { serve } from "@hono/node-server";
 
-import app from "./index.js";
+import { createApp } from "./app.js";
+import { loadServerEnv } from "./lib/env.js";
+import { logger } from "./lib/logger.js";
 
-const port = Number(process.env.PORT ?? 3000);
+const env = loadServerEnv(process.env);
+const app = createApp({ envSource: process.env });
 
-serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`Hermes server listening on http://localhost:${info.port}`);
+const server = serve({ fetch: app.fetch, port: env.port }, (info) => {
+  logger.info("server.listening", { port: info.port, environment: env.nodeEnv });
 });
+
+export { server };
