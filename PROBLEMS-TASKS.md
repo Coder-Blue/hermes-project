@@ -16,28 +16,28 @@ Both: review each other's slices. The reviewer must not be the author.
 
 ## Milestones
 
-| Milestone | Owner    | Outcome                                                     | Depends on | Gate                                        |
-| --------- | -------- | ----------------------------------------------------------- | ---------- | ------------------------------------------- |
-| M0        | Carliouz | Minimal Hono 5 base, Firebase removed, docs and tasks       | none       | `pnpm quality`, 26 tests, PR 26 review       |
-| M1        | Carliouz | Auth boundary, session bootstrap, 18+ gate, repository ports | M0         | request tests, age-gate table tests          |
-| M2        | Carliouz | Profile and Date mode settings                              | M1         | request tests, no sensitive inference        |
-| M3        | Carliouz | Queue, match, Date mode selection, skip                     | M1, M2     | domain table tests, queue race test          |
-| M4        | Carliouz | Decisions, friendship, block, report                        | M1, M3     | exactly-once friendship, no rejection event  |
-| M5        | Carliouz | Conversations, messages, read state                         | M4         | cursor tests, block refusal tests            |
-| M6        | Carliouz | Rooms, cap, join and leave events, block eviction           | M4         | five-person cap, sixth rejected              |
-| M7        | Carliouz | WebSocket registration, presence, signaling relay           | M3, M6     | authorized and unauthorized frame tests      |
-| M8        | Carliouz | Direct calls, ringing timeout, SFU grant boundary           | M4, M7     | call state tests, block during ring          |
-| M9        | Carliouz | Rate limits, body limits, security headers, structured logs | M1 to M8   | limiter tests, log redaction review          |
-| F1        | iamzyzy  | Firebase project, emulators, environment schema             | M0         | emulator starts, env validation test          |
-| F2        | iamzyzy  | Auth token verifier adapter                                 | M1         | verifier contract test, revoked token test    |
-| F3        | iamzyzy  | User and profile Firestore adapters                         | M1, M2     | repository contract suite, private birth date |
-| F4        | iamzyzy  | Queue and presence in Realtime Database                     | M3         | atomic claim test, TTL and onDisconnect test  |
-| F5        | iamzyzy  | Spark sessions and decisions in Firestore                   | M3, M4     | transaction test, duplicate decision test     |
-| F6        | iamzyzy  | Friendship and block transactions                           | M4         | unique pair test, block rollback test         |
-| F7        | iamzyzy  | Conversations and messages, indexes, cursors                | M5         | stable cursor test, composite index test      |
-| F8        | iamzyzy  | Rooms, participants, calls                                  | M6, M8     | cap transaction test, eviction test           |
-| F9        | iamzyzy  | Security rules and emulator coverage                        | F3 to F8   | rules tests deny direct writes                |
-| F10       | iamzyzy  | Staging integration and observability                       | F2 to F9   | smoke run, no secret in logs                  |
+| Milestone | Owner    | Outcome                                                      | Depends on | Gate                                          |
+| --------- | -------- | ------------------------------------------------------------ | ---------- | --------------------------------------------- |
+| M0        | Carliouz | Minimal Hono 5 base, Firebase removed, docs and tasks        | none       | `pnpm quality`, 26 tests, PR 26 review        |
+| M1        | Carliouz | Auth boundary, session bootstrap, 18+ gate, repository ports | M0         | request tests, age-gate table tests           |
+| M2        | Carliouz | Profile and Date mode settings                               | M1         | request tests, no sensitive inference         |
+| M3        | Carliouz | Queue, match, Date mode selection, skip                      | M1, M2     | domain table tests, queue race test           |
+| M4        | Carliouz | Decisions, friendship, block, report                         | M1, M3     | exactly-once friendship, no rejection event   |
+| M5        | Carliouz | Conversations, messages, read state                          | M4         | cursor tests, block refusal tests             |
+| M6        | Carliouz | Rooms, cap, join and leave events, block eviction            | M4         | five-person cap, sixth rejected               |
+| M7        | Carliouz | WebSocket registration, presence, signaling relay            | M3, M6     | authorized and unauthorized frame tests       |
+| M8        | Carliouz | Direct calls, ringing timeout, SFU grant boundary            | M4, M7     | call state tests, block during ring           |
+| M9        | Carliouz | Rate limits, body limits, security headers, structured logs  | M1 to M8   | limiter tests, log redaction review           |
+| F1        | iamzyzy  | Firebase project, emulators, environment schema              | M0         | emulator starts, env validation test          |
+| F2        | iamzyzy  | Auth token verifier adapter                                  | M1         | verifier contract test, revoked token test    |
+| F3        | iamzyzy  | User and profile Firestore adapters                          | M1, M2     | repository contract suite, private birth date |
+| F4        | iamzyzy  | Queue and presence in Realtime Database                      | M3         | atomic claim test, TTL and onDisconnect test  |
+| F5        | iamzyzy  | Spark sessions and decisions in Firestore                    | M3, M4     | transaction test, duplicate decision test     |
+| F6        | iamzyzy  | Friendship and block transactions                            | M4         | unique pair test, block rollback test         |
+| F7        | iamzyzy  | Conversations and messages, indexes, cursors                 | M5         | stable cursor test, composite index test      |
+| F8        | iamzyzy  | Rooms, participants, calls                                   | M6, M8     | cap transaction test, eviction test           |
+| F9        | iamzyzy  | Security rules and emulator coverage                         | F3 to F8   | rules tests deny direct writes                |
+| F10       | iamzyzy  | Staging integration and observability                        | F2 to F9   | smoke run, no secret in logs                  |
 
 The milestone order is a dependency order, not a calendar promise. A milestone
 is done only when its acceptance tests and evidence are in the pull request.
@@ -331,25 +331,25 @@ Handoff: when F9 merges, Carliouz marks the staging readiness gate.
 
 ## Handoff matrix
 
-| When this lands | The other contributor must do this next                                   |
-| --------------- | ------------------------------------------------------------------------- |
+| When this lands | The other contributor must do this next                                    |
+| --------------- | -------------------------------------------------------------------------- |
 | M1              | iamzyzy starts F2 and F3; Carliouz publishes the repository contract suite |
-| M2              | iamzyzy finishes F3; Carliouz switches profile composition                  |
-| M3              | iamzyzy starts F4 and F5; Carliouz publishes the queue contract tests       |
-| M4              | iamzyzy starts F6; Carliouz runs block and decision concurrency tests       |
-| M5              | iamzyzy starts F7; Carliouz verifies cursor stability                       |
-| M6              | iamzyzy starts F8 rooms; Carliouz verifies cap and eviction                 |
+| M2              | iamzyzy finishes F3; Carliouz switches profile composition                 |
+| M3              | iamzyzy starts F4 and F5; Carliouz publishes the queue contract tests      |
+| M4              | iamzyzy starts F6; Carliouz runs block and decision concurrency tests      |
+| M5              | iamzyzy starts F7; Carliouz verifies cursor stability                      |
+| M6              | iamzyzy starts F8 rooms; Carliouz verifies cap and eviction                |
 | M7              | iamzyzy wires presence to F4; Carliouz verifies authorized frames          |
-| M8              | iamzyzy wires calls and SFU; Carliouz verifies call transitions             |
-| F2              | Carliouz removes dev auth from staging and reruns auth tests                |
-| F3              | Carliouz switches profile composition and reruns M1 and M2                  |
-| F4              | Carliouz reruns M3 against emulators                                        |
-| F5              | Carliouz reruns M4 concurrency tests                                        |
-| F6              | Carliouz reruns M4 block and report tests                                   |
-| F7              | Carliouz reruns M5 pagination tests                                         |
-| F8              | Carliouz reruns M6 and M8 tests                                             |
-| F9              | Carliouz runs the staging readiness checklist                               |
-| F10             | Both run the final acceptance walkthrough                                   |
+| M8              | iamzyzy wires calls and SFU; Carliouz verifies call transitions            |
+| F2              | Carliouz removes dev auth from staging and reruns auth tests               |
+| F3              | Carliouz switches profile composition and reruns M1 and M2                 |
+| F4              | Carliouz reruns M3 against emulators                                       |
+| F5              | Carliouz reruns M4 concurrency tests                                       |
+| F6              | Carliouz reruns M4 block and report tests                                  |
+| F7              | Carliouz reruns M5 pagination tests                                        |
+| F8              | Carliouz reruns M6 and M8 tests                                            |
+| F9              | Carliouz runs the staging readiness checklist                              |
+| F10             | Both run the final acceptance walkthrough                                  |
 
 ## Branch and review protocol
 
@@ -365,20 +365,20 @@ Handoff: when F9 merges, Carliouz marks the staging readiness gate.
 
 ## Evidence table
 
-| Gate             | Command                                                        |
-| ---------------- | -------------------------------------------------------------- |
-| Lint             | `pnpm lint`                                                    |
-| Format           | `pnpm format:check`                                            |
-| Typecheck        | `pnpm typecheck`                                               |
-| File budget      | `pnpm check:lines`                                             |
-| Emoji audit      | `pnpm check:emoji`                                             |
-| Server tests     | `pnpm --dir apps/server test`                                  |
-| Coverage         | `pnpm --dir apps/server test:coverage`                         |
-| Server build     | `pnpm --dir apps/server build`                                 |
-| Full static gate | `pnpm quality`                                                 |
-| Client tests     | `dotnet test apps/client/client.slnx`                          |
-| Client build     | `dotnet build apps/client/client.csproj -warnaserror`          |
-| Emulator tests   | `pnpm --dir apps/server test:emulator` (owned by iamzyzy)      |
+| Gate             | Command                                                   |
+| ---------------- | --------------------------------------------------------- |
+| Lint             | `pnpm lint`                                               |
+| Format           | `pnpm format:check`                                       |
+| Typecheck        | `pnpm typecheck`                                          |
+| File budget      | `pnpm check:lines`                                        |
+| Emoji audit      | `pnpm check:emoji`                                        |
+| Server tests     | `pnpm --dir apps/server test`                             |
+| Coverage         | `pnpm --dir apps/server test:coverage`                    |
+| Server build     | `pnpm --dir apps/server build`                            |
+| Full static gate | `pnpm quality`                                            |
+| Client tests     | `dotnet test apps/client/client.slnx`                     |
+| Client build     | `dotnet build apps/client/client.csproj -warnaserror`     |
+| Emulator tests   | `pnpm --dir apps/server test:emulator` (owned by iamzyzy) |
 
 ## Open product decisions
 

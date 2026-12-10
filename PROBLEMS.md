@@ -46,38 +46,38 @@ The findings below are about behavior, ownership, and design.
 Severity: blocker means it cannot merge in this shape; major means it can
 produce wrong or unsafe behavior; minor means it is cleanup.
 
-| ID   | Severity | Owner     | Finding                                                                                  |
-| ---- | -------- | --------- | ---------------------------------------------------------------------------------------- |
-| P-01 | blocker  | Carliouz  | Seven features and 64 files in one pull request; no reviewable slice boundary.            |
-| P-02 | blocker  | Carliouz  | Firebase implementation and configuration belong to iamzyzy, not this pull request.        |
-| P-03 | blocker  | iamzyzy   | Firebase rules and indexes have no emulator tests and no provider setup.                   |
-| P-04 | major    | Carliouz  | Date mode uses `ageYears: 22` for every candidate, so age filters do nothing.              |
-| P-05 | major    | Carliouz  | Date mode falls back to the normal queue, matching users outside explicit preferences.     |
-| P-06 | major    | Carliouz  | Connect decisions are accepted before the Spark ends and have no bounded window.           |
-| P-07 | major    | Carliouz  | Idempotency replay parses cached JSON with `v.parse`; corrupt data becomes a 500.           |
-| P-08 | major    | Carliouz  | Idempotency keys do not bind to the request body, so a replay can hide a different action. |
-| P-09 | major    | Carliouz  | Reports accept any user id and any Spark id without authorizing the attachment.            |
-| P-10 | major    | Carliouz  | Friendship removal is silent for the other person and leaves the conversation listed.      |
-| P-11 | major    | Carliouz  | Direct calls are not exclusive; accept does not recheck block or friendship state.         |
-| P-12 | major    | Carliouz  | SFU tokens are unsigned strings that embed room and user ids; no provider signs them.      |
-| P-13 | major    | Carliouz  | WebSocket handlers discard promises with `void`, so repository failures are unhandled.     |
-| P-14 | major    | Carliouz  | Hono 4 was used; params and query bypass Valibot; middleware is repeated per router.       |
-| P-15 | major    | Carliouz  | No rate limit exists for auth, queue join, decisions, messages, or reports.               |
-| P-16 | major    | Carliouz  | Unknown errors are logged as raw objects; SDP, tokens, or bodies can reach logs.            |
-| P-17 | major    | Carliouz  | Schema duplication: domain types, Firestore schemas, and Valibot schemas drift.            |
-| P-18 | major    | Carliouz  | Firebase and in-memory adapters share files; call storage lives inside room storage.       |
-| P-19 | major    | Carliouz  | Tests are excluded from typecheck and cover no domain transition or refusal path.          |
-| P-20 | major    | Carliouz  | Room cap trusts the stored `maxParticipants`; message cursors use `sentAt` and message ids. |
-| P-21 | major    | Carliouz  | Age verification can rewrite the date of birth, and the user record returns it to the API.  |
-| P-22 | minor    | Carliouz  | Request ids accept any 128-character header and the error shape makes `requestId` optional. |
-| P-23 | minor    | Carliouz  | Welcome copy still advertises Hono on Vercel instead of Hermes.                             |
-| P-24 | minor    | Carliouz  | Postman workspace metadata is committed with a workspace id.                              |
-| P-25 | minor    | Carliouz  | The WinForms dispose fix has no regression test and should use `Control.InvokeAsync`.       |
-| P-26 | minor    | Carliouz  | Hono 4 and `firebase-admin` are stale; the server workspace has its own lockfile.           |
-| P-27 | minor    | docs      | `CODEBASE.md` claimed a two-test scaffold while the branch had a full API.                  |
-| P-28 | minor    | Carliouz  | There is no `secureHeaders`, body-size limit, or content-type policy on the API.            |
-| P-29 | minor    | Carliouz  | Realtime presence has no lease or idle timeout, so a vanished client stays online.          |
-| P-30 | minor    | Carliouz  | `listFriends` and conversation listing issue one query per row instead of batching.         |
+| ID   | Severity | Owner    | Finding                                                                                     |
+| ---- | -------- | -------- | ------------------------------------------------------------------------------------------- |
+| P-01 | blocker  | Carliouz | Seven features and 64 files in one pull request; no reviewable slice boundary.              |
+| P-02 | blocker  | Carliouz | Firebase implementation and configuration belong to iamzyzy, not this pull request.         |
+| P-03 | blocker  | iamzyzy  | Firebase rules and indexes have no emulator tests and no provider setup.                    |
+| P-04 | major    | Carliouz | Date mode uses `ageYears: 22` for every candidate, so age filters do nothing.               |
+| P-05 | major    | Carliouz | Date mode falls back to the normal queue, matching users outside explicit preferences.      |
+| P-06 | major    | Carliouz | Connect decisions are accepted before the Spark ends and have no bounded window.            |
+| P-07 | major    | Carliouz | Idempotency replay parses cached JSON with `v.parse`; corrupt data becomes a 500.           |
+| P-08 | major    | Carliouz | Idempotency keys do not bind to the request body, so a replay can hide a different action.  |
+| P-09 | major    | Carliouz | Reports accept any user id and any Spark id without authorizing the attachment.             |
+| P-10 | major    | Carliouz | Friendship removal is silent for the other person and leaves the conversation listed.       |
+| P-11 | major    | Carliouz | Direct calls are not exclusive; accept does not recheck block or friendship state.          |
+| P-12 | major    | Carliouz | SFU tokens are unsigned strings that embed room and user ids; no provider signs them.       |
+| P-13 | major    | Carliouz | WebSocket handlers discard promises with `void`, so repository failures are unhandled.      |
+| P-14 | major    | Carliouz | Hono 4 was used; params and query bypass Valibot; middleware is repeated per router.        |
+| P-15 | major    | Carliouz | No rate limit exists for auth, queue join, decisions, messages, or reports.                 |
+| P-16 | major    | Carliouz | Unknown errors are logged as raw objects; SDP, tokens, or bodies can reach logs.            |
+| P-17 | major    | Carliouz | Schema duplication: domain types, Firestore schemas, and Valibot schemas drift.             |
+| P-18 | major    | Carliouz | Firebase and in-memory adapters share files; call storage lives inside room storage.        |
+| P-19 | major    | Carliouz | Tests are excluded from typecheck and cover no domain transition or refusal path.           |
+| P-20 | major    | Carliouz | Room cap trusts the stored `maxParticipants`; message cursors use `sentAt` and message ids. |
+| P-21 | major    | Carliouz | Age verification can rewrite the date of birth, and the user record returns it to the API.  |
+| P-22 | minor    | Carliouz | Request ids accept any 128-character header and the error shape makes `requestId` optional. |
+| P-23 | minor    | Carliouz | Welcome copy still advertises Hono on Vercel instead of Hermes.                             |
+| P-24 | minor    | Carliouz | Postman workspace metadata is committed with a workspace id.                                |
+| P-25 | minor    | Carliouz | The WinForms dispose fix has no regression test and should use `Control.InvokeAsync`.       |
+| P-26 | minor    | Carliouz | Hono 4 and `firebase-admin` are stale; the server workspace has its own lockfile.           |
+| P-27 | minor    | docs     | `CODEBASE.md` claimed a two-test scaffold while the branch had a full API.                  |
+| P-28 | minor    | Carliouz | There is no `secureHeaders`, body-size limit, or content-type policy on the API.            |
+| P-29 | minor    | Carliouz | Realtime presence has no lease or idle timeout, so a vanished client stays online.          |
+| P-30 | minor    | Carliouz | `listFriends` and conversation listing issue one query per row instead of batching.         |
 
 ## Detailed findings
 
@@ -329,21 +329,21 @@ return a public user DTO without it.
 
 ## Target comparison
 
-| #   | `TARGET.md` acceptance criterion                          | Submitted branch | Owner next |
-| --- | --------------------------------------------------------- | ---------------- | ---------- |
-| 1   | Join queue and pair two local users                       | Partial, no auth | Carliouz M3 |
-| 2   | Live video starts immediately                             | Missing          | Realtime M7 |
-| 3   | Text chat alongside video                                 | Missing          | Carliouz M5 |
-| 4   | Mute, camera off, leave without confirmation              | Client demo only | Realtime M7 |
-| 5   | Private connect decision                                  | Partial, no window | Carliouz M4 |
-| 6   | Mutual yes creates exactly one friendship                 | Partial, in-memory | Carliouz M4 + iamzyzy F6 |
-| 7   | One-sided yes creates no friendship and no event           | Partial                     | Carliouz M4 |
-| 8   | Friend message and direct call                            | Partial, in-memory           | Carliouz M5, M8 |
-| 9   | Block prevents matching and messaging immediately         | Partial, in-memory           | Carliouz M4 + iamzyzy F6 |
+| #   | `TARGET.md` acceptance criterion                            | Submitted branch            | Owner next               |
+| --- | ----------------------------------------------------------- | --------------------------- | ------------------------ |
+| 1   | Join queue and pair two local users                         | Partial, no auth            | Carliouz M3              |
+| 2   | Live video starts immediately                               | Missing                     | Realtime M7              |
+| 3   | Text chat alongside video                                   | Missing                     | Carliouz M5              |
+| 4   | Mute, camera off, leave without confirmation                | Client demo only            | Realtime M7              |
+| 5   | Private connect decision                                    | Partial, no window          | Carliouz M4              |
+| 6   | Mutual yes creates exactly one friendship                   | Partial, in-memory          | Carliouz M4 + iamzyzy F6 |
+| 7   | One-sided yes creates no friendship and no event            | Partial                     | Carliouz M4              |
+| 8   | Friend message and direct call                              | Partial, in-memory          | Carliouz M5, M8          |
+| 9   | Block prevents matching and messaging immediately           | Partial, in-memory          | Carliouz M4 + iamzyzy F6 |
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
-| 11  | Room accepts 3 to 5, rejects sixth, emits join and leave   | Partial, in-memory           | Carliouz M6 + iamzyzy F8 |
-| 12  | Block removes the blocked person from a Room immediately   | Partial, one direction only  | Carliouz M4, M6 |
-| 13  | Request-level tests for every transition                  | 15 tests for seven features  | All slices |
+| 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | Partial, in-memory          | Carliouz M6 + iamzyzy F8 |
+| 12  | Block removes the blocked person from a Room immediately    | Partial, one direction only | Carliouz M4, M6          |
+| 13  | Request-level tests for every transition                    | 15 tests for seven features | All slices               |
 
 ## What changed in this revision
 
