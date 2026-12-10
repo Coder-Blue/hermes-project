@@ -8,8 +8,12 @@ the implementation.
 
 The repository is an initial scaffold:
 
-- `apps/server` is a Hono app with a welcome route, a health route, a local Node
-  entry point, and two request-level Vitest tests.
+- `apps/server` is a minimal Hono 5 app factory with request-id, structured
+  errors, an authentication boundary with a development-only token verifier,
+  `/health`, `/api/v1/status`, and `/api/v1/auth/session`. It has 26 Vitest
+  tests covering the app, auth, error, validation, and environment boundaries.
+  Feature routes, persistence, and signaling are intentionally absent until the
+  milestones in `PROBLEMS-TASKS.md` are picked up.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
   recovery, the main shell, rooms, chats, and friends list and request views,
   with shared components, theme, validation helpers, and 119 xUnit tests under
@@ -22,7 +26,8 @@ The repository is an initial scaffold:
 There is no Firebase project, real authentication, matchmaking, WebRTC
 signaling, or chat transport yet. The client screens are demo UI over local
 validation; treat every planned path below as a contract, not as code that
-already exists.
+already exists. Firebase adapters are owned by a separate contributor and are
+not part of the server baseline.
 
 ## Runtime shape
 
@@ -147,12 +152,35 @@ apps/
       *Tests.cs
   server/
     src/
-      index.ts
+      app.ts
       dev.ts
-      index.test.ts
+      index.ts
+      domain/
+        auth.ts
+      lib/
+        app-env.ts
+        app-error.ts
+        env.ts
+        logger.ts
+      middleware/
+        auth.ts
+        error.ts
+        request-id.ts
+        validate.ts
+      routes/
+        auth.ts
+        protected.ts
+        v1.ts
+      test-support/
+        helpers.ts
+      *.test.ts
     package.json
     tsconfig.json
+    tsconfig.test.json
+    vitest.config.ts
     pnpm-lock.yaml
+    pnpm-workspace.yaml
+    .env.example
 docs/
   adr/
     0001-initial-stack.md

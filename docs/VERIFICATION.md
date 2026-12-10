@@ -59,6 +59,62 @@ EXIT 0
 
 The tests cover `GET /health` and the welcome route through `app.request()`.
 
+## PR 26 review baseline (2026-12-10)
+
+The reviewed pull request was reduced to a Hono 5 baseline. Firebase adapters
+and feature routes were removed; the tasks are recorded in `PROBLEMS.md` and
+`PROBLEMS-TASKS.md`.
+
+```text
+pnpm install --frozen-lockfile
+EXIT 0
+
+pnpm --dir apps/server install --frozen-lockfile
+EXIT 0
+
+pnpm quality
+oxlint: EXIT 0
+oxfmt: All matched files use the correct format.
+typecheck: EXIT 0
+Line budget: OK (125 owned files at or below 500 lines)
+Emoji audit: OK (143 text files scanned)
+
+pnpm --dir apps/server test
+Test Files  5 passed (5)
+Tests       26 passed (26)
+
+pnpm --dir apps/server test:coverage
+Statements  : 96.85% (123/127)
+Branches    : 89.83% (53/59)
+Functions   : 96.96% (32/33)
+Lines       : 96.77% (120/124)
+
+pnpm --dir apps/server build
+EXIT 0
+
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.csproj -warnaserror
+Build succeeded. 0 Warning(s), 0 Error(s)
+
+dotnet test apps/client/client.slnx
+Passed! - Failed: 0, Passed: 119, Skipped: 0, Total: 119
+```
+
+Manual HTTP checks against `node apps/server/dist/dev.js` with
+`NODE_ENV=development`, `ALLOW_DEV_AUTH=true`, and `PORT=3100`:
+
+```text
+GET /health                        200 {"status":"ok","service":"hermes-server"}
+GET /api/v1/status                 200 {"version":"v1","status":"ok"}
+GET /api/v1/auth/session (dev)     200 {"user":{"id":"alice",...}}
+GET /api/v1/auth/session (none)    401 UNAUTHORIZED
+GET /nope                          404 NOT_FOUND
+```
+
+Every response echoed `X-Request-Id`; the not-found body included the same id.
+
 ## C# gates
 
 ```text

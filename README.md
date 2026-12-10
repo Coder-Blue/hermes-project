@@ -75,10 +75,10 @@ apps/
     Core/                 theme, icons, and pure validation
     Main/                 shell and rooms, chats, friends views
     Tests/                xUnit project and STA test helpers
-  server/                 Hono API and realtime signaling service
-    src/index.ts          Hono app and routes
-    src/dev.ts            local Node server entry point
-    src/index.test.ts     request-level smoke tests
+  server/                 Hono 5 HTTP API baseline
+    src/app.ts            app factory, middleware, and health route
+    src/routes/           v1 router and auth session probe
+    src/middleware/       request id, error, auth, and Valibot parsing
 docs/
   DEVELOPMENT.md          local setup, commands, graphify, skills
   VERIFICATION.md         recorded evidence from real command runs
@@ -181,10 +181,10 @@ Start with the document that matches your role:
 ## Status
 
 This repository is at the initial scaffold stage. The server has a runnable
-Hono app with a health route and smoke tests. The client has the default
-WinForms shell. The documentation, agent runtime wiring, skill set, Graphify
-integration, lint rules, Lefthook hooks, and lint workflows are ready for the
-first product slice.
+Hono 5 base with health, request-id, error, auth, and Valibot boundaries. The
+client has the demo WinForms shell. The documentation, agent runtime wiring,
+skill set, Graphify integration, lint rules, Lefthook hooks, and lint workflows
+are ready for the first product slice.
 
 ## License
 

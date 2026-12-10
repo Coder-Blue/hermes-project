@@ -1,0 +1,370 @@
+# PR 26 review: Hono server baseline
+
+Review date: 2026-12-10
+Pull request: https://github.com/Coder-Blue/hermes-project/pull/26
+Head commit reviewed: `510b1b9` (`Carliouz` -> `main`)
+Reviewer: independent review session, not the author
+Decision: do not merge the submitted shape. Keep a minimal Hono base and rebuild
+the API in the vertical slices recorded in `PROBLEMS-TASKS.md`.
+
+## Why this revision exists
+
+The pull request adds 7,671 lines across 64 files and seven product areas at
+once: auth, profile, Spark matching, Date mode, friendship, chat, rooms, direct
+calls, reports, realtime signaling, Firebase rules, and a WinForms control fix.
+The repository rule is one complete vertical slice per branch with evidence. A
+change of this size cannot be reviewed against `TARGET.md`, and most of its
+behavior is not yet connected to a database or a client.
+
+This revision therefore keeps only the parts that are safe to own today:
+
+- a Hono 5 application factory;
+- request ids, structured errors, and a single authentication boundary;
+- a Valibot request parser for body, path, and query;
+- a development-only token verifier so the base can be exercised locally;
+- tests for every one of those boundaries.
+
+Feature code, Firebase adapters, realtime signaling, and Firebase configuration
+were removed. They return as small slices in `PROBLEMS-TASKS.md`. The WinForms
+`RoundedSelect` dispose fix is kept because it is independent and useful.
+
+## Verification of the submitted commit
+
+The submitted commit was checked before rewriting it:
+
+- `pnpm --dir apps/server test`: 7 files, 15 tests passed.
+- `pnpm --dir apps/server typecheck`: passed.
+- `pnpm lint`, `pnpm format:check`, `pnpm check:lines`, `pnpm check:emoji`: passed.
+- The tests are small relative to the implementation: 15 `it()` cases cover
+  roughly 4,000 lines of server code.
+
+Passing lint and tests does not mean the behavior matches the product brief.
+The findings below are about behavior, ownership, and design.
+
+## Findings
+
+Severity: blocker means it cannot merge in this shape; major means it can
+produce wrong or unsafe behavior; minor means it is cleanup.
+
+| ID   | Severity | Owner     | Finding                                                                                  |
+| ---- | -------- | --------- | ---------------------------------------------------------------------------------------- |
+| P-01 | blocker  | Carliouz  | Seven features and 64 files in one pull request; no reviewable slice boundary.            |
+| P-02 | blocker  | Carliouz  | Firebase implementation and configuration belong to iamzyzy, not this pull request.        |
+| P-03 | blocker  | iamzyzy   | Firebase rules and indexes have no emulator tests and no provider setup.                   |
+| P-04 | major    | Carliouz  | Date mode uses `ageYears: 22` for every candidate, so age filters do nothing.              |
+| P-05 | major    | Carliouz  | Date mode falls back to the normal queue, matching users outside explicit preferences.     |
+| P-06 | major    | Carliouz  | Connect decisions are accepted before the Spark ends and have no bounded window.           |
+| P-07 | major    | Carliouz  | Idempotency replay parses cached JSON with `v.parse`; corrupt data becomes a 500.           |
+| P-08 | major    | Carliouz  | Idempotency keys do not bind to the request body, so a replay can hide a different action. |
+| P-09 | major    | Carliouz  | Reports accept any user id and any Spark id without authorizing the attachment.            |
+| P-10 | major    | Carliouz  | Friendship removal is silent for the other person and leaves the conversation listed.      |
+| P-11 | major    | Carliouz  | Direct calls are not exclusive; accept does not recheck block or friendship state.         |
+| P-12 | major    | Carliouz  | SFU tokens are unsigned strings that embed room and user ids; no provider signs them.      |
+| P-13 | major    | Carliouz  | WebSocket handlers discard promises with `void`, so repository failures are unhandled.     |
+| P-14 | major    | Carliouz  | Hono 4 was used; params and query bypass Valibot; middleware is repeated per router.       |
+| P-15 | major    | Carliouz  | No rate limit exists for auth, queue join, decisions, messages, or reports.               |
+| P-16 | major    | Carliouz  | Unknown errors are logged as raw objects; SDP, tokens, or bodies can reach logs.            |
+| P-17 | major    | Carliouz  | Schema duplication: domain types, Firestore schemas, and Valibot schemas drift.            |
+| P-18 | major    | Carliouz  | Firebase and in-memory adapters share files; call storage lives inside room storage.       |
+| P-19 | major    | Carliouz  | Tests are excluded from typecheck and cover no domain transition or refusal path.          |
+| P-20 | major    | Carliouz  | Room cap trusts the stored `maxParticipants`; message cursors use `sentAt` and message ids. |
+| P-21 | major    | Carliouz  | Age verification can rewrite the date of birth, and the user record returns it to the API.  |
+| P-22 | minor    | Carliouz  | Request ids accept any 128-character header and the error shape makes `requestId` optional. |
+| P-23 | minor    | Carliouz  | Welcome copy still advertises Hono on Vercel instead of Hermes.                             |
+| P-24 | minor    | Carliouz  | Postman workspace metadata is committed with a workspace id.                              |
+| P-25 | minor    | Carliouz  | The WinForms dispose fix has no regression test and should use `Control.InvokeAsync`.       |
+| P-26 | minor    | Carliouz  | Hono 4 and `firebase-admin` are stale; the server workspace has its own lockfile.           |
+| P-27 | minor    | docs      | `CODEBASE.md` claimed a two-test scaffold while the branch had a full API.                  |
+| P-28 | minor    | Carliouz  | There is no `secureHeaders`, body-size limit, or content-type policy on the API.            |
+| P-29 | minor    | Carliouz  | Realtime presence has no lease or idle timeout, so a vanished client stays online.          |
+| P-30 | minor    | Carliouz  | `listFriends` and conversation listing issue one query per row instead of batching.         |
+
+## Detailed findings
+
+### P-01 Scope and reviewability
+
+`git diff --stat main...510b1b9` reports 64 files, 7,671 insertions, and 21
+deletions. The pull request mixes server API, Firebase configuration, realtime,
+and a WinForms fix. There is no way for a reviewer to verify every state
+transition, every refusal path, and every privacy rule in one pass.
+
+Required split: auth and age gate, profile and Date mode settings, queue and
+match, decisions and friendship, chat, rooms, direct calls, reports, realtime.
+Each slice gets its own branch, tests, and evidence.
+
+### P-02 Firebase ownership
+
+The branch adds `apps/server/src/repositories/firebase.ts`, seven Firestore or
+Realtime Database adapters, `firebase.json`, `firestore.rules`,
+`firestore.indexes.json`, `database.rules.json`, and `firebase-admin` to
+`package.json`. Firebase is iamzyzy's work. Carliouz owns the Hono boundary and
+the repository interfaces; iamzyzy implements the adapters and rules.
+
+The baseline keeps a provider-neutral `TokenVerifier` interface. The Firebase
+adapter is F2 in `PROBLEMS-TASKS.md`.
+
+### P-03 Firebase rules without tests
+
+The rules deny all writes and allow authenticated reads of `users` and
+`profiles` by document id. They are not exercised by the emulator, and the
+Realtime Database rule allows any authenticated user to read every presence
+entry:
+
+```json
+"presence": {
+  "$uid": {
+    ".read": "auth != null"
+  }
+}
+```
+
+Presence leaks online state across all users. The queue path is not covered.
+Rules are production code and need emulator tests before they are merged.
+
+### P-04 Hardcoded age
+
+`apps/server/src/services/spark-service.ts:114` and `:133` set `ageYears: 22`
+for every queue candidate. `passesDateHardFilters` compares that constant with
+`minAge` and `maxAge`, so the age filter is always true for the default range or
+always false for a range that excludes 22. Date mode cannot work.
+
+The fix is to store a private birth date on the user record, calculate the age
+at match time with the injected clock, and never return the birth date to a
+client. The baseline leaves Date mode out until M3.
+
+### P-05 Date mode fallback
+
+`selectQueueMatch` falls back to the normal queue when no Date mode candidate
+passes the filters. A user who sets an age range or language preference can
+then be matched with someone outside it. That contradicts `TARGET.md`: Date
+mode uses explicit preferences only, and a skip returns to the queue without a
+rejection signal. The next implementation must stay queued instead of falling
+back.
+
+### P-06 Decision state and window
+
+`submitDecision` checks only that the user is a participant. It does not check
+that the Spark is `ended`, and it has no decision deadline. A user can decide
+while the call is active, and a decision never expires. `TARGET.md` requires a
+private decision with a bounded window after the Spark ends.
+
+The next slice must define the window duration as a product decision, enforce
+it with the injected clock, and return a stable `DECISION_WINDOW_CLOSED` error.
+It must still return no partner decision and no rejection reason.
+
+### P-07 and P-08 Idempotency
+
+`spark-service.ts:265`, `social-service.ts:116`, `chat-service.ts:122`, and
+`call-service.ts:53` all do `v.parse(Schema, JSON.parse(cached))`. A corrupt or
+old cached value throws out of the service and becomes a 500. The store also has
+no TTL and no size bound.
+
+The key is scoped to the operation, but it is not bound to the request body. A
+client can reuse the same key with a different message body or decision and
+receive the first result, which hides the second action. The next baseline must
+store a request fingerprint next to the result and return
+`IDEMPOTENCY_KEY_REUSED` on a mismatch.
+
+### P-09 Report authorization
+
+`createReport` checks only that the reporter is not the reported user. It does
+not check that the reported user exists, that the reporter belongs to the
+attached Spark, or that the reported user is the Spark partner. A client can
+attach any `sparkId` and any user id to a report.
+
+Reports are safety evidence. The next slice must validate the target and the
+session, keep only metadata the reporter can see, and never upload media by
+default.
+
+### P-10 Friendship removal
+
+`removeFriend` deletes the friendship on the server but sends no event to the
+other person, and `listConversations` returns every conversation row regardless
+of friendship or block state. The other client keeps a friend and a chat that
+the server no longer authorizes.
+
+Removal must notify both sides immediately and hide or close the conversation.
+The realtime frame contract needs a `friend.removed` event.
+
+### P-11 Direct calls
+
+`inviteCall` does not check whether either user already has a ringing or
+accepted call. Two calls can be created for the same person. `acceptCall` does
+not recheck block or friendship, so a call that was valid when it started can
+be accepted after a block. The `missed` state is declared but never used.
+
+The next slice needs one active call per user, a ringing timeout, and a block
+check on every transition.
+
+### P-12 SFU token
+
+`room-service.ts:290` returns:
+
+```ts
+token: `sfu_${roomId}_${userId}_${crypto.randomUUID()}`;
+```
+
+The token is not signed by an SFU provider and carries the room and user ids in
+plain text. It cannot be verified, and any client can mint the same shape. This
+must be an opaque, short-lived token issued by the real SFU adapter, with the
+provider secret outside the repository.
+
+### P-13 WebSocket promises
+
+`app.ts:259`, `:270`, and `:275` call `void hub.register(...)`,
+`void hub.handleInboundMessage(...)`, and `void hub.unregister(...)`. If
+presence or a repository call rejects, the rejection is unhandled and the
+socket stays open. The handler must catch, log ids and the outcome only, and
+close the socket with a policy code when registration fails.
+
+### P-14 Hono usage
+
+The branch uses Hono 4.13.16. Hono 5.0.1 is current. The error handler is
+registered as `app.onError(errorHandler)` with the v4 `(err, c)` signature;
+Hono 5 documents the middleware form and `c.error`, so this must be revisited
+on every upgrade.
+
+Path parameters (`sparkId`, `roomId`, `conversationId`, `callId`, `userId`) are
+read with `c.req.param()` without Valibot. Query parameters are parsed with a
+manual `v.safeParse` in one route and ignored elsewhere. Each feature router
+installs the same auth middleware, and the root app has no `notFound` handler,
+so unknown routes return Hono's default text, not the documented error shape.
+
+The baseline applies auth once at the protected router boundary, validates
+body, params, and query through one helper, and registers a structured
+not-found handler.
+
+### P-15 Rate limits
+
+No route has a rate limit. Auth challenges, queue joins, decisions, message
+sends, and report creation are all unauthenticated in the sense that an
+authenticated client can call them without a bound. `TARGET.md` and
+`CODING_CONVENTION.md` require rate limits for exactly these operations. The
+next slices need a store-backed limiter keyed by user and route, with a clear
+retry response.
+
+### P-16 Logging
+
+`middleware/error.ts` logs the raw error object with `console.error`. Error
+objects can carry request bodies, provider responses, or SDP text in their
+properties and stack. The rule is ids and outcomes, never tokens, SDP, ICE
+candidates, message bodies, or media. The baseline extracts only name, message,
+and stack from an `Error`, and never logs request headers or bodies.
+
+### P-17 Types and schema drift
+
+The branch defines the same user, profile, spark, room, and conversation shapes
+three times: in `domain/*.ts`, in Firestore Valibot schemas, and in route
+Valibot schemas. The three copies already disagree (`ageYears`, Date mode
+fields, snake_case storage). There are 199 JSDoc lines for a codebase that asks
+for minimal comments. `app.ts` also parses `c.get("auth")` again with a Valibot
+schema even though the context type already guarantees it, which hides the real
+boundary.
+
+The baseline uses one type per concept and parses only external input.
+
+### P-18 File structure
+
+Firebase and in-memory implementations live in the same repository file, so a
+contributor cannot open the persistence layer without reading provider code.
+`RoomRepository` also owns direct calls, `SfuTokenGrant` lives in
+`room-service.ts`, and services import `HttpError` from `middleware/error.ts`,
+which points the dependency arrow from services back into HTTP.
+
+The next slices should separate ports (`repositories/*-repository.ts`) from
+adapters (`repositories/firebase/*`), move SFU issuance to `realtime/sfu.ts`,
+and keep services independent of Hono types.
+
+### P-19 Vitest
+
+The branch has 7 test files and 15 tests for seven features. The route test is
+one 190-line flow that asserts the happy path only. There are no tests for
+decision windows, room cap boundaries, block races, unauthorized reports,
+idempotency conflicts, malformed frames, or the not-found shape. `tsconfig.json`
+excludes `src/**/*.test.ts` and there is no test tsconfig, so test type errors
+are invisible. There is no Vitest config and no coverage report.
+
+The baseline adds `vitest.config.ts`, `tsconfig.test.json`, typechecks tests,
+and covers 96.85 percent of statements with 26 tests.
+
+### P-20 Data and cursor issues
+
+`evaluateRoomJoin` compares against the stored `room.maxParticipants`. A
+corrupt or client-created room can raise its own cap. The cap must be
+`Math.min(room.maxParticipants, MAX_ROOM_PARTICIPANTS)` and enforced in the
+repository transaction.
+
+The in-memory message cursor encodes a message id, while the Firestore adapter
+encodes `sent_at` and calls `startAfter(sentAt)`. Two messages with the same
+timestamp can skip or repeat. A cursor must identify a stable `(sentAt, id)`
+pair.
+
+### P-21 Age data
+
+`verifyAge` accepts a new date of birth on every call and returns the whole
+`UserRecord` in the response. If a birth date is added to that record it leaks
+to the client. The next slice should treat the birth date as private server
+data, reject a second, different value with `DATE_OF_BIRTH_IMMUTABLE`, and
+return a public user DTO without it.
+
+### P-22 to P-30 Cleanup items
+
+- P-22: request ids are sliced to 128 characters but not pattern-checked; the
+  error body omits `requestId` when the middleware has not run.
+- P-23: the welcome text mentions Hono on Vercel.
+- P-24: `.postman/resources.yaml` contains a workspace id and
+  `postman/globals/workspace.globals.yaml` is empty.
+- P-25: `RoundedSelect.cs` defers disposal with `BeginInvoke(menu.Dispose)`;
+  wrap it in a `try`/`catch` or use the repository's `Control.InvokeAsync`
+  convention, and add a regression test.
+- P-26: use Hono 5.0.1, remove `firebase-admin`, align `@types/node`, and keep
+  one lockfile per workspace.
+- P-27: `CODEBASE.md` described a two-test scaffold while the branch had a full
+  API; docs must match the branch.
+- P-28: add `secureHeaders`, a body-size limit, and a JSON content-type policy.
+- P-29: presence needs a lease or idle timeout; a disconnect without a close
+  frame must expire.
+- P-30: batch friend profiles and presence, and filter conversations in the
+  repository query rather than the service loop.
+
+## Target comparison
+
+| #   | `TARGET.md` acceptance criterion                          | Submitted branch | Owner next |
+| --- | --------------------------------------------------------- | ---------------- | ---------- |
+| 1   | Join queue and pair two local users                       | Partial, no auth | Carliouz M3 |
+| 2   | Live video starts immediately                             | Missing          | Realtime M7 |
+| 3   | Text chat alongside video                                 | Missing          | Carliouz M5 |
+| 4   | Mute, camera off, leave without confirmation              | Client demo only | Realtime M7 |
+| 5   | Private connect decision                                  | Partial, no window | Carliouz M4 |
+| 6   | Mutual yes creates exactly one friendship                 | Partial, in-memory | Carliouz M4 + iamzyzy F6 |
+| 7   | One-sided yes creates no friendship and no event           | Partial                     | Carliouz M4 |
+| 8   | Friend message and direct call                            | Partial, in-memory           | Carliouz M5, M8 |
+| 9   | Block prevents matching and messaging immediately         | Partial, in-memory           | Carliouz M4 + iamzyzy F6 |
+| 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
+| 11  | Room accepts 3 to 5, rejects sixth, emits join and leave   | Partial, in-memory           | Carliouz M6 + iamzyzy F8 |
+| 12  | Block removes the blocked person from a Room immediately   | Partial, one direction only  | Carliouz M4, M6 |
+| 13  | Request-level tests for every transition                  | 15 tests for seven features  | All slices |
+
+## What changed in this revision
+
+- Removed Firebase adapters, Firebase Auth verification, Firebase environment
+  variables, `firebase.json`, rules, indexes, and the `firebase-admin`
+  dependency.
+- Removed Postman workspace artifacts.
+- Upgraded Hono to 5.0.1 and kept the Node adapter current.
+- Added `AppEnv` and typed middleware so routes and middleware share one
+  context contract.
+- Added `AppError`, a bounded logger, a validated request id, a structured
+  404, and a single protected-router boundary.
+- Added Valibot helpers for body, path, and query parsing, with issue paths and
+  Vietnamese messages, and tests for each failure mode.
+- Added a development-only token verifier, guarded by `ALLOW_DEV_AUTH` and
+  rejected in production.
+- Added `vitest.config.ts`, `tsconfig.test.json`, 26 tests, and coverage
+  thresholds.
+- Updated `CODEBASE.md` to describe the baseline that actually exists.
+
+## Next work
+
+The contributor split, milestone order, handoff points, and per-task
+acceptance criteria are in `PROBLEMS-TASKS.md`.
