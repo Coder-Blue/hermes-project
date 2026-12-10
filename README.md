@@ -152,14 +152,15 @@ dotnet format apps/client/client.csproj --verify-no-changes
 dotnet build apps/client/client.csproj -warnaserror
 ```
 
-CI runs only the lint gates for now:
+CI runs the lint gates and the Vitest server test gate:
 
 - `.github/workflows/ts-lint.yml`
 - `.github/workflows/csharp-lint.yml`
+- `.github/workflows/vitest.yml`
 
-Both workflows publish their status through named GitHub environments, so the
-results also appear in the repository Deployments section. Test and packaging
-workflows will be added when the first real feature slice lands.
+All workflows publish their status through named GitHub environments, so the
+results also appear in the repository Deployments section. Packaging workflows
+will be added when a release target is chosen.
 
 ## Documentation
 
