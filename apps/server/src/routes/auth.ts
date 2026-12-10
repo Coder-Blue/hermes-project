@@ -1,46 +1,20 @@
-import { Hono, type MiddlewareHandler } from "hono";
-import * as v from "valibot";
-import type { AuthVariables } from "../middleware/auth.js";
-import { parseJsonBody } from "../middleware/validate.js";
-import type { AuthService } from "../services/auth-service.js";
+import { Hono } from "hono";
+import type { AppEnv } from "../lib/app-env.js";
 
-const VerifyAgeSchema = v.object({
-  dateOfBirth: v.pipe(v.string(), v.trim(), v.nonEmpty("Vui lòng nhập ngày sinh.")),
-  displayName: v.optional(
-    v.pipe(
-      v.string(),
-      v.trim(),
-      v.minLength(1, "Tên hiển thị không được để trống."),
-      v.maxLength(50, "Tên hiển thị tối đa 50 ký tự."),
-    ),
-  ),
-});
+export function createAuthRoutes(): Hono<AppEnv> {
+  const router = new Hono<AppEnv>();
 
-/**
- * Creates the `/auth` route module.
- */
-export function createAuthRoutes(
-  authService: AuthService,
-  authMiddleware: MiddlewareHandler<{ Variables: AuthVariables }>,
-): Hono<{ Variables: AuthVariables }> {
-  const router = new Hono<{ Variables: AuthVariables }>();
-
-  router.use("*", authMiddleware);
-
-  router.get("/session", async (c) => {
+  router.get("/session", (c) => {
     const principal = c.get("auth");
-    const summary = await authService.getSession(principal);
 
-    return c.json(summary);
-  });
-
-  router.post("/verify-age", async (c) => {
-    const principal = c.get("auth");
-    const body = await parseJsonBody(c, VerifyAgeSchema);
-
-    const result = await authService.verifyAge(principal, body.dateOfBirth, body.displayName);
-
-    return c.json(result);
+    return c.json({
+      user: {
+        id: principal.uid,
+        email: principal.email,
+        phoneNumber: principal.phoneNumber,
+        signInProvider: principal.signInProvider,
+      },
+    });
   });
 
   return router;

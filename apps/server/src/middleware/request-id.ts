@@ -1,21 +1,19 @@
 import type { MiddlewareHandler } from "hono";
+import type { AppEnv } from "../lib/app-env.js";
 
-export interface RequestIdVariables {
-  requestId: string;
-}
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
 
-/**
- * Accepts X-Request-Id or generates a UUID, echoing it in the response header.
- */
-export const requestIdMiddleware: MiddlewareHandler<{
-  Variables: RequestIdVariables;
-}> = async (c, next) => {
+export const requestIdMiddleware: MiddlewareHandler<AppEnv> = async (c, next) => {
   const incoming = c.req.header("X-Request-Id")?.trim();
 
   const requestId =
-    incoming !== undefined && incoming.length > 0 ? incoming.slice(0, 128) : crypto.randomUUID();
+    incoming !== undefined && REQUEST_ID_PATTERN.test(incoming) ? incoming : crypto.randomUUID();
 
   c.set("requestId", requestId);
-  await next();
-  c.header("X-Request-Id", requestId);
+
+  try {
+    await next();
+  } finally {
+    c.header("X-Request-Id", requestId);
+  }
 };

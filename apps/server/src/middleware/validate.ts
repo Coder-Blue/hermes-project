@@ -1,21 +1,29 @@
 import type { Context } from "hono";
 import * as v from "valibot";
-import { HttpError, type ValidationIssue } from "./error.js";
+import type { AppEnv } from "../lib/app-env.js";
+import { AppError, type ValidationIssue } from "../lib/app-error.js";
 
-function formatIssuePath(path: readonly v.IssuePathItem[] | undefined): string {
-  if (!path || path.length === 0) {
-    return "body";
+type Schema = v.GenericSchema<unknown, unknown>;
+
+function formatIssuePath(root: string, path: v.IssuePathItem[] | undefined): string {
+  if (path === undefined || path.length === 0) {
+    return root;
   }
 
-  return path.map((segment) => String(segment.key)).join(".");
+  const segments = path.map((segment) => String(segment.key));
+
+  return [root, ...segments].join(".");
 }
 
-/**
- * Parses and validates a JSON request body against a Valibot schema.
- * Throws HttpError(400) on invalid JSON or schema validation failure.
- */
-export async function parseJsonBody<TSchema extends v.GenericSchema<unknown, unknown>>(
-  c: Context,
+function toValidationIssues(issues: v.BaseIssue<unknown>[], root: string): ValidationIssue[] {
+  return issues.map((issue) => ({
+    path: formatIssuePath(root, issue.path),
+    message: issue.message,
+  }));
+}
+
+export async function parseJsonBody<TSchema extends Schema>(
+  c: Context<AppEnv>,
   schema: TSchema,
 ): Promise<v.InferOutput<TSchema>> {
   let raw: unknown;
@@ -23,18 +31,54 @@ export async function parseJsonBody<TSchema extends v.GenericSchema<unknown, unk
   try {
     raw = await c.req.json();
   } catch {
-    throw new HttpError(400, "INVALID_JSON", "Dữ liệu JSON không hợp lệ.");
+    throw new AppError(400, "INVALID_JSON", "Dữ liệu JSON không hợp lệ.");
   }
 
   const result = v.safeParse(schema, raw);
 
   if (!result.success) {
-    const details: readonly ValidationIssue[] = result.issues.map((issue) => ({
-      path: formatIssuePath(issue.path),
-      message: issue.message,
-    }));
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      "Dữ liệu đầu vào không hợp lệ.",
+      toValidationIssues(result.issues, "body"),
+    );
+  }
 
-    throw new HttpError(400, "VALIDATION_ERROR", "Dữ liệu đầu vào không hợp lệ.", details);
+  return result.output;
+}
+
+export function parseParams<TSchema extends Schema>(
+  c: Context<AppEnv>,
+  schema: TSchema,
+): v.InferOutput<TSchema> {
+  const result = v.safeParse(schema, c.req.param());
+
+  if (!result.success) {
+    throw new AppError(
+      400,
+      "INVALID_PATH_PARAMETER",
+      "Tham số đường dẫn không hợp lệ.",
+      toValidationIssues(result.issues, "params"),
+    );
+  }
+
+  return result.output;
+}
+
+export function parseQuery<TSchema extends Schema>(
+  c: Context<AppEnv>,
+  schema: TSchema,
+): v.InferOutput<TSchema> {
+  const result = v.safeParse(schema, c.req.query());
+
+  if (!result.success) {
+    throw new AppError(
+      400,
+      "INVALID_QUERY",
+      "Tham số truy vấn không hợp lệ.",
+      toValidationIssues(result.issues, "query"),
+    );
   }
 
   return result.output;
