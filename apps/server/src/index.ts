@@ -1,18 +1,8 @@
-import { Hono } from "hono";
+import { createServerBundle } from "./app.js";
 
-const app = new Hono();
+const bundle = createServerBundle();
 
-const welcomeStrings = [
-  "Hello Hono!",
-  "To learn more about Hono on Vercel, visit https://vercel.com/docs/frameworks/backend/hono",
-];
+export const injectWebSocket = bundle.injectWebSocket;
+export const realtimeHub = bundle.hub;
 
-app.get("/", (c) => {
-  return c.text(welcomeStrings.join("\n\n"));
-});
-
-app.get("/health", (c) => {
-  return c.json({ status: "ok", service: "hermes-server" });
-});
-
-export default app;
+export default bundle.app;
