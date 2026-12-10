@@ -2,21 +2,21 @@
 
 ## Current automation
 
-The repository intentionally runs only two lint workflows for now:
+The repository runs three workflows: two lint gates and the Vitest server test
+gate.
 
-| Workflow                            | Runner           | Environment       | Commands                                                                                   |
-| ----------------------------------- | ---------------- | ----------------- | ------------------------------------------------------------------------------------------ |
-| `.github/workflows/ts-lint.yml`     | `ubuntu-latest`  | `TypeScript Lint` | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm check:lines`, `pnpm check:emoji` |
-| `.github/workflows/csharp-lint.yml` | `windows-latest` | `C# Lint`         | `dotnet format --verify-no-changes`, `dotnet build -warnaserror`                           |
+| Workflow                            | Runner           | Environment           | Commands                                                                                   |
+| ----------------------------------- | ---------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| `.github/workflows/ts-lint.yml`     | `ubuntu-latest`  | `TypeScript Lint`     | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm check:lines`, `pnpm check:emoji` |
+| `.github/workflows/csharp-lint.yml` | `windows-latest` | `C# Lint`             | `dotnet format --verify-no-changes`, `dotnet build -warnaserror`                           |
+| `.github/workflows/vitest.yml`      | `ubuntu-latest`  | `Vitest Server Tests` | `pnpm --dir apps/server test:coverage`                                                     |
 
-Both workflows run on every pull request, including stacked pull requests,
-every push to `main`, and manual dispatch. The `environment` block makes their
-status visible in the repository Deployments section as well as the Actions
-tab.
+All workflows run on every pull request, including stacked pull requests, every
+push to `main`, and manual dispatch. The `environment` block makes their status
+visible in the repository Deployments section as well as the Actions tab. The
+Vitest workflow also uploads `coverage-summary.json` as a build artifact.
 
-Test and packaging workflows are added when the first real feature slice lands.
-Until then, run the server tests and the client build locally before opening a
-pull request.
+Packaging workflows are added when a release target is chosen.
 
 ## Local gates
 
@@ -67,8 +67,8 @@ pnpm quality
 EXIT 0
 
 pnpm --dir apps/server test
-Test Files  2 passed (2)
-Tests       3 passed (3)
+Test Files  5 passed (5)
+Tests       27 passed (27)
 
 dotnet format ... --verify-no-changes
 EXIT 0

@@ -361,6 +361,7 @@ Every GitHub YAML file below parses with `js-yaml`:
 .github/ISSUE_TEMPLATE/feature_request.yml
 .github/workflows/csharp-lint.yml
 .github/workflows/ts-lint.yml
+.github/workflows/vitest.yml
 .github/dependabot.yml
 ```
 
@@ -378,13 +379,14 @@ Antigravity rules and workflow, and the hosted MCP config.
 
 ## CI
 
-The lint workflows are:
+The workflows are:
 
 - `.github/workflows/ts-lint.yml`, environment `TypeScript Lint`
 - `.github/workflows/csharp-lint.yml`, environment `C# Lint`
+- `.github/workflows/vitest.yml`, environment `Vitest Server Tests`
 
-Both publish status in the repository Deployments section. Test and packaging
-workflows are intentionally not present yet.
+All publish status in the repository Deployments section. The Vitest workflow
+also uploads the coverage summary artifact.
 
 ## Manual checks
 
