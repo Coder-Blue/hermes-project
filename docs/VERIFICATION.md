@@ -46,7 +46,7 @@ Line budget: OK (38 owned files at or below 500 lines)
 Emoji audit: OK (55 text files scanned)
 ```
 
-## Server tests and build
+## Server tests and build (historical scaffold, before PR 26)
 
 ```text
 pnpm --dir apps/server test
@@ -81,13 +81,13 @@ Emoji audit: OK (143 text files scanned)
 
 pnpm --dir apps/server test
 Test Files  5 passed (5)
-Tests       26 passed (26)
+Tests       27 passed (27)
 
 pnpm --dir apps/server test:coverage
-Statements  : 96.85% (123/127)
-Branches    : 89.83% (53/59)
-Functions   : 96.96% (32/33)
-Lines       : 96.77% (120/124)
+Statements  : 96.96% (128/132)
+Branches    : 88.52% (54/61)
+Functions   : 97.22% (35/36)
+Lines       : 96.87% (124/128)
 
 pnpm --dir apps/server build
 EXIT 0
@@ -111,6 +111,7 @@ GET /api/v1/status                 200 {"version":"v1","status":"ok"}
 GET /api/v1/auth/session (dev)     200 {"user":{"id":"alice",...}}
 GET /api/v1/auth/session (none)    401 UNAUTHORIZED
 GET /nope                          404 NOT_FOUND
+GET /api/v1/does-not-exist         401 UNAUTHORIZED
 ```
 
 Every response echoed `X-Request-Id`; the not-found body included the same id.

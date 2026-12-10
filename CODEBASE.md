@@ -10,7 +10,7 @@ The repository is an initial scaffold:
 
 - `apps/server` is a minimal Hono 5 app factory with request-id, structured
   errors, an authentication boundary with a development-only token verifier,
-  `/health`, `/api/v1/status`, and `/api/v1/auth/session`. It has 26 Vitest
+  `/health`, `/api/v1/status`, and `/api/v1/auth/session`. It has 27 Vitest
   tests covering the app, auth, error, validation, and environment boundaries.
   Feature routes, persistence, and signaling are intentionally absent until the
   milestones in `PROBLEMS-TASKS.md` are picked up.

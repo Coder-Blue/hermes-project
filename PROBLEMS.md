@@ -48,7 +48,7 @@ produce wrong or unsafe behavior; minor means it is cleanup.
 
 | ID   | Severity | Owner    | Finding                                                                                     |
 | ---- | -------- | -------- | ------------------------------------------------------------------------------------------- |
-| P-01 | blocker  | Carliouz | Seven features and 64 files in one pull request; no reviewable slice boundary.              |
+| P-01 | blocker  | Carliouz | Twelve product areas and 64 files in one pull request; no reviewable slice boundary.        |
 | P-02 | blocker  | Carliouz | Firebase implementation and configuration belong to iamzyzy, not this pull request.         |
 | P-03 | blocker  | iamzyzy  | Firebase rules and indexes have no emulator tests and no provider setup.                    |
 | P-04 | major    | Carliouz | Date mode uses `ageYears: 22` for every candidate, so age filters do nothing.               |
@@ -66,18 +66,18 @@ produce wrong or unsafe behavior; minor means it is cleanup.
 | P-16 | major    | Carliouz | Unknown errors are logged as raw objects; SDP, tokens, or bodies can reach logs.            |
 | P-17 | major    | Carliouz | Schema duplication: domain types, Firestore schemas, and Valibot schemas drift.             |
 | P-18 | major    | Carliouz | Firebase and in-memory adapters share files; call storage lives inside room storage.        |
-| P-19 | major    | Carliouz | Tests are excluded from typecheck and cover no domain transition or refusal path.           |
+| P-19 | major    | Carliouz | Tests are excluded from typecheck and cover only a thin set of transitions and refusals.    |
 | P-20 | major    | Carliouz | Room cap trusts the stored `maxParticipants`; message cursors use `sentAt` and message ids. |
-| P-21 | major    | Carliouz | Age verification can rewrite the date of birth, and the user record returns it to the API.  |
+| P-21 | major    | Carliouz | Age verification can re-run with a different date of birth and stores no immutable record.  |
 | P-22 | minor    | Carliouz | Request ids accept any 128-character header and the error shape makes `requestId` optional. |
 | P-23 | minor    | Carliouz | Welcome copy still advertises Hono on Vercel instead of Hermes.                             |
 | P-24 | minor    | Carliouz | Postman workspace metadata is committed with a workspace id.                                |
-| P-25 | minor    | Carliouz | The WinForms dispose fix has no regression test and should use `Control.InvokeAsync`.       |
+| P-25 | minor    | Carliouz | The WinForms dispose fix was untested and unrelated; this revision reverts it.               |
 | P-26 | minor    | Carliouz | Hono 4 and `firebase-admin` are stale; the server workspace has its own lockfile.           |
 | P-27 | minor    | docs     | `CODEBASE.md` claimed a two-test scaffold while the branch had a full API.                  |
 | P-28 | minor    | Carliouz | There is no `secureHeaders`, body-size limit, or content-type policy on the API.            |
 | P-29 | minor    | Carliouz | Realtime presence has no lease or idle timeout, so a vanished client stays online.          |
-| P-30 | minor    | Carliouz | `listFriends` and conversation listing issue one query per row instead of batching.         |
+| P-30 | minor    | Carliouz | `listFriends` issues one profile and presence query per friend instead of batching.          |
 
 ## Detailed findings
 
@@ -180,8 +180,9 @@ default.
 
 `removeFriend` deletes the friendship on the server but sends no event to the
 other person, and `listConversations` returns every conversation row regardless
-of friendship or block state. The other client keeps a friend and a chat that
-the server no longer authorizes.
+of friendship state. Reads still authorize membership and block, but not
+friendship, so the other client keeps a friend and a chat that the server no
+longer treats as a friendship.
 
 Removal must notify both sides immediately and hide or close the conversation.
 The realtime frame contract needs a `friend.removed` event.
@@ -278,15 +279,17 @@ and keep services independent of Hono types.
 
 ### P-19 Vitest
 
-The branch has 7 test files and 15 tests for seven features. The route test is
-one 190-line flow that asserts the happy path only. There are no tests for
-decision windows, room cap boundaries, block races, unauthorized reports,
-idempotency conflicts, malformed frames, or the not-found shape. `tsconfig.json`
-excludes `src/**/*.test.ts` and there is no test tsconfig, so test type errors
-are invisible. There is no Vitest config and no coverage report.
+The branch has 7 test files and 15 tests for twelve product areas. Several
+refusal paths exist: an underage `403`, an invalid age range `400`, a sixth-room
+`409`, and a chat-after-block `403`. The suite is still thin: a single long
+happy-path flow carries most of the coverage, and there are no tests for
+decision windows, room membership races, unauthorized reports, idempotency
+conflicts, malformed frames, or the not-found shape. `tsconfig.json` excludes
+`src/**/*.test.ts` and there is no test tsconfig, so test type errors are
+invisible. There is no Vitest config and no coverage report.
 
 The baseline adds `vitest.config.ts`, `tsconfig.test.json`, typechecks tests,
-and covers 96.85 percent of statements with 26 tests.
+and covers 96.96 percent of statements with 27 tests.
 
 ### P-20 Data and cursor issues
 
@@ -303,10 +306,10 @@ pair.
 ### P-21 Age data
 
 `verifyAge` accepts a new date of birth on every call and returns the whole
-`UserRecord` in the response. If a birth date is added to that record it leaks
-to the client. The next slice should treat the birth date as private server
-data, reject a second, different value with `DATE_OF_BIRTH_IMMUTABLE`, and
-return a public user DTO without it.
+`UserRecord` in the response. No birth date is stored, so the gate has no
+immutable record and a retry can supply a different date. The next slice should
+treat the birth date as private server data, reject a second, different value
+with `DATE_OF_BIRTH_IMMUTABLE`, and return a public user DTO without it.
 
 ### P-22 to P-30 Cleanup items
 
@@ -315,27 +318,27 @@ return a public user DTO without it.
 - P-23: the welcome text mentions Hono on Vercel.
 - P-24: `.postman/resources.yaml` contains a workspace id and
   `postman/globals/workspace.globals.yaml` is empty.
-- P-25: `RoundedSelect.cs` defers disposal with `BeginInvoke(menu.Dispose)`;
-  wrap it in a `try`/`catch` or use the repository's `Control.InvokeAsync`
-  convention, and add a regression test.
-- P-26: use Hono 5.0.1, remove `firebase-admin`, align `@types/node`, and keep
-  one lockfile per workspace.
+- P-25: the submitted `RoundedSelect.cs` disposal change had no regression test
+  and used the same deferred pattern the finding warned about. This revision
+  reverts it; open a focused `fix/...` change with a failing test.
+- P-26: use Hono 5.0.1, remove `firebase-admin`, align `@types/node` with the
+  Node 24 runtime, and keep one lockfile per workspace.
 - P-27: `CODEBASE.md` described a two-test scaffold while the branch had a full
   API; docs must match the branch.
 - P-28: add `secureHeaders`, a body-size limit, and a JSON content-type policy.
 - P-29: presence needs a lease or idle timeout; a disconnect without a close
   frame must expire.
-- P-30: batch friend profiles and presence, and filter conversations in the
-  repository query rather than the service loop.
+- P-30: batch friend profiles and presence; conversation filtering is the
+  separate gap in P-10.
 
 ## Target comparison
 
 | #   | `TARGET.md` acceptance criterion                            | Submitted branch            | Owner next               |
 | --- | ----------------------------------------------------------- | --------------------------- | ------------------------ |
 | 1   | Join queue and pair two local users                         | Partial, no auth            | Carliouz M3              |
-| 2   | Live video starts immediately                               | Missing                     | Realtime M7              |
+| 2   | Live video starts immediately                               | Missing                     | Desktop/media track      |
 | 3   | Text chat alongside video                                   | Missing                     | Carliouz M5              |
-| 4   | Mute, camera off, leave without confirmation                | Client demo only            | Realtime M7              |
+| 4   | Mute, camera off, leave without confirmation                | Client demo only            | Desktop track            |
 | 5   | Private connect decision                                    | Partial, no window          | Carliouz M4              |
 | 6   | Mutual yes creates exactly one friendship                   | Partial, in-memory          | Carliouz M4 + iamzyzy F6 |
 | 7   | One-sided yes creates no friendship and no event            | Partial                     | Carliouz M4              |
@@ -344,7 +347,12 @@ return a public user DTO without it.
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
 | 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | Partial, in-memory          | Carliouz M6 + iamzyzy F8 |
 | 12  | Block removes the blocked person from a Room immediately    | Partial, one direction only | Carliouz M4, M6          |
-| 13  | Request-level tests for every transition                    | 15 tests for seven features | All slices               |
+| 13  | Request-level tests for every transition                    | 15 tests for twelve areas   | All slices               |
+
+Rows 2 and 4 require the Windows client, WebView2, WebRTC, and SFU/TURN tracks,
+which are outside this server and Firebase plan. The plan in
+`PROBLEMS-TASKS.md` covers the server and Firebase contracts those tracks will
+consume; it does not claim end-to-end media coverage.
 
 ## What changed in this revision
 
@@ -358,11 +366,15 @@ return a public user DTO without it.
 - Added `AppError`, a bounded logger, a validated request id, a structured
   404, and a single protected-router boundary.
 - Added Valibot helpers for body, path, and query parsing, with issue paths and
-  Vietnamese messages, and tests for each failure mode.
+  Vietnamese messages for default and custom issues, and tests for each failure
+  mode.
 - Added a development-only token verifier, guarded by `ALLOW_DEV_AUTH` and
-  rejected in production.
-- Added `vitest.config.ts`, `tsconfig.test.json`, 26 tests, and coverage
+  rejected in production; the environment now defaults to production and the
+  example ships dev auth disabled.
+- Added `vitest.config.ts`, `tsconfig.test.json`, 27 tests, and coverage
   thresholds.
+- Reverted the unrelated `RoundedSelect` change so the pull request stays
+  server-only.
 - Updated `CODEBASE.md` to describe the baseline that actually exists.
 
 ## Next work

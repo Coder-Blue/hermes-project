@@ -79,15 +79,18 @@ describe("valibot request parsing", () => {
     });
   });
 
-  it("rejects unknown body fields on strict objects", async () => {
+  it("rejects unknown body fields on strict objects with a Vietnamese detail", async () => {
     const response = await createValidationApp().request("/body", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Minh Anh", isAdmin: true }),
     });
 
+    const body = await response.json();
+
     expect(response.status).toBe(400);
-    expect(await response.json()).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+    expect(body).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+    expect(body.error.details[0].message).toBe("Dữ liệu chứa trường không được phép.");
   });
 
   it("validates path parameters", async () => {
@@ -110,12 +113,14 @@ describe("valibot request parsing", () => {
     const app = createValidationApp();
     const accepted = await app.request("/query?limit=25");
     const rejected = await app.request("/query?limit=0");
+    const rejectedBody = await rejected.json();
 
     expect(accepted.status).toBe(200);
     expect(await accepted.json()).toEqual({ limit: 25 });
     expect(rejected.status).toBe(400);
-    expect(await rejected.json()).toMatchObject({
+    expect(rejectedBody).toMatchObject({
       error: { code: "INVALID_QUERY", details: [{ path: "query.limit" }] },
     });
+    expect(rejectedBody.error.details[0].message).toBe("Giá trị quá ngắn hoặc quá nhỏ.");
   });
 });
