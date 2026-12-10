@@ -219,10 +219,11 @@ close the socket with a policy code when registration fails.
 
 ### P-14 Hono usage
 
-The branch uses Hono 4.13.16. Hono 5.0.1 is current. The error handler is
-registered as `app.onError(errorHandler)` with the v4 `(err, c)` signature;
-Hono 5 documents the middleware form and `c.error`, so this must be revisited
-on every upgrade.
+The branch uses Hono 4.13.16. Hono 5.0.1 is current: it moves runtime
+adapters to separate packages, makes `c.req.json()` return `unknown`, and makes
+`c.req.query()` values `string | undefined`. The error handler signature must
+be checked against the installed version; the baseline uses the `(err, c)`
+signature exposed by 5.0.1.
 
 Path parameters (`sparkId`, `roomId`, `conversationId`, `callId`, `userId`) are
 read with `c.req.param()` without Valibot. Query parameters are parsed with a
