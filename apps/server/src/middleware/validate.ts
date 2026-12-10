@@ -5,6 +5,63 @@ import { AppError, type ValidationIssue } from "../lib/app-error.js";
 
 type Schema = v.GenericSchema<unknown, unknown>;
 
+function messageEntries(types: string[], message: string): [string, string][] {
+  return types.map((type) => [type, message]);
+}
+
+const MESSAGES_BY_ISSUE_TYPE = new Map<string, string>([
+  ["strict_object", "Dữ liệu chứa trường không được phép."],
+  ...messageEntries(
+    [
+      "string",
+      "number",
+      "boolean",
+      "bigint",
+      "symbol",
+      "array",
+      "object",
+      "tuple",
+      "record",
+      "map",
+      "set",
+      "date",
+      "blob",
+      "file",
+      "function",
+      "promise",
+    ],
+    "Kiểu dữ liệu không hợp lệ.",
+  ),
+  ...messageEntries(
+    [
+      "min_length",
+      "min_value",
+      "min_size",
+      "min_bytes",
+      "min_entries",
+      "min_words",
+      "non_empty",
+      "length",
+    ],
+    "Giá trị quá ngắn hoặc quá nhỏ.",
+  ),
+  ...messageEntries(
+    ["max_length", "max_value", "max_size", "max_bytes", "max_entries", "max_words"],
+    "Giá trị quá dài hoặc quá lớn.",
+  ),
+  ...messageEntries(
+    ["regex", "email", "url", "uuid", "iso_date", "iso_date_time", "iso_time", "iso_timestamp"],
+    "Định dạng không hợp lệ.",
+  ),
+  ...messageEntries(["picklist", "literal", "enum", "value", "values"], "Giá trị không hợp lệ."),
+]);
+
+function vietnameseIssueMessage(issue: v.BaseIssue<unknown>): string {
+  return MESSAGES_BY_ISSUE_TYPE.get(issue.type) ?? "Dữ liệu không hợp lệ.";
+}
+
+v.setGlobalMessage(vietnameseIssueMessage);
+
 function formatIssuePath(root: string, path: v.IssuePathItem[] | undefined): string {
   if (path === undefined || path.length === 0) {
     return root;

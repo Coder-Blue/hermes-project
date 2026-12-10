@@ -5,7 +5,7 @@ describe("server environment", () => {
   it("uses safe defaults", () => {
     expect(loadServerEnv({})).toEqual({
       port: 3000,
-      nodeEnv: "development",
+      nodeEnv: "production",
       allowDevAuth: false,
     });
   });
@@ -27,6 +27,9 @@ describe("server environment", () => {
 
   it("refuses dev auth in production", () => {
     expect(() => loadServerEnv({ NODE_ENV: "production", ALLOW_DEV_AUTH: "true" })).toThrow(
+      "ALLOW_DEV_AUTH is not permitted when NODE_ENV is production",
+    );
+    expect(() => loadServerEnv({ ALLOW_DEV_AUTH: "true" })).toThrow(
       "ALLOW_DEV_AUTH is not permitted when NODE_ENV is production",
     );
   });

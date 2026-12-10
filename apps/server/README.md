@@ -14,6 +14,7 @@ and [docs/DEVELOPMENT.md](../../docs/DEVELOPMENT.md) first.
 ```bash
 pnpm install
 cp .env.example .env
+# Set ALLOW_DEV_AUTH=true in .env only when you need local dev tokens.
 pnpm dev
 ```
 
@@ -23,8 +24,8 @@ The dev server listens on `http://localhost:3000`.
 - `GET /api/v1/status` returns the API version.
 - `GET /api/v1/auth/session` requires a bearer token.
 
-With `ALLOW_DEV_AUTH=true` and `NODE_ENV` not set to `production`, a token of the
-form `dev-<uid>` is accepted for manual testing:
+With `ALLOW_DEV_AUTH=true` and `NODE_ENV=development`, a token of the form
+`dev-<uid>` is accepted for manual testing:
 
 ```bash
 curl -H "Authorization: Bearer dev-alice" http://localhost:3000/api/v1/auth/session

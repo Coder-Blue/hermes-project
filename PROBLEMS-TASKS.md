@@ -14,11 +14,30 @@ Owners:
 
 Both: review each other's slices. The reviewer must not be the author.
 
+## Scope
+
+This plan covers two tracks only: the Hono server (Carliouz) and Firebase
+persistence (iamzyzy). It does not cover:
+
+- Windows client integration: typed HTTP client, session and queue UI, decision
+  UI, chat, friends, and rooms.
+- WebView2 and WebRTC media, SFU group media, and TURN credentials.
+- Moderation operations: repeated-report escalation, suspension, and
+  suspected-minor priority.
+
+Those need separate milestones and owners before the first-slice walkthrough.
+M7 and M8 provide server signaling and call state only; they do not implement
+media. M9 is a release gate before any external staging exposure, not optional
+polish.
+
+The `RoundedSelect` dispose fix was reverted from this pull request. Open a
+focused `fix/...` change with a failing regression test before restoring it.
+
 ## Milestones
 
 | Milestone | Owner    | Outcome                                                      | Depends on | Gate                                          |
 | --------- | -------- | ------------------------------------------------------------ | ---------- | --------------------------------------------- |
-| M0        | Carliouz | Minimal Hono 5 base, Firebase removed, docs and tasks        | none       | `pnpm quality`, 26 tests, PR 26 review        |
+| M0        | Carliouz | Minimal Hono 5 base, Firebase removed, docs and tasks        | none       | `pnpm quality`, 27 tests, PR 26 review        |
 | M1        | Carliouz | Auth boundary, session bootstrap, 18+ gate, repository ports | M0         | request tests, age-gate table tests           |
 | M2        | Carliouz | Profile and Date mode settings                               | M1         | request tests, no sensitive inference         |
 | M3        | Carliouz | Queue, match, Date mode selection, skip                      | M1, M2     | domain table tests, queue race test           |
@@ -53,7 +72,7 @@ is done only when its acceptance tests and evidence are in the pull request.
 - [x] Add a development-only token verifier controlled by `ALLOW_DEV_AUTH`;
       fail startup in production.
 - [x] Remove Firebase files, configuration, and dependency.
-- [x] Add Vitest config, test typecheck, 26 tests, and coverage thresholds.
+- [x] Add Vitest config, test typecheck, 27 tests, and coverage thresholds.
 - [x] Upgrade Hono, TypeScript, Vitest, oxlint, oxfmt, and Lefthook.
 - [x] Record findings in `PROBLEMS.md` and work in this file.
 

@@ -170,6 +170,8 @@ Start with the document that matches your role:
 - [CODING_CONVENTION.md](CODING_CONVENTION.md): TypeScript, C#, and WinForms rules.
 - [CODEBASE.md](CODEBASE.md): what exists now and the planned boundaries.
 - [TARGET.md](TARGET.md): product brief and acceptance criteria.
+- [PROBLEMS.md](PROBLEMS.md): PR 26 review findings and target comparison.
+- [PROBLEMS-TASKS.md](PROBLEMS-TASKS.md): contributor milestones and handoffs.
 - [SKILL.md](SKILL.md): installed skills and routing.
 - [CI_CD_PIPELINE.md](CI_CD_PIPELINE.md): gates, evidence, and review.
 - [CONTRIBUTE.md](CONTRIBUTE.md): contribution entry point.

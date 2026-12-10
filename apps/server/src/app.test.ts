@@ -62,4 +62,11 @@ describe("hermes server", () => {
     expect(response.headers.get("X-Request-Id")).toBe("req-404");
     expect(body.error.requestId).toBe("req-404");
   });
+
+  it("requires auth before revealing an unknown protected path", async () => {
+    const response = await createTestApp().request("/api/v1/does-not-exist");
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });

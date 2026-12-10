@@ -17,7 +17,7 @@ const ServerEnvSchema = v.object({
       v.maxValue(65535),
     ),
   ),
-  NODE_ENV: v.optional(v.picklist(["development", "test", "production"]), "development"),
+  NODE_ENV: v.optional(v.picklist(["development", "test", "production"]), "production"),
   ALLOW_DEV_AUTH: v.optional(BooleanFlagSchema),
 });
 
