@@ -1,9 +1,13 @@
 import { Hono } from "hono";
 import type { AppEnv, AppMiddleware } from "../lib/app-env.js";
+import type { AuthService } from "../services/auth-service.js";
 import { createAuthRoutes } from "./auth.js";
 import { createProtectedRouter } from "./protected.js";
 
-export function createV1Router(authMiddleware: AppMiddleware): Hono<AppEnv> {
+export function createV1Router(
+  authMiddleware: AppMiddleware,
+  authService: AuthService,
+): Hono<AppEnv> {
   const v1 = new Hono<AppEnv>();
 
   v1.get("/status", (c) => {
@@ -12,7 +16,7 @@ export function createV1Router(authMiddleware: AppMiddleware): Hono<AppEnv> {
 
   const api = createProtectedRouter(authMiddleware);
 
-  api.route("/auth", createAuthRoutes());
+  api.route("/auth", createAuthRoutes(authService));
 
   v1.route("/", api);
 

@@ -48,7 +48,13 @@ describe("auth middleware", () => {
         email: null,
         phoneNumber: null,
         signInProvider: "dev",
+        displayName: null,
+        isAgeVerified: false,
+        isSuspended: false,
+        createdAt: expect.any(String),
+        updatedAt: expect.any(String),
       },
+      needsAgeVerification: true,
     });
   });
 
