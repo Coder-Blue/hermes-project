@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    exclude: ["src/test-support/**/*.emulator.test.ts"],
     clearMocks: true,
     restoreMocks: true,
     testTimeout: 10_000,

@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:emulator": "pnpm --dir ../.. exec firebase emulators:exec --project demo-hermes --only auth,firestore,database \"pnpm --dir apps/server exec vitest run --config vitest.emulator.config.ts\"",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

@@ -238,19 +238,28 @@ Firebase adapter before its port and contract test suite exist.
 
 ### F1: Firebase project and emulators
 
-- [ ] Add a Firebase project owned by the Hermes staging environment.
-- [ ] Add `firebase.json`, `firestore.rules`, `firestore.indexes.json`, and
+- [x] Add a Firebase project owned by the Hermes staging environment.
+- [x] Add `firebase.json`, `firestore.rules`, `firestore.indexes.json`, and
       Database rules in a dedicated Firebase change.
-- [ ] Add `firebase-tools` as a documented local tool, not a runtime dependency.
-- [ ] Add `.env.example` values for Auth, Firestore, and Database emulators.
-- [ ] Add a `pnpm firebase:emulators` command owned by iamzyzy.
-- [ ] Document emulator ports and seed data.
+- [x] Add `firebase-tools` as a documented local tool, not a runtime dependency.
+- [x] Add `.env.example` values for Auth, Firestore, and Database emulators.
+- [x] Add a `pnpm firebase:emulators` command owned by iamzyzy.
+- [x] Document emulator ports and seed data.
+
+Local setup is verified; see `docs/FIREBASE.md` and `docs/VERIFICATION.md`.
+Emulator values are in `.env.emulator.example`; `.env.example` holds the live
+project's portable configuration. Neither example wires an Auth/data adapter.
+At the owner's request, F1 now shares `feat/issue-1-auth-age-gate` with M1.
+The owner supplied staging project `hermes-project-209b6`. Read-only CLI checks
+confirmed access, ACTIVE state, and Firestore/Database in `asia-southeast1`.
+No staging rules or indexes were deployed. The adapter switch is next.
+At the owner's request, F1 includes CI tests on every push and pull request.
 
 Acceptance: `firebase emulators:start` works from a clean checkout; the app
 starts against emulators with no production credential.
 
-Handoff: when F1 merges, Carliouz adds the adapter switch and a CI job that runs
-the repository contract suite against the emulator.
+Handoff: when F1 merges, Carliouz adds the adapter switch and extends the F1 CI
+job with the repository contract suite once the adapters exist.
 
 ### F2: Auth verifier adapter
 

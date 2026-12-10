@@ -16,6 +16,9 @@ push to `main`, and manual dispatch. The `environment` block makes their status
 visible in the repository Deployments section as well as the Actions tab. The
 Vitest workflow also uploads `coverage-summary.json` as a build artifact.
 
+The Vitest workflow also runs on every branch push. F1 extends it with Java 21,
+server/test typecheck, server build, and the Auth, Firestore, and Database
+emulator suites against `demo-hermes`, without Firebase credentials or deployment.
 Packaging workflows are added when a release target is chosen.
 
 ## Local gates

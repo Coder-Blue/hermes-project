@@ -6,6 +6,12 @@ node_modules/
 dist/
 .env
 
+# Firebase local state and emulator logs
+.firebase/
+*-debug.log
+*-debug.*.log
+ui-debug.log
+
 # Graphify generated context
 graphify-out/
 

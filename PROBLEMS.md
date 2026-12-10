@@ -121,6 +121,11 @@ entry:
 Presence leaks online state across all users. The queue path is not covered.
 Rules are production code and need emulator tests before they are merged.
 
+F1 follow-up: the new local baseline denies all Firestore and Database client
+reads and writes, including presence and queue, and has four emulator-backed
+rule tests. Feature-specific read grants and full coverage remain F9; P-03 is
+not closed by this baseline.
+
 ### P-04 Hardcoded age
 
 `apps/server/src/services/spark-service.ts:114` and `:133` set `ageYears: 22`

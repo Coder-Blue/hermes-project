@@ -9,25 +9,27 @@ the implementation.
 The repository is an initial scaffold:
 
 - `apps/server` is a minimal Hono 5 app factory with request-id, structured
-  errors, an authentication boundary with a development-only token verifier,
-  `/health`, `/api/v1/status`, and `/api/v1/auth/session`. It has 27 Vitest
-  tests covering the app, auth, error, validation, and environment boundaries.
-  Feature routes, persistence, and signaling are intentionally absent until the
-  milestones in `PROBLEMS-TASKS.md` are picked up.
+  errors, session bootstrap, and the M1 18+ age gate. It exposes `/health`,
+  `/api/v1/status`, `/api/v1/auth/session`, and `/api/v1/auth/verify-age`.
+  Vitest covers request, auth, domain, validation, and environment boundaries.
+  Profile, matchmaking, and signaling await their milestone ports.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
   recovery, the main shell, rooms, chats, and friends list and request views,
   with shared components, theme, validation helpers, and 119 xUnit tests under
   `apps/client/Tests`.
   It is formatted with `dotnet format` and built with warnings as errors.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
-  file and emoji checks, and the lint workflows.
+  file and emoji checks, lint workflows, and server/emulator CI tests.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
-There is no Firebase project, real authentication, matchmaking, WebRTC
-signaling, or chat transport yet. The client screens are demo UI over local
+F1 adds Auth, Firestore, and Database emulators, deny-all rules, environment
+validation, and four emulator tests; see `docs/FIREBASE.md`. Staging alias
+`hermes-project-209b6` and both databases are verified. No adapter is wired.
+
+There is no real auth, matchmaking, WebRTC signaling, or chat transport yet.
+The client screens are demo UI over local
 validation; treat every planned path below as a contract, not as code that
-already exists. Firebase adapters are owned by a separate contributor and are
-not part of the server baseline.
+already exists. Firebase adapters are separately owned and pending.
 
 ## Runtime shape
 
