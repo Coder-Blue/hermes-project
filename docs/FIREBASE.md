@@ -124,7 +124,8 @@ typechecks the server and tests, enforces coverage, builds the server, and runs
 the emulator rules suite with Java 21 and no cloud credentials. A failing test
 fails `vitest-server-tests` in GitHub Checks. The unit and emulator suites
 use separate Vitest configs; both test filenames end in `.test.ts`.
-The workflow has been validated locally, but needs a push for a GitHub run.
+The workflow has been validated locally and passed a GitHub-hosted run on
+2026-12-11; see `docs/verification/pr-28-review.md`.
 
 ## Documentation used
 
