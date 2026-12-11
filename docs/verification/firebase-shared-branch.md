@@ -4,6 +4,8 @@ Date: 2026-12-11. Owner: iamzyzy.
 
 Later M1 review fixes are recorded in `docs/verification/pr-28-review.md`; the
 "no diff" checks below describe this F1 integration point, not the final head.
+The emulator CI was later split into `.github/workflows/firebase-emulator-tests.yml`;
+see `docs/verification/pr-28-test-layout.md`.
 
 ## Scope and branch
 

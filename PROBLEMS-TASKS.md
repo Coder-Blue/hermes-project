@@ -260,7 +260,8 @@ At the owner's request, F1 now shares `feat/issue-1-auth-age-gate` with M1.
 The owner supplied staging project `hermes-project-209b6`. Read-only CLI checks
 confirmed access, ACTIVE state, and Firestore/Database in `asia-southeast1`.
 No staging rules or indexes were deployed. The adapter switch is next.
-At the owner's request, F1 includes CI tests on every push and pull request.
+At the owner's request, F1 runs its emulator suite in the dedicated
+`firebase-emulator-tests.yml` workflow on every pull request and push to main.
 
 Acceptance: `firebase emulators:start` works from a clean checkout; the app
 starts against emulators with no production credential.
@@ -416,6 +417,7 @@ Handoff: when F9 merges, Carliouz marks the staging readiness gate.
 | Client tests     | `dotnet test apps/client/client.slnx`                     |
 | Client build     | `dotnet build apps/client/client.csproj -warnaserror`     |
 | Emulator tests   | `pnpm --dir apps/server test:emulator` (owned by iamzyzy) |
+| Emulator workflow | `.github/workflows/firebase-emulator-tests.yml`          |
 
 ## Open product decisions
 

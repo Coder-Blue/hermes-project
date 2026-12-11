@@ -5,7 +5,9 @@
 The M1 source changed after the review below to close the findings recorded in
 `docs/verification/pr-28-review.md`. This record still covers the F1 diff at
 `755688d`; it is not an approval of the later M1 fixes. A fresh reviewer must
-approve the combined branch.
+approve the combined branch. The emulator CI was later split into
+`.github/workflows/firebase-emulator-tests.yml`; see
+`docs/verification/pr-28-test-layout.md`.
 
 ## 2026-12-11 follow-up: current shared branch
 

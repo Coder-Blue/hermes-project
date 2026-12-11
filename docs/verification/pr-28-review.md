@@ -9,7 +9,9 @@ the same branch at the owner's request.
 This record covers the independent review fixes committed after the original
 `755688d` M1 commit and the `724b088` F1 commit. It is evidence, not a merge
 approval; the approving reviewer must be a different agent or human from the
-author of these fixes.
+author of these fixes. The later test move and emulator workflow split are
+recorded in `docs/verification/pr-28-test-layout.md`; the counts below describe
+the review head, not the final layout.
 
 ## Findings fixed
 

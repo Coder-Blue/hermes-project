@@ -1,5 +1,6 @@
 # Verification Record
 
+Latest test layout and CI split: `docs/verification/pr-28-test-layout.md`.
 Latest shared-branch review: `docs/verification/pr-28-review.md`.
 F1 integration evidence: `docs/verification/firebase-shared-branch.md`.
 The 2026-12-10 F1 record below predates integration onto the shared M1 branch.
@@ -75,12 +76,14 @@ hermes-project-209b6-default-rtdb: ACTIVE, asia-southeast1
 No deployment, data read, data write, or remote configuration was performed.
 Credentials remain in the Firebase CLI's local account store, outside Git.
 
-At the owner's request, the existing `.github/workflows/vitest.yml` now runs the
-server and emulator checks on every push and pull request. Context7 GitHub
-Actions docs and official checkout v7, setup-node v7, setup-java v6, and pnpm
-action v6 docs were checked. `actionlint` v1.7.12 initially failed for the
-workflow draft and passed after it was updated (EXIT 0). No GitHub-hosted run
-has been triggered for that draft.
+At the owner's request, the existing `.github/workflows/vitest.yml` then ran the
+server and emulator checks on every push and pull request. The emulator checks
+were later split into `.github/workflows/firebase-emulator-tests.yml`; see
+`docs/verification/pr-28-test-layout.md`. Context7 GitHub Actions docs and
+official checkout v7, setup-node v7, setup-java v6, and pnpm action v6 docs were
+checked. `actionlint` v1.7.12 initially failed for the workflow draft and passed
+after it was updated (EXIT 0). No GitHub-hosted run has been triggered for that
+draft.
 
 Both test suites use `.test.ts` filenames. The renamed emulator suite initially
 failed under the regular test runner because no emulators were configured; the

@@ -157,6 +157,7 @@ CI runs the lint gates and the Vitest server test gate:
 - `.github/workflows/ts-lint.yml`
 - `.github/workflows/csharp-lint.yml`
 - `.github/workflows/vitest.yml`
+- `.github/workflows/firebase-emulator-tests.yml`
 
 All workflows publish their status through named GitHub environments, so the
 results also appear in the repository Deployments section. Packaging workflows
