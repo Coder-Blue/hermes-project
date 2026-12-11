@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { AuthPrincipal } from "../domain/auth.js";
-import { type UserRecord, toPublicUser } from "../domain/user.js";
-import type { UserRepository } from "../repositories/user-repository.js";
-import { createAuthService } from "./auth-service.js";
+import type { AuthPrincipal } from "../../src/domain/auth.js";
+import { type UserRecord, toPublicUser } from "../../src/domain/user.js";
+import type { UserRepository } from "../../src/repositories/user-repository.js";
+import { createAuthService } from "../../src/services/auth-service.js";
 
 const FIXED_NOW = new Date("2026-12-10T00:00:00.000Z");
 

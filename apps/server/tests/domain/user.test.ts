@@ -5,7 +5,7 @@ import {
   calculateAgeYears,
   isValidCalendarDate,
   toPublicUser,
-} from "./user.js";
+} from "../../src/domain/user.js";
 
 describe("user age calculation", () => {
   const cases = [

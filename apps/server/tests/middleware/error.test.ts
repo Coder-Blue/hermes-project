@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
-import { AppError } from "../lib/app-error.js";
-import type { AppEnv } from "../lib/app-env.js";
-import { errorHandler, notFoundHandler } from "./error.js";
-import { requestIdMiddleware } from "./request-id.js";
+import { AppError } from "../../src/lib/app-error.js";
+import type { AppEnv } from "../../src/lib/app-env.js";
+import { errorHandler, notFoundHandler } from "../../src/middleware/error.js";
+import { requestIdMiddleware } from "../../src/middleware/request-id.js";
 
 function createErrorApp(): Hono<AppEnv> {
   const app = new Hono<AppEnv>();

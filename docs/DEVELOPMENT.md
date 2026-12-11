@@ -58,11 +58,16 @@ dotnet run --project apps/client/client.csproj
 | Check formatting | `pnpm format:check`                                           |
 | Typecheck server | `pnpm typecheck`                                              |
 | Server tests     | `pnpm --dir apps/server test`                                 |
+| Emulator tests   | `pnpm --dir apps/server test:emulator`                        |
 | Server build     | `pnpm --dir apps/server build`                                |
 | Full static gate | `pnpm quality`                                                |
 | C# format        | `dotnet format apps/client/client.csproj`                     |
 | C# format check  | `dotnet format apps/client/client.csproj --verify-no-changes` |
 | C# build         | `dotnet build apps/client/client.csproj -warnaserror`         |
+
+Server tests live in `apps/server/tests` and mirror the source layers. The
+Firebase emulator suite is `apps/server/tests/firebase` and runs in its own
+workflow.
 
 ## Git hooks
 

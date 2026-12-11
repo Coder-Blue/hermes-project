@@ -1,9 +1,9 @@
 import type { Hono } from "hono";
-import { type AppDependencies, createApp } from "../app.js";
-import type { TokenVerifier } from "../domain/auth.js";
-import type { AppEnv } from "../lib/app-env.js";
-import type { Clock } from "../lib/clock.js";
-import type { UserRepository } from "../repositories/user-repository.js";
+import { type AppDependencies, createApp } from "../../src/app.js";
+import type { TokenVerifier } from "../../src/domain/auth.js";
+import type { AppEnv } from "../../src/lib/app-env.js";
+import type { Clock } from "../../src/lib/clock.js";
+import type { UserRepository } from "../../src/repositories/user-repository.js";
 
 export type TestAppOptions = {
   allowDevAuth?: boolean;

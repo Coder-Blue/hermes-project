@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   createInMemoryUserRepository,
   type UserRepository,
-} from "../repositories/user-repository.js";
-import { authHeaders, createTestApp } from "../test-support/helpers.js";
+} from "../../src/repositories/user-repository.js";
+import { authHeaders, createTestApp } from "../support/helpers.js";
 
 const FIXED_NOW = new Date("2026-12-10T00:00:00.000Z");
 

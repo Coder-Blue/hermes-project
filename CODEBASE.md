@@ -158,11 +158,17 @@ apps/
       domain/        auth.ts, user.ts
       lib/           app-env.ts, app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      repositories/  user-repository.ts, user-repository.contract.ts
+      repositories/  user-repository.ts
       routes/        auth.ts, protected.ts, v1.ts
       services/      auth-service.ts
-      test-support/  firebase.emulator.test.ts, helpers.ts
-      *.test.ts
+    tests/
+      app/, domain/        app.test.ts, user.test.ts
+      firebase/            firebase.emulator.test.ts
+      lib/                 env.test.ts, firebase-env.test.ts
+      middleware/          auth.test.ts, error.test.ts, validate.test.ts
+      repositories/        user-repository.test.ts, user-repository.contract.ts
+      routes/, services/   auth.test.ts, auth-service.test.ts
+      support/             helpers.ts
     package.json, tsconfig.json, tsconfig.test.json
     vitest.config.ts, vitest.emulator.config.ts
     pnpm-lock.yaml, pnpm-workspace.yaml
@@ -260,7 +266,8 @@ events. They must be idempotent where a retry is possible.
 
 Ports and adapters for persistence. Implemented: `user-repository.ts` defines
 the `UserRepository` port and the in-memory adapter; `save` returns
-`BIRTH_DATE_IMMUTABLE` instead of overwriting a verified birth date.
+`BIRTH_DATE_IMMUTABLE` instead of overwriting a verified birth date. The shared
+contract suite lives in `apps/server/tests/repositories`.
 
 Firebase adapters keep Firestore collection paths, Realtime Database paths,
 security-rule assumptions, and emulator setup here, not in routes or domain.
@@ -458,9 +465,10 @@ matchable, and never sends a rejection reason to the other person.
 
 ## Testing
 
-Server tests use Vitest and `app.request()` for route behavior. Domain tests are
-pure and table-driven. Add a test for every state transition and every refusal
-path.
+Server tests use Vitest at `apps/server/tests`, grouped by layer. Route tests use
+`app.request()`; domain tests are pure and table-driven. The Firebase emulator
+suite lives in `tests/firebase` and runs in its own workflow. Add a test for
+every state transition and every refusal path.
 
 Client tests use xUnit at `apps/client/Tests`. Pure helpers such as
 `InputValidation`, `AgeGate`, and `RoomJoinSummary` are table-tested. Form tests

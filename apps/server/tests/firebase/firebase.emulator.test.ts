@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import * as v from "valibot";
-import { loadServerEnv } from "../lib/env.js";
+import { loadServerEnv } from "../../src/lib/env.js";
 
 const projectId = "demo-hermes";
 const authUrl = "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1";

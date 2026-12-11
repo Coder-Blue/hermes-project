@@ -22,11 +22,5 @@
     "declaration": false
   },
   "include": ["src/**/*.ts"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "src/**/*.test.ts",
-    "src/**/*.contract.ts",
-    "src/test-support/**"
-  ]
+  "exclude": ["node_modules", "dist"]
 }

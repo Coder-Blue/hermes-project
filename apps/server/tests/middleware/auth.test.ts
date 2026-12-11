@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { TokenVerifier } from "../domain/auth.js";
-import { authHeaders, createTestApp } from "../test-support/helpers.js";
+import type { TokenVerifier } from "../../src/domain/auth.js";
+import { authHeaders, createTestApp } from "../support/helpers.js";
 
 describe("auth middleware", () => {
   it("returns 503 when no verifier is configured", async () => {

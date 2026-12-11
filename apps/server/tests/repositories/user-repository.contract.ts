@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { UserRecord } from "../domain/user.js";
-import type { UserRepository } from "./user-repository.js";
+import type { UserRecord } from "../../src/domain/user.js";
+import type { UserRepository } from "../../src/repositories/user-repository.js";
 
 function sampleUser(overrides: Partial<UserRecord> = {}): UserRecord {
   return {
