@@ -84,27 +84,34 @@ Evidence: `pnpm quality`, `pnpm --dir apps/server test`,
 Outcome: a client can present a token, bootstrap a session, and pass the 18+
 gate. Persistence stays behind ports.
 
-- [ ] Define `UserRepository` in `src/repositories/user-repository.ts` with
+- [x] Define `UserRepository` in `src/repositories/user-repository.ts` with
       `findById`, `findByIds`, and `save`; add an in-memory adapter.
-- [ ] Add a repository contract test suite that every adapter must pass.
-- [ ] Add `UserRecord` with a private `birthDate` and a `toPublicUser` mapper
+- [x] Make `save` return `BIRTH_DATE_IMMUTABLE` instead of overwriting a
+      verified birth date, including under concurrent requests.
+- [x] Add a repository contract test suite that every adapter must pass.
+- [x] Add `UserRecord` with a private `birthDate` and a `toPublicUser` mapper
       that never exposes it.
-- [ ] Add `POST /api/v1/auth/verify-age` with `DateOfBirthSchema` and
+- [x] Add `POST /api/v1/auth/verify-age` with `DateOfBirthSchema` and
       `DisplayNameSchema`.
-- [ ] Reject a second, different birth date with `DATE_OF_BIRTH_IMMUTABLE`;
+- [x] Reject a second, different birth date with `DATE_OF_BIRTH_IMMUTABLE`;
       accept the same date as an idempotent retry.
-- [ ] Enforce `MINIMUM_USER_AGE = 18` with the injected clock; table-test leap
+- [x] Enforce `MINIMUM_USER_AGE = 18` with the injected clock; table-test leap
       days, the exact birthday, and future dates.
-- [ ] Return `PublicUser` from every auth response.
-- [ ] Test suspended accounts, missing tokens, invalid tokens, and malformed
-      dates.
-- [ ] Keep `TokenVerifier` provider-neutral; do not import Firebase.
+- [x] Return `PublicUser` from every auth response.
+- [x] Test suspended accounts, missing tokens, invalid tokens, concurrent
+      birth-date writes, control characters, and malformed dates.
+- [x] Keep `TokenVerifier` provider-neutral; do not import Firebase.
 
 Acceptance: auth and age tests pass for the in-memory adapter; no birth date in
 any response; `GET /api/v1/auth/session` returns `needsAgeVerification`.
 
+Evidence: `pnpm quality`, `pnpm --dir apps/server test`,
+`pnpm --dir apps/server test:coverage`, `pnpm --dir apps/server build`.
+Review record: `docs/verification/pr-28-review.md`.
+
 Handoff: when M1 merges, iamzyzy starts F2 and F3. F3 must pass the same
-repository contract suite against the Firestore emulator.
+repository contract suite against the Firestore emulator and enforce the birth
+date conflict inside its transaction.
 
 ### M2: profile and Date mode settings
 
@@ -277,6 +284,8 @@ the auth request tests against the adapter.
 
 - [ ] Implement `UserRepository` and `ProfileRepository` against Firestore.
 - [ ] Store `birth_date` in the private user document; never return it.
+- [ ] Enforce birth date immutability inside the `save` transaction and return
+      `BIRTH_DATE_IMMUTABLE`; run the shared repository contract suite.
 - [ ] Use `snake_case` only inside the adapter; map to domain types.
 - [ ] Use batched reads for `findByIds` and `findByUserIds`.
 - [ ] Add a Firestore emulator contract suite run.

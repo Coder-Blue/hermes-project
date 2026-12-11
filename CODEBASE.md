@@ -154,35 +154,21 @@ apps/
       *Tests.cs
   server/
     src/
-      app.ts
-      dev.ts
-      index.ts
-      domain/
-        auth.ts
-      lib/
-        app-env.ts
-        app-error.ts
-        env.ts
-        logger.ts
-      middleware/
-        auth.ts
-        error.ts
-        request-id.ts
-        validate.ts
-      routes/
-        auth.ts
-        protected.ts
-        v1.ts
-      test-support/
-        helpers.ts
+      app.ts, dev.ts, index.ts
+      domain/        auth.ts, user.ts
+      lib/           app-env.ts, app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
+      middleware/    auth.ts, error.ts, request-id.ts, validate.ts
+      repositories/  user-repository.ts, user-repository.contract.ts
+      routes/        auth.ts, protected.ts, v1.ts
+      services/      auth-service.ts
+      test-support/  firebase.emulator.test.ts, helpers.ts
       *.test.ts
-    package.json
-    tsconfig.json
-    tsconfig.test.json
-    vitest.config.ts
-    pnpm-lock.yaml
-    pnpm-workspace.yaml
-    .env.example
+    package.json, tsconfig.json, tsconfig.test.json
+    vitest.config.ts, vitest.emulator.config.ts
+    pnpm-lock.yaml, pnpm-workspace.yaml
+    .env.example, .env.emulator.example
+.firebaserc, firebase.json, firestore.rules
+firestore.indexes.json, database.rules.json
 docs/
   adr/
     0001-initial-stack.md
@@ -190,9 +176,9 @@ docs/
     0003-firebase-data-platform.md
     0004-group-call-topology.md
     0005-date-mode-matching.md
-  DEVELOPMENT.md
-  GITHUB.md
-  VERIFICATION.md
+  DEVELOPMENT.md, FIREBASE.md, FIREBASE-REVIEW.md
+  GITHUB.md, VERIFICATION.md
+  verification/  firebase-shared-branch.md, pr-28-review.md
 scripts/
   check-emoji.mjs
   check-lines.mjs
@@ -223,11 +209,11 @@ Thin Hono route modules. Each route validates input, resolves the authenticated
 user, calls a service, and maps the result to a response. Route modules do not
 contain business rules.
 
-Planned route groups:
+Planned route groups; `auth` is implemented behind the protected router:
 
 | Group     | Responsibility                                             |
 | --------- | ---------------------------------------------------------- |
-| `auth`    | phone or email challenge, session issue, refresh, revoke   |
+| `auth`    | session bootstrap, 18+ verify-age, refresh, revoke         |
 | `profile` | profile read and update, avatar upload intent, age gate    |
 | `spark`   | join queue, leave queue, current session, date mode, connect decision |
 | `rooms`   | create a room, join, leave, end, participant list          |
@@ -242,6 +228,10 @@ Planned route groups:
 Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
+Implemented: `auth.ts` (principal and verifier port) and `user.ts` (user
+record, calendar age, public DTO); the injected `Clock` lives in
+`src/lib/clock.ts`. Decision windows arrive with M4.
+
 Planned modules:
 
 | Module            | Responsibility                                   |
@@ -254,25 +244,28 @@ Planned modules:
 | `room.ts`         | room state, membership, and the five-person cap  |
 | `moderation.ts`   | report categories, escalation, suspension rules  |
 | `conversation.ts` | message ordering, delivery and read state        |
-| `clock.ts`        | injected clock and decision windows              |
 
 ### `src/services/`
 
 Use cases that combine domain rules with repositories and realtime effects.
-Examples: `joinQueue`, `openSpark`, `endSpark`, `matchDate`, `submitDecision`,
-`sendMessage`, `createRoom`, `joinRoom`, `leaveRoom`, `blockUser`,
-`startDirectCall`.
+Implemented: `auth-service.ts` (session bootstrap, suspended refusal, age gate).
+Planned examples: `joinQueue`, `openSpark`, `endSpark`, `matchDate`,
+`submitDecision`, `sendMessage`, `createRoom`, `joinRoom`, `leaveRoom`,
+`blockUser`, `startDirectCall`.
 
 Services are the only layer that writes to repositories or publishes realtime
 events. They must be idempotent where a retry is possible.
 
 ### `src/repositories/`
 
-Adapters for Firebase. Keep Firestore collection paths, Realtime Database
-paths, security-rule assumptions, and emulator setup here, not in routes or
-domain. Every repository method takes an explicit Firebase client or
-transaction. The Admin SDK is server-only; the Windows client never receives a
-service account.
+Ports and adapters for persistence. Implemented: `user-repository.ts` defines
+the `UserRepository` port and the in-memory adapter; `save` returns
+`BIRTH_DATE_IMMUTABLE` instead of overwriting a verified birth date.
+
+Firebase adapters keep Firestore collection paths, Realtime Database paths,
+security-rule assumptions, and emulator setup here, not in routes or domain.
+Every repository method takes an explicit Firebase client or transaction. The
+Admin SDK is server-only; the Windows client never receives a service account.
 
 ### `src/realtime/`
 

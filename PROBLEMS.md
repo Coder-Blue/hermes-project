@@ -137,6 +137,10 @@ The fix is to store a private birth date on the user record, calculate the age
 at match time with the injected clock, and never return the birth date to a
 client. The baseline leaves Date mode out until M3.
 
+M1 follow-up: `UserRecord.birthDate` and the injected clock now exist, so M3 can
+calculate age at match time. P-04 remains open until the queue stops using
+`ageYears: 22`.
+
 ### P-05 Date mode fallback
 
 `selectQueueMatch` falls back to the normal queue when no Date mode candidate
@@ -315,6 +319,13 @@ pair.
 immutable record and a retry can supply a different date. The next slice should
 treat the birth date as private server data, reject a second, different value
 with `DATE_OF_BIRTH_IMMUTABLE`, and return a public user DTO without it.
+
+M1 follow-up: the age gate stores the birth date privately, returns a public
+DTO without it, and rejects a different retry with `DATE_OF_BIRTH_IMMUTABLE`.
+The repository `save` returns the same conflict instead of overwriting a
+verified date, which closes the concurrent retry race for the in-memory
+adapter. F3 must enforce the rule inside a Firestore transaction. P-21 is
+closed for M1; the Firestore adapter remains the open handoff.
 
 ### P-22 to P-30 Cleanup items
 

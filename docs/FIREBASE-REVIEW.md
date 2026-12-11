@@ -1,5 +1,12 @@
 # Independent review: Firebase F1
 
+## 2026-12-11 review fixes
+
+The M1 source changed after the review below to close the findings recorded in
+`docs/verification/pr-28-review.md`. This record still covers the F1 diff at
+`755688d`; it is not an approval of the later M1 fixes. A fresh reviewer must
+approve the combined branch.
+
 ## 2026-12-11 follow-up: current shared branch
 
 Reviewed the local F1 diff against `origin/feat/issue-1-auth-age-gate` at
