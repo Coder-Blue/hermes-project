@@ -114,7 +114,7 @@ function isFieldEnforced(
   matchableFields: readonly DateMatchableField[],
   field: DateMatchableField,
 ): boolean {
-  return matchableFields.length === 0 || matchableFields.includes(field);
+  return matchableFields.includes(field);
 }
 
 export function satisfiesDatePreferences(

@@ -135,6 +135,51 @@ describe("matching domain", () => {
     ).toBe(false);
   });
 
+  it("does not apply preferences for fields the user did not mark matchable", () => {
+    const userA = makeVerifiedUser("user-a", "2000-01-01");
+    const userB = makeVerifiedUser("user-b", "1990-01-01");
+
+    const profileA = {
+      ...createDefaultProfile("user-a", "2026-01-01T00:00:00.000Z"),
+      dateMode: {
+        enabled: true,
+        matchableFields: [],
+        preferences: {
+          ageRange: { min: 18, max: 20 },
+          genders: ["woman" as const],
+          languages: [],
+          interests: [],
+          smoking: null,
+        },
+      },
+    };
+
+    const profileB = {
+      ...createDefaultProfile("user-b", "2026-01-01T00:00:00.000Z"),
+      dateMode: {
+        enabled: true,
+        matchableFields: [],
+        preferences: {
+          ageRange: { min: 18, max: 20 },
+          genders: ["woman" as const],
+          languages: [],
+          interests: [],
+          smoking: null,
+        },
+      },
+    };
+
+    expect(
+      canMatchInDateMode({
+        userA,
+        profileA,
+        userB,
+        profileB,
+        now,
+      }),
+    ).toBe(true);
+  });
+
   it("filters self, active users, excluded partners, and mismatched modes", () => {
     const usersById = new Map<string, UserRecord>([
       ["self", makeVerifiedUser("self", "2000-01-01")],
