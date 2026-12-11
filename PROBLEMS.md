@@ -313,7 +313,7 @@ The baseline adds `vitest.config.ts`, `tsconfig.test.json`, typechecks tests,
 and covers 96.96 percent of statements with 27 tests.
 
 F2 follow-up: tests live under `apps/server/tests`, the test tsconfig typechecks
-them, and 142 tests cover the auth adapter contract, unit, and emulator paths.
+them, and 142 unit/request plus 12 emulator tests cover the auth adapter.
 
 ### P-20 Data and cursor issues
 
@@ -355,8 +355,8 @@ closed for M1; the Firestore adapter remains the open handoff.
 - P-25: the submitted `RoundedSelect.cs` disposal change had no regression test
   and used the same deferred pattern the finding warned about. This revision
   reverts it; open a focused `fix/...` change with a failing test.
-- P-26: use Hono 5.0.1, remove `firebase-admin`, align `@types/node` with the
-  Node 24 runtime, and keep one lockfile per workspace.
+- P-26: use Hono 5.0.1, keep `firebase-admin` server-only for F2, align
+  `@types/node` with the Node 24 runtime, and keep one lockfile per workspace.
 - P-27: `CODEBASE.md` described a two-test scaffold while the branch had a full
   API; docs must match the branch.
 - P-28: add `secureHeaders`, a body-size limit, and a JSON content-type policy.

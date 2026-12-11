@@ -55,8 +55,9 @@ during the author run.
 
 The branch is based on `42dc4b8` and has no conflicts with current `main`. The
 review found the F2 adapter aligned with the current `src/schemas` and
-`apps/server/tests` layout. No schema definition was added outside `src/schemas`,
-and the adapter introduces no class declaration.
+`apps/server/tests` layout. No production schema definition was added outside
+`src/schemas`; the Auth emulator test keeps a local `SignUpSchema`. The adapter
+introduces no class declaration.
 
 ```text
 pnpm quality
