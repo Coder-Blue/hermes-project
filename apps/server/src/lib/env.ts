@@ -1,8 +1,9 @@
 import * as v from "valibot";
+import { DEFAULT_DECISION_WINDOW_SECONDS } from "../domain/decision.js";
 import { ServerEnvSchema } from "../schemas/env.schema.js";
 import { type FirebaseEnvSource, validateFirebaseEnv } from "./firebase-env.js";
 
-export const DEFAULT_DECISION_WINDOW_SECONDS = 900;
+export { DEFAULT_DECISION_WINDOW_SECONDS };
 
 export type ServerEnv = {
   port: number;

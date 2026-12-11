@@ -1,11 +1,11 @@
 import type { DocumentReference } from "firebase-admin/firestore";
+import { DEFAULT_DECISION_WINDOW_SECONDS } from "../../domain/decision.js";
 import { type SparkSession, endSparkSession } from "../../domain/matching.js";
 import { isSparkBetweenUsers } from "../../domain/social.js";
 import { appError } from "../../lib/app-error.js";
 import type { CreateSparkResult, SparkRepository } from "../spark-repository.js";
 import { validateUserId, withFirestoreBoundary } from "./firestore-boundary.js";
 import {
-  DEFAULT_DECISION_WINDOW_SECONDS,
   type FirestoreDocumentSnapshotLike,
   type FirestoreSparkWriteRecord,
   decodeActiveSparkPointer,

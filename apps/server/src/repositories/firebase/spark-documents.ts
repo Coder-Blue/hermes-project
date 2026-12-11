@@ -15,8 +15,6 @@ import {
 } from "../../schemas/firestore-spark.schema.js";
 import { validateUserId } from "./firestore-boundary.js";
 
-export const DEFAULT_DECISION_WINDOW_SECONDS = 900;
-
 export type FirestoreSparkWriteRecord =
   | FirestoreSparkDocument
   | FirestoreActiveSparkPointer

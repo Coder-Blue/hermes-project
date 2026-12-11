@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { ConnectDecisionRecord } from "../../src/domain/decision.js";
-import type { SparkSession } from "../../src/domain/matching.js";
 import {
   DEFAULT_DECISION_WINDOW_SECONDS,
+  type ConnectDecisionRecord,
+} from "../../src/domain/decision.js";
+import type { SparkSession } from "../../src/domain/matching.js";
+import {
   decodeActiveSparkPointer,
   decodeDecision,
   decodeSparkSession,
