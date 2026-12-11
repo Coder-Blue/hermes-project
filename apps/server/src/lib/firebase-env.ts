@@ -1,19 +1,12 @@
 import * as v from "valibot";
+import type { FirebaseEnvSource } from "../types/runtime.js";
 import {
   FirebaseEmulatorEnvSchema,
   FirebaseModeSchema,
   FirebaseProductionEnvSchema,
 } from "../schemas/firebase-env.schema.js";
 
-export type FirebaseEnvSource = {
-  FIREBASE_MODE?: string | undefined;
-  FIREBASE_PROJECT_ID?: string | undefined;
-  FIREBASE_DATABASE_URL?: string | undefined;
-  GCLOUD_PROJECT?: string | undefined;
-  FIREBASE_AUTH_EMULATOR_HOST?: string | undefined;
-  FIRESTORE_EMULATOR_HOST?: string | undefined;
-  FIREBASE_DATABASE_EMULATOR_HOST?: string | undefined;
-};
+export type { FirebaseEnvSource };
 
 export function validateFirebaseEnv(
   source: FirebaseEnvSource,

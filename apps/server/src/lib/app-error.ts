@@ -1,15 +1,6 @@
-export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 422 | 429 | 500 | 503;
+import type { AppError, ErrorStatus, ValidationIssue } from "../types/runtime.js";
 
-export type ValidationIssue = {
-  path: string;
-  message: string;
-};
-
-export type AppError = Error & {
-  status: ErrorStatus;
-  code: string;
-  details: ValidationIssue[] | undefined;
-};
+export type { AppError, ErrorStatus, ValidationIssue };
 
 export function appError(
   status: ErrorStatus,

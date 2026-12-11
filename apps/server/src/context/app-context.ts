@@ -1,19 +1,8 @@
-import type { Context, Hono, MiddlewareHandler } from "hono";
 import { createFactory } from "hono/factory";
-import type { AuthPrincipal } from "../domain/auth.js";
+import type { AuthPrincipal } from "../types/domain.js";
+import type { AppContext, AppEnv, AppMiddleware, AppRouter, AppVariables } from "../types/http.js";
 
-export type AppVariables = {
-  requestId: string;
-  auth: AuthPrincipal;
-};
-
-export type AppEnv = { Variables: AppVariables };
-
-export type AppContext = Context<AppEnv>;
-
-export type AppMiddleware = MiddlewareHandler<AppEnv>;
-
-export type AppRouter = Hono<AppEnv>;
+export type { AppContext, AppEnv, AppMiddleware, AppRouter, AppVariables };
 
 export const appFactory = createFactory<AppEnv>();
 

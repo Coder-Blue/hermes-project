@@ -1,16 +1,10 @@
 import type { ErrorHandler, NotFoundHandler } from "hono";
 import { type AppContext, type AppEnv, getRequestId } from "../context/app-context.js";
 import { type ValidationIssue, isAppError } from "../lib/app-error.js";
+import type { ErrorResponseBody } from "../types/runtime.js";
 import { logger } from "../lib/logger.js";
 
-export type ErrorResponseBody = {
-  error: {
-    code: string;
-    message: string;
-    requestId: string;
-    details?: ValidationIssue[];
-  };
-};
+export type { ErrorResponseBody };
 
 function errorBody(
   c: AppContext,

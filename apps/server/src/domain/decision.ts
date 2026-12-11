@@ -1,25 +1,19 @@
 import type { SparkSession } from "./matching.js";
+import type {
+  ConnectDecisionRecord,
+  DecisionChoice,
+  DecisionEligibilityResult,
+  PublicDecisionReceipt,
+} from "../types/domain.js";
+
+export type {
+  ConnectDecisionRecord,
+  DecisionChoice,
+  DecisionEligibilityResult,
+  PublicDecisionReceipt,
+};
 
 export const DEFAULT_DECISION_WINDOW_SECONDS = 900;
-
-export type DecisionChoice = "accept" | "decline";
-
-export type ConnectDecisionRecord = {
-  sparkId: string;
-  userId: string;
-  decision: DecisionChoice;
-  decidedAt: string;
-};
-
-export type PublicDecisionReceipt = {
-  sparkId: string;
-  decision: DecisionChoice;
-  decidedAt: string;
-};
-
-export type DecisionEligibilityResult =
-  | { ok: true; deadlineIso: string }
-  | { ok: false; reason: "SPARK_NOT_ENDED" | "DECISION_WINDOW_CLOSED" };
 
 export function toPublicDecisionReceipt(record: ConnectDecisionRecord): PublicDecisionReceipt {
   return {

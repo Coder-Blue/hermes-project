@@ -1,9 +1,9 @@
-import type { DocumentSnapshot } from "firebase-admin/firestore";
 import * as v from "valibot";
 import type { UserProfile } from "../../domain/profile.js";
 import { appError } from "../../lib/app-error.js";
 import { FirestoreProfileDocumentSchema } from "../../schemas/firestore.schema.js";
 import { PatchProfileBodySchema } from "../../schemas/profile.schema.js";
+import type { FirestoreDocumentSnapshotLike } from "./firestore-boundary.js";
 
 function hasValidProfileFields(profile: UserProfile): boolean {
   const { userId: _id, createdAt: _created, updatedAt: _updated, ...fields } = profile;
@@ -41,9 +41,7 @@ export function encodeProfile(profile: UserProfile) {
   return parsed.output;
 }
 
-export function decodeProfile(
-  snapshot: Pick<DocumentSnapshot, "exists" | "id" | "data">,
-): UserProfile | null {
+export function decodeProfile(snapshot: FirestoreDocumentSnapshotLike): UserProfile | null {
   if (!snapshot.exists) {
     return null;
   }

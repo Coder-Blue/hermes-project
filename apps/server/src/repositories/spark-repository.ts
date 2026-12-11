@@ -1,26 +1,7 @@
-import { type SparkSession, endSparkSession } from "../domain/matching.js";
+import { type SparkSession, endSparkSession, isLiveSpark } from "../domain/matching.js";
+import type { CreateSparkResult, SparkRepository } from "../types/repositories.js";
 
-export type CreateSparkResult =
-  | { ok: true }
-  | { ok: false; reason: "SPARK_ALREADY_ACTIVE" | "ALREADY_EXISTS" };
-
-export type SparkRepository = {
-  findById(id: string): Promise<SparkSession | null>;
-  findActiveByUserId(userId: string): Promise<SparkSession | null>;
-  create(session: SparkSession): Promise<CreateSparkResult>;
-  save(session: SparkSession): Promise<void>;
-  endActiveBetweenUsers(
-    userA: string,
-    userB: string,
-    endedBy: string,
-    endReason: string,
-    endedAt: string,
-  ): Promise<SparkSession | null>;
-};
-
-function isLiveState(session: SparkSession): boolean {
-  return session.state === "matched" || session.state === "active";
-}
+export type { CreateSparkResult, SparkRepository };
 
 function cloneSparkSession(session: SparkSession): SparkSession {
   return { ...session };
@@ -35,7 +16,7 @@ export function createInMemorySparkRepository(
 
   function findLiveForUser(userId: string): SparkSession | undefined {
     for (const session of store.values()) {
-      if (isLiveState(session) && (session.userA === userId || session.userB === userId)) {
+      if (isLiveSpark(session) && (session.userA === userId || session.userB === userId)) {
         return session;
       }
     }
@@ -61,7 +42,7 @@ export function createInMemorySparkRepository(
         return { ok: false, reason: "ALREADY_EXISTS" };
       }
 
-      if (isLiveState(session)) {
+      if (isLiveSpark(session)) {
         if (
           findLiveForUser(session.userA) !== undefined ||
           findLiveForUser(session.userB) !== undefined
@@ -87,7 +68,7 @@ export function createInMemorySparkRepository(
       endedAt: string,
     ): Promise<SparkSession | null> {
       for (const session of store.values()) {
-        if (!isLiveState(session)) {
+        if (!isLiveSpark(session)) {
           continue;
         }
 

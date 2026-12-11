@@ -1,10 +1,12 @@
-import type { DocumentReference, Query } from "firebase-admin/firestore";
 import { type FriendshipRecord, toCanonicalUserPair } from "../../domain/social.js";
-import type { FirestoreFriendshipDocument } from "../../schemas/firestore-social.schema.js";
+import type {
+  FriendshipFirestoreClient,
+  FriendshipFirestoreDocRefLike,
+  FriendshipFirestoreQueryLike,
+} from "../../types/firebase.js";
 import type { CreateFriendshipResult, FriendshipRepository } from "../friendship-repository.js";
 import { validateUserId, withFirestoreBoundary } from "./firestore-boundary.js";
 import {
-  type FirestoreSocialSnapshotLike,
   decodeFriendship,
   encodeFriendship,
   makeFriendshipDocumentId,
@@ -12,29 +14,11 @@ import {
 
 const FRIENDSHIPS_COLLECTION = "friendships";
 
-export type FriendshipFirestoreDocRefLike = {
-  get(): Promise<FirestoreSocialSnapshotLike>;
-};
-
-export type FriendshipFirestoreQueryLike = {
-  get(): Promise<{ docs: readonly FirestoreSocialSnapshotLike[] }>;
-};
-
-export type FriendshipFirestoreClient<
-  TDocRef extends FriendshipFirestoreDocRefLike = DocumentReference,
-  TQuery extends FriendshipFirestoreQueryLike = Query,
-> = {
-  collection(name: string): {
-    doc(id: string): TDocRef;
-    where(field: "user_low" | "user_high", opStr: "==", value: string): TQuery;
-  };
-  runTransaction<T>(
-    updateFunction: (transaction: {
-      get(ref: TDocRef): Promise<FirestoreSocialSnapshotLike>;
-      set(ref: TDocRef, data: FirestoreFriendshipDocument): void;
-    }) => Promise<T>,
-  ): Promise<T>;
-};
+export type {
+  FriendshipFirestoreClient,
+  FriendshipFirestoreDocRefLike,
+  FriendshipFirestoreQueryLike,
+} from "../../types/firebase.js";
 
 export function createFirestoreFriendshipRepository<
   TDocRef extends FriendshipFirestoreDocRefLike,

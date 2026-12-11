@@ -1,23 +1,12 @@
 import * as v from "valibot";
 import { DEFAULT_DECISION_WINDOW_SECONDS } from "../domain/decision.js";
 import { ServerEnvSchema } from "../schemas/env.schema.js";
-import { type FirebaseEnvSource, validateFirebaseEnv } from "./firebase-env.js";
+import type { EnvSource, ServerEnv } from "../types/runtime.js";
+import { validateFirebaseEnv } from "./firebase-env.js";
+
+export type { EnvSource, ServerEnv };
 
 export { DEFAULT_DECISION_WINDOW_SECONDS };
-
-export type ServerEnv = {
-  port: number;
-  nodeEnv: "development" | "test" | "production";
-  allowDevAuth: boolean;
-  decisionWindowSeconds: number;
-};
-
-export type EnvSource = FirebaseEnvSource & {
-  PORT?: string | undefined;
-  NODE_ENV?: string | undefined;
-  ALLOW_DEV_AUTH?: string | undefined;
-  DECISION_WINDOW_SECONDS?: string | undefined;
-};
 
 export function loadServerEnv(source: EnvSource): ServerEnv {
   const parsed = v.parse(ServerEnvSchema, source);

@@ -1,8 +1,5 @@
 import { type AppMiddleware, type AppRouter, appFactory } from "../context/app-context.js";
-import type { AuthService } from "../services/auth-service.js";
-import type { ProfileService } from "../services/profile-service.js";
-import type { SocialService } from "../services/social-service.js";
-import type { SparkService } from "../services/spark-service.js";
+import type { V1RouterServices } from "../types/http.js";
 import { createAuthRoutes } from "./auth.js";
 import { createFriendsRoutes } from "./friends.js";
 import { createProfileRoutes } from "./profile.js";
@@ -10,12 +7,7 @@ import { createProtectedRouter } from "./protected.js";
 import { createReportRoutes } from "./reports.js";
 import { createSparkRoutes } from "./spark.js";
 
-export type V1RouterServices = {
-  auth: AuthService;
-  profile: ProfileService;
-  spark: SparkService;
-  social: SocialService;
-};
+export type { V1RouterServices };
 
 export function createV1Router(
   authMiddleware: AppMiddleware,

@@ -1,18 +1,39 @@
 import { MINIMUM_USER_AGE } from "./user.js";
+import type {
+  AgeRange,
+  DateMatchableField,
+  DateModePatch,
+  DateModeSettings,
+  DatePreferences,
+  DatePreferencesPatch,
+  Gender,
+  ProfilePatch,
+  SmokingHabit,
+  SmokingPreference,
+  UserProfile,
+} from "../types/domain.js";
+
+export type {
+  AgeRange,
+  DateMatchableField,
+  DateModePatch,
+  DateModeSettings,
+  DatePreferences,
+  DatePreferencesPatch,
+  Gender,
+  ProfilePatch,
+  SmokingHabit,
+  SmokingPreference,
+  UserProfile,
+};
 
 export const MAXIMUM_PROFILE_AGE = 100;
 
 export const GENDERS = ["woman", "man", "non_binary", "other"] as const;
 
-export type Gender = (typeof GENDERS)[number];
-
 export const SMOKING_HABITS = ["non_smoker", "occasional", "smoker"] as const;
 
-export type SmokingHabit = (typeof SMOKING_HABITS)[number];
-
 export const SMOKING_PREFERENCES = ["any", "non_smoker", "occasional", "smoker"] as const;
-
-export type SmokingPreference = (typeof SMOKING_PREFERENCES)[number];
 
 export const DATE_MATCHABLE_FIELDS = [
   "interests",
@@ -21,64 +42,6 @@ export const DATE_MATCHABLE_FIELDS = [
   "ageRange",
   "smoking",
 ] as const;
-
-export type DateMatchableField = (typeof DATE_MATCHABLE_FIELDS)[number];
-
-export type AgeRange = {
-  min: number;
-  max: number;
-};
-
-export type DatePreferences = {
-  ageRange: AgeRange | null;
-  genders: Gender[];
-  languages: string[];
-  interests: string[];
-  smoking: SmokingPreference | null;
-};
-
-export type DateModeSettings = {
-  enabled: boolean;
-  matchableFields: DateMatchableField[];
-  preferences: DatePreferences;
-};
-
-export type UserProfile = {
-  userId: string;
-  bio: string | null;
-  avatarUrl: string | null;
-  gender: Gender | null;
-  languages: string[];
-  interests: string[];
-  smoking: SmokingHabit | null;
-  dateMode: DateModeSettings;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type DatePreferencesPatch = {
-  ageRange?: AgeRange | null | undefined;
-  genders?: Gender[] | undefined;
-  languages?: string[] | undefined;
-  interests?: string[] | undefined;
-  smoking?: SmokingPreference | null | undefined;
-};
-
-export type DateModePatch = {
-  enabled?: boolean | undefined;
-  matchableFields?: DateMatchableField[] | undefined;
-  preferences?: DatePreferencesPatch | undefined;
-};
-
-export type ProfilePatch = {
-  bio?: string | null | undefined;
-  avatarUrl?: string | null | undefined;
-  gender?: Gender | null | undefined;
-  languages?: string[] | undefined;
-  interests?: string[] | undefined;
-  smoking?: SmokingHabit | null | undefined;
-  dateMode?: DateModePatch | undefined;
-};
 
 export function createDefaultProfile(userId: string, nowIso: string): UserProfile {
   return {

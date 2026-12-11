@@ -1,0 +1,63 @@
+import type { Context, Hono, MiddlewareHandler } from "hono";
+import type { AuthPrincipal, IdGenerator, TokenVerifier } from "./domain.js";
+import type {
+  BlockRepository,
+  ConversationRepository,
+  DecisionRepository,
+  FriendshipRepository,
+  ProfileRepository,
+  QueueRepository,
+  ReportRepository,
+  SparkRepository,
+  UserRepository,
+} from "./repositories.js";
+import type {
+  AuthService,
+  BlockChecker,
+  DomainEventPublisher,
+  ProfileService,
+  RoomBlockEvictor,
+  SocialService,
+  SparkService,
+} from "./services.js";
+import type { Clock, EnvSource, IdempotencyStore } from "./runtime.js";
+
+export type AppVariables = {
+  requestId: string;
+  auth: AuthPrincipal;
+};
+
+export type AppEnv = { Variables: AppVariables };
+
+export type AppContext = Context<AppEnv>;
+
+export type AppMiddleware = MiddlewareHandler<AppEnv>;
+
+export type AppRouter = Hono<AppEnv>;
+
+export type AppDependencies = {
+  envSource?: EnvSource;
+  tokenVerifier?: TokenVerifier | null;
+  userRepository?: UserRepository;
+  profileRepository?: ProfileRepository;
+  queueRepository?: QueueRepository;
+  sparkRepository?: SparkRepository;
+  decisionRepository?: DecisionRepository;
+  friendshipRepository?: FriendshipRepository;
+  blockRepository?: BlockRepository;
+  conversationRepository?: ConversationRepository;
+  reportRepository?: ReportRepository;
+  idempotencyStore?: IdempotencyStore;
+  clock?: Clock;
+  idGenerator?: IdGenerator;
+  isBlocked?: BlockChecker;
+  evictFromRooms?: RoomBlockEvictor;
+  onEvent?: DomainEventPublisher;
+};
+
+export type V1RouterServices = {
+  auth: AuthService;
+  profile: ProfileService;
+  spark: SparkService;
+  social: SocialService;
+};

@@ -1,12 +1,7 @@
 import type { UserRecord } from "../domain/user.js";
+import type { UserRepository, UserSaveResult } from "../types/repositories.js";
 
-export type UserSaveResult = { ok: true } | { ok: false; reason: "BIRTH_DATE_IMMUTABLE" };
-
-export type UserRepository = {
-  findById(id: string): Promise<UserRecord | null>;
-  findByIds(ids: readonly string[]): Promise<UserRecord[]>;
-  save(user: UserRecord): Promise<UserSaveResult>;
-};
+export type { UserRepository, UserSaveResult };
 
 export function createInMemoryUserRepository(
   initialUsers: readonly UserRecord[] = [],

@@ -13,7 +13,7 @@ import {
 
 export const DEFAULT_QUEUE_ENTRY_TTL_MS = 300_000;
 
-export type RealtimeStoredRecord = RealtimeQueueRecord | RealtimePresenceRecord;
+export type { RealtimeStoredRecord } from "../../types/firebase.js";
 
 export function validateRealtimeUserId(id: string): string {
   const parsed = v.safeParse(RealtimeUserIdSchema, id);

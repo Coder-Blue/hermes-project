@@ -1,14 +1,7 @@
 import type { ConnectDecisionRecord } from "../domain/decision.js";
+import type { DecisionRepository, SaveDecisionResult } from "../types/repositories.js";
 
-export type SaveDecisionResult =
-  | { ok: true; record: ConnectDecisionRecord }
-  | { ok: false; existing: ConnectDecisionRecord };
-
-export type DecisionRepository = {
-  findBySparkAndUser(sparkId: string, userId: string): Promise<ConnectDecisionRecord | null>;
-  listBySparkId(sparkId: string): Promise<ConnectDecisionRecord[]>;
-  saveOnce(record: ConnectDecisionRecord): Promise<SaveDecisionResult>;
-};
+export type { DecisionRepository, SaveDecisionResult };
 
 function makeDecisionKey(sparkId: string, userId: string): string {
   return `${sparkId}:${userId}`;

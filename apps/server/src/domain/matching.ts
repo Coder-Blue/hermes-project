@@ -1,53 +1,28 @@
 import { type DateMatchableField, type UserProfile, normalizeStringList } from "./profile.js";
 import { type UserRecord, calculateAgeYears } from "./user.js";
+import type {
+  IdGenerator,
+  LeaveCooldownState,
+  PublicSparkSession,
+  QueueEntry,
+  SparkSession,
+  SparkState,
+  UserPresence,
+} from "../types/domain.js";
 
-export type IdGenerator = () => string;
+export type {
+  IdGenerator,
+  LeaveCooldownState,
+  PublicSparkSession,
+  QueueEntry,
+  SparkSession,
+  SparkState,
+  UserPresence,
+};
 
 export const IMMEDIATE_LEAVE_WINDOW_MS = 10_000;
 export const IMMEDIATE_LEAVE_THRESHOLD = 3;
 export const QUEUE_COOLDOWN_MS = 30_000;
-
-export type QueueEntry = {
-  userId: string;
-  joinedAt: string;
-  dateMode: boolean;
-};
-
-export type UserPresence = {
-  userId: string;
-  online: boolean;
-  updatedAt: string;
-  expiresAt: string;
-};
-
-export type SparkState = "matched" | "active" | "ended" | "cancelled";
-
-export type SparkSession = {
-  id: string;
-  userA: string;
-  userB: string;
-  dateMode: boolean;
-  state: SparkState;
-  createdAt: string;
-  endedAt: string | null;
-  endedBy: string | null;
-  endReason: string | null;
-};
-
-export type PublicSparkSession = {
-  id: string;
-  userA: string;
-  userB: string;
-  dateMode: boolean;
-  state: SparkState;
-  createdAt: string;
-  endedAt: string | null;
-};
-
-export type LeaveCooldownState = {
-  consecutiveImmediateLeaves: number;
-  cooldownUntilMs: number | null;
-};
 
 export function toPublicSparkSession(session: SparkSession): PublicSparkSession {
   return {
@@ -79,6 +54,18 @@ export function createSparkSession(params: {
     endedBy: null,
     endReason: null,
   };
+}
+
+export function isLiveSpark(session: SparkSession): boolean {
+  return session.state === "matched" || session.state === "active";
+}
+
+export function isUserInLiveSpark(session: SparkSession | null, userId: string): boolean {
+  return (
+    session !== null &&
+    isLiveSpark(session) &&
+    (session.userA === userId || session.userB === userId)
+  );
 }
 
 export function endSparkSession(

@@ -1,16 +1,7 @@
 import type { ConversationRecord } from "../domain/social.js";
+import type { ConversationRepository, CreateConversationResult } from "../types/repositories.js";
 
-export type CreateConversationResult = {
-  created: boolean;
-  conversation: ConversationRecord;
-};
-
-export type ConversationRepository = {
-  findById(id: string): Promise<ConversationRecord | null>;
-  findByFriendshipId(friendshipId: string): Promise<ConversationRecord | null>;
-  listByUserId(userId: string): Promise<ConversationRecord[]>;
-  createIfAbsent(conversation: ConversationRecord): Promise<CreateConversationResult>;
-};
+export type { ConversationRepository, CreateConversationResult };
 
 function cloneConversation(record: ConversationRecord): ConversationRecord {
   return { ...record };

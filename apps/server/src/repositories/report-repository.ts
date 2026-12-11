@@ -1,10 +1,7 @@
 import type { ReportRecord } from "../domain/social.js";
+import type { ReportRepository } from "../types/repositories.js";
 
-export type ReportRepository = {
-  create(report: ReportRecord): Promise<void>;
-  findById(id: string): Promise<ReportRecord | null>;
-  listByReporterId(reporterId: string): Promise<ReportRecord[]>;
-};
+export type { ReportRepository };
 
 function cloneReport(record: ReportRecord): ReportRecord {
   return { ...record };

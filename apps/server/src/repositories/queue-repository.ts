@@ -1,17 +1,7 @@
 import type { QueueEntry, UserPresence } from "../domain/matching.js";
+import type { QueueListOptions, QueueRepository } from "../types/repositories.js";
 
-export type QueueListOptions = {
-  dateMode?: boolean | undefined;
-};
-
-export type QueueRepository = {
-  enqueue(entry: QueueEntry): Promise<void>;
-  dequeue(userId: string): Promise<boolean>;
-  claim(userId: string): Promise<boolean>;
-  listWaiting(options?: QueueListOptions): Promise<QueueEntry[]>;
-  setPresence(presence: UserPresence): Promise<void>;
-  getPresence(userId: string): Promise<UserPresence | null>;
-};
+export type { QueueListOptions, QueueRepository };
 
 function cloneQueueEntry(entry: QueueEntry): QueueEntry {
   return {

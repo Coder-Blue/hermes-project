@@ -1,17 +1,6 @@
 import * as v from "valibot";
 import { FirestoreUserIdSchema } from "./firestore.schema.js";
-
-function hasControlCharacter(value: string): boolean {
-  for (const character of value) {
-    const codePoint = character.codePointAt(0);
-
-    if (codePoint !== undefined && (codePoint <= 0x1f || codePoint === 0x7f)) {
-      return true;
-    }
-  }
-
-  return false;
-}
+import { hasControlCharacter } from "./text.js";
 
 export const MAX_DECISION_WINDOW_SECONDS = 86_400;
 

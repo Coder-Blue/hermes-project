@@ -1,24 +1,15 @@
 import { createHash } from "node:crypto";
-import type { Clock } from "./clock.js";
+import type {
+  IdempotencyPayload,
+  IdempotencyRunResult,
+  IdempotencyStore,
+  IdempotencyStoreOptions,
+} from "../types/runtime.js";
+
+export type { IdempotencyPayload, IdempotencyRunResult, IdempotencyStore, IdempotencyStoreOptions };
 
 export const DEFAULT_IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
 export const DEFAULT_IDEMPOTENCY_MAX_ENTRIES = 10_000;
-
-export type IdempotencyScalar = string | number | boolean | null;
-
-export type IdempotencyPayload = {
-  readonly [key: string]: IdempotencyScalar | undefined;
-};
-
-export type IdempotencyStoreOptions = {
-  clock: Clock;
-  ttlMs?: number | undefined;
-  maxEntries?: number | undefined;
-};
-
-export type IdempotencyRunResult<T> =
-  | { ok: true; value: T; replayed: boolean }
-  | { ok: false; reason: "IDEMPOTENCY_KEY_REUSED" };
 
 type StoredEntry = {
   fingerprint: string;
@@ -29,18 +20,6 @@ type StoredEntry = {
 type InFlightEntry = {
   fingerprint: string;
   promise: Promise<string>;
-};
-
-export type IdempotencyStore = {
-  execute<T>(params: {
-    scope: string;
-    actorId: string;
-    key: string;
-    payload: IdempotencyPayload;
-    run: () => Promise<T>;
-  }): Promise<IdempotencyRunResult<T>>;
-  seedCorruptEntry(scope: string, actorId: string, key: string, fingerprint: string): void;
-  size(): number;
 };
 
 function canonicalize(payload: IdempotencyPayload): string {

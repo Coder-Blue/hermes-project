@@ -1,78 +1,28 @@
 import { randomUUID } from "node:crypto";
 import { type AppMiddleware, type AppRouter, appFactory } from "./context/app-context.js";
-import type { TokenVerifier } from "./domain/auth.js";
-import type { IdGenerator } from "./domain/matching.js";
-import { type Clock, systemClock } from "./lib/clock.js";
-import { type EnvSource, loadServerEnv } from "./lib/env.js";
-import { type IdempotencyStore, createIdempotencyStore } from "./lib/idempotency.js";
+import { systemClock } from "./lib/clock.js";
+import { loadServerEnv } from "./lib/env.js";
+import { createIdempotencyStore } from "./lib/idempotency.js";
 import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { requestIdMiddleware } from "./middleware/request-id.js";
-import {
-  type BlockRepository,
-  createInMemoryBlockRepository,
-} from "./repositories/block-repository.js";
-import {
-  type ConversationRepository,
-  createInMemoryConversationRepository,
-} from "./repositories/conversation-repository.js";
-import {
-  type DecisionRepository,
-  createInMemoryDecisionRepository,
-} from "./repositories/decision-repository.js";
-import {
-  type FriendshipRepository,
-  createInMemoryFriendshipRepository,
-} from "./repositories/friendship-repository.js";
-import {
-  type ProfileRepository,
-  createInMemoryProfileRepository,
-} from "./repositories/profile-repository.js";
-import {
-  type QueueRepository,
-  createInMemoryQueueRepository,
-} from "./repositories/queue-repository.js";
-import {
-  type ReportRepository,
-  createInMemoryReportRepository,
-} from "./repositories/report-repository.js";
-import {
-  type SparkRepository,
-  createInMemorySparkRepository,
-} from "./repositories/spark-repository.js";
-import {
-  type UserRepository,
-  createInMemoryUserRepository,
-} from "./repositories/user-repository.js";
+import { createInMemoryBlockRepository } from "./repositories/block-repository.js";
+import { createInMemoryConversationRepository } from "./repositories/conversation-repository.js";
+import { createInMemoryDecisionRepository } from "./repositories/decision-repository.js";
+import { createInMemoryFriendshipRepository } from "./repositories/friendship-repository.js";
+import { createInMemoryProfileRepository } from "./repositories/profile-repository.js";
+import { createInMemoryQueueRepository } from "./repositories/queue-repository.js";
+import { createInMemoryReportRepository } from "./repositories/report-repository.js";
+import { createInMemorySparkRepository } from "./repositories/spark-repository.js";
+import { createInMemoryUserRepository } from "./repositories/user-repository.js";
 import { createV1Router } from "./routes/v1.js";
 import { createAuthService } from "./services/auth-service.js";
 import { createProfileService } from "./services/profile-service.js";
-import { type RoomBlockEvictor, createSocialService } from "./services/social-service.js";
-import {
-  type BlockChecker,
-  type DomainEventPublisher,
-  createSparkService,
-} from "./services/spark-service.js";
+import { createSocialService } from "./services/social-service.js";
+import { createSparkService } from "./services/spark-service.js";
+import type { AppDependencies } from "./types/http.js";
 
-export type AppDependencies = {
-  envSource?: EnvSource;
-  tokenVerifier?: TokenVerifier | null;
-  userRepository?: UserRepository;
-  profileRepository?: ProfileRepository;
-  queueRepository?: QueueRepository;
-  sparkRepository?: SparkRepository;
-  decisionRepository?: DecisionRepository;
-  friendshipRepository?: FriendshipRepository;
-  blockRepository?: BlockRepository;
-  conversationRepository?: ConversationRepository;
-  reportRepository?: ReportRepository;
-  idempotencyStore?: IdempotencyStore;
-  clock?: Clock;
-  idGenerator?: IdGenerator;
-  isBlocked?: BlockChecker;
-  evictFromRooms?: RoomBlockEvictor;
-  onEvent?: DomainEventPublisher;
-};
+export type { AppDependencies };
 
 export function createApp(deps: AppDependencies = {}): AppRouter {
   const env = loadServerEnv(deps.envSource ?? process.env);
