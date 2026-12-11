@@ -8,6 +8,7 @@ import { createInMemoryDecisionRepository } from "../../src/repositories/decisio
 import { createInMemoryFriendshipRepository } from "../../src/repositories/friendship-repository.js";
 import { createInMemoryProfileRepository } from "../../src/repositories/profile-repository.js";
 import { createInMemoryQueueRepository } from "../../src/repositories/queue-repository.js";
+import type { SparkRepository } from "../../src/repositories/spark-repository.js";
 import { createInMemorySparkRepository } from "../../src/repositories/spark-repository.js";
 import { createInMemoryUserRepository } from "../../src/repositories/user-repository.js";
 import { createSparkService } from "../../src/services/spark-service.js";
@@ -184,5 +185,55 @@ describe("SparkService", () => {
     expect(matchedSessionIds.size).toBe(1);
     expect(queuedResults).toHaveLength(1);
     expect(waiting).toHaveLength(1);
+  });
+
+  it("keeps both users queued when session creation fails after the pair is claimed", async () => {
+    const users = createInMemoryUserRepository([verifiedUser("u1"), verifiedUser("u2")]);
+    const profiles = createInMemoryProfileRepository();
+
+    const queue = createInMemoryQueueRepository([
+      { userId: "u1", joinedAt: "2026-06-01T00:00:00.000Z", dateMode: false },
+    ]);
+
+    const baseSparks = createInMemorySparkRepository();
+
+    const sparks: SparkRepository = {
+      ...baseSparks,
+      async create() {
+        return { ok: false, reason: "ALREADY_EXISTS" };
+      },
+    };
+
+    const service = createSparkService({
+      users,
+      profiles,
+      queue,
+      sparks,
+      decisions: createInMemoryDecisionRepository(),
+      friendships: createInMemoryFriendshipRepository(),
+      conversations: createInMemoryConversationRepository(),
+      blocks: createInMemoryBlockRepository(),
+      idempotency: createIdempotencyStore({ clock: fixedClock }),
+      clock: () => new Date("2026-06-01T00:00:05.000Z"),
+      idGenerator: () => "spark-failed",
+    });
+
+    const result = await service.joinQueue(principal("u2"), {});
+
+    expect(result).toEqual({
+      ok: true,
+      outcome: {
+        status: "queued",
+        entry: {
+          userId: "u2",
+          joinedAt: "2026-06-01T00:00:05.000Z",
+          dateMode: false,
+        },
+      },
+    });
+    await expect(queue.listWaiting()).resolves.toEqual([
+      { userId: "u1", joinedAt: "2026-06-01T00:00:00.000Z", dateMode: false },
+      { userId: "u2", joinedAt: "2026-06-01T00:00:05.000Z", dateMode: false },
+    ]);
   });
 });

@@ -348,10 +348,21 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
           const fallbackSession = await deps.sparks.findActiveByUserId(uid);
 
           if (fallbackSession !== null) {
+            if ((await deps.sparks.findActiveByUserId(candidate.userId)) === null) {
+              await deps.queue.enqueue(candidate);
+            }
+
             return {
               ok: true,
               outcome: { status: "matched", session: toPublicSparkSession(fallbackSession) },
             };
+          }
+
+          // Both entries were claimed before the create failed; restore anyone still waiting.
+          await deps.queue.enqueue(selfEntry);
+
+          if ((await deps.sparks.findActiveByUserId(candidate.userId)) === null) {
+            await deps.queue.enqueue(candidate);
           }
 
           continue;
