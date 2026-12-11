@@ -9,10 +9,10 @@ the implementation.
 The repository is an initial scaffold:
 
 - `apps/server` is a Hono 5 app factory with request-id, structured errors,
-  session bootstrap, M1 age gate, M2 profile/Date mode, and M3 queue/matching.
-  It exposes `/health`, `/api/v1/status`, auth, profile, and spark routes.
-  Vitest covers request, auth, profile, matching, domain, and validation.
-  WebRTC signaling and chat transport await their ports.
+  session bootstrap, M1 age gate, M2 profile/Date mode, M3 queue/matching, and
+  M4 decisions, friendship, block, and reports. It exposes auth, profile, spark,
+  friends, and report routes. Vitest covers every layer. WebRTC signaling and
+  chat transport await their ports.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
   recovery, the main shell, rooms, chats, and friends list and request views,
   with shared components, theme, validation helpers, and 119 xUnit tests under
@@ -26,10 +26,10 @@ F1 provides emulators/rules. F2 Auth, F3 Firestore user/profile, and F4 Realtime
 Database queue/presence adapters sit behind ports; see `docs/FIREBASE-QUEUE.md`.
 Staging access is verified; automatic composition and smoke runs remain pending.
 
-F2 Auth, F3 Firestore, F4 Realtime Database, and M3 queue/matching stay behind
-ports until composition switches. WebRTC signaling and chat transport remain
-absent. The client screens are demo UI over local validation; planned paths
-below remain contracts, not existing code.
+F2 Auth, F3 Firestore, F4 Realtime Database, M3 queue/matching, and M4 social
+rules stay behind ports until composition switches. WebRTC signaling and chat
+transport remain absent. The client screens are demo UI over local validation;
+planned paths below remain contracts, not existing code.
 
 ## Runtime shape
 
@@ -156,19 +156,19 @@ apps/
     src/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
-      domain/        auth.ts, matching.ts, profile.ts, user.ts
-      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
+      domain/        auth.ts, decision.ts, matching.ts, profile.ts, social.ts, user.ts
+      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      repositories/  profile-repository.ts, queue-repository.ts, user-repository.ts, firebase/auth-*.ts, firebase/firestore-*.ts, firebase/queue-repository.ts
-      routes/        auth.ts, profile.ts, spark.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, firebase-auth, firestore, realtime-database, profile, spark, env, firebase-env)
-      services/      auth-service.ts, profile-service.ts, spark-service.ts
+      repositories/  block-, conversation-, decision-, friendship-, profile-, queue-, report-, spark-, user-repository.ts, firebase/*
+      routes/        auth.ts, friends.ts, profile.ts, reports.ts, spark.ts, protected.ts, v1.ts
+      schemas/       *.schema.ts (auth, env, firebase-auth, firebase-env, firestore, idempotency, profile, realtime-database, social, spark)
+      services/      auth-service.ts, profile-service.ts, social-service.ts, spark-decision.ts, spark-service.ts
     tests/
-      app/, domain/        app.test.ts, matching.test.ts, profile.test.ts, user.test.ts
-      firebase/, lib/      auth-*.test.ts, firebase*.emulator.test.ts, firestore-*.test.ts, realtime-*.test.ts, env.test.ts, firebase-env.test.ts
+      app/, domain/        app.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, user.test.ts
+      firebase/, lib/      auth-*.test.ts, env.test.ts, firebase*.emulator.test.ts, firebase-env.test.ts, firestore-*.test.ts, idempotency.test.ts, realtime-*.test.ts
       middleware/, support/ auth.test.ts, error.test.ts, validate.test.ts, helpers.ts, token-verifier.contract.ts
-      repositories/        profile-repository.*, queue-repository.*, user-repository.*
-      routes/, services/   auth.test.ts, profile.test.ts, spark.test.ts, auth-service.test.ts, spark-service.test.ts
+      repositories/        decision-, profile-, queue-, social-, spark-, user-repository.*
+      routes/, services/   auth, decisions, profile, social, and spark routes; auth- and spark-service tests
     package.json, tsconfig.json, tsconfig.test.json
     vitest.config.ts, vitest.emulator.config.ts
     pnpm-lock.yaml, pnpm-workspace.yaml
@@ -234,40 +234,39 @@ Planned route groups; `auth` and `profile` are implemented behind the protected 
 Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
-Implemented: `auth.ts`, `user.ts`, and `profile.ts` (Date mode fields, age
-range pair validation, patch normalization). The injected `Clock` lives in
-`src/lib/clock.ts`; decision windows arrive with M4.
+Implemented: `auth.ts`, `user.ts`, `profile.ts`, `matching.ts`, `decision.ts`,
+and `social.ts` (Date mode fields, queue and Spark transitions, private decision
+windows, canonical pairs, block, and report categories). The injected `Clock`
+lives in `src/lib/clock.ts`.
 
 Planned modules:
 
 | Module            | Responsibility                                   |
 | ----------------- | ------------------------------------------------ |
 | `spark-state.ts`  | queue, matched, active, ended transitions        |
-| `decision.ts`     | private connect decisions and the mutual rule    |
 | `friendship.ts`   | creation, removal, block invariants              |
-| `matching.ts`     | eligibility, exclusions, cooldowns, pair history |
 | `date-matching.ts`| opt-in profile compatibility for 1:1 date mode   |
 | `room.ts`         | room state, membership, and the five-person cap  |
-| `moderation.ts`   | report categories, escalation, suspension rules  |
 | `conversation.ts` | message ordering, delivery and read state        |
 
 ### `src/services/`
 
 Use cases that combine domain rules with repositories and realtime effects.
-Implemented: `auth-service.ts` and `profile-service.ts` (session, age gate,
-profile read and patch, Date mode). Planned examples: `joinQueue`, `openSpark`,
-`endSpark`, `matchDate`, `submitDecision`, `sendMessage`, `createRoom`,
-`joinRoom`, `leaveRoom`, `blockUser`, `startDirectCall`.
+Implemented: `auth-service.ts`, `profile-service.ts`, `spark-service.ts`,
+`spark-decision.ts`, and `social-service.ts` (session, age gate, profile, queue
+and matching, decisions with windows, friendship, block, and reports). Planned:
+`sendMessage`, `createRoom`, `joinRoom`, `leaveRoom`, `startDirectCall`.
 
 Services are the only layer that writes to repositories or publishes realtime
 events. They must be idempotent where a retry is possible.
 
 ### `src/repositories/`
 
-Ports and adapters. `user-repository.ts` and `profile-repository.ts` define
-their ports and in-memory adapters; both contract suites live in
-`apps/server/tests/repositories`. F2 adds `firebase/auth-*`; F3 adds
-`firebase/firestore-*`. Neither is the default until composition.
+Ports and adapters for users, profiles, queue, sparks, decisions, friendships,
+blocks, conversations, and reports; every port has an in-memory adapter and a
+contract suite under `apps/server/tests/repositories`. F2 adds `firebase/auth-*`;
+F3 adds `firebase/firestore-*`; F4 adds `firebase/queue-repository.ts`. None is
+the default until composition.
 
 Firebase adapters keep Firestore collection paths, Realtime Database paths,
 security-rule assumptions, and emulator setup here, not in routes or domain.

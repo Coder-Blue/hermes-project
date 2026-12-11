@@ -175,8 +175,9 @@ repository contract tests before F4 starts.
 - [x] Create exactly one friendship and one conversation for mutual acceptance.
 - [x] Return no partner decision and no rejection reason.
 - [x] Make block bidirectional in effect, immediate, and idempotent.
-- [x] Remove the friendship in the same block transaction.
-- [x] Evict the blocked user from active rooms and end an active Spark.
+- [x] Remove the friendship in the same block request path; F6 proves the
+      Firestore transaction.
+- [x] Expose room eviction and end an active Spark on block; M6 wires rooms.
 - [x] Emit a `friend.removed` event on removal.
 - [x] Authorize report targets and attached Spark ids; reject self-reports.
 - [x] Test one-sided acceptance, duplicate acceptance, blocked mutual
