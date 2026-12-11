@@ -83,3 +83,50 @@ body, or issue state was changed. Graphify remains unavailable locally.
 The current default app composition is still in-memory. Successful injection
 tests do not claim an automatic runtime switch or production smoke run. Exact
 remaining composition work is listed in `docs/FIREBASE-PERSISTENCE.md`.
+
+## 2026-12-11 review follow-up
+
+The branch was rebased with `git rebase --onto origin/main f8d5a1e` so only the
+F3 commit remains on top of current `main` at `c246c60`; the old F2 commit is
+already merged and is not replayed. The only conflict was a stale
+`CODEBASE.md` paragraph, resolved to the current F2/F3 composition wording.
+The PR is now conflict-free.
+
+The review found no new blocking defects in the F3 adapters. The current gates
+were rerun after the rebase:
+
+```text
+pnpm quality
+Line budget: OK (182 owned files at or below 500 lines)
+Emoji audit: OK (202 text files scanned)
+EXIT 0
+
+pnpm --dir apps/server test
+Test Files  17 passed (17)
+Tests       157 passed (157)
+
+pnpm --dir apps/server test:coverage
+Statements 93.59%; branches 91.15%; functions 94.59%; lines 93.5%
+
+pnpm --dir apps/server build
+EXIT 0; dist has no *.test.js and no *.contract.js
+
+pnpm --dir apps/server test:emulator
+Test Files  3 passed (3)
+Tests       28 passed (28)
+
+actionlint .github/workflows/vitest.yml .github/workflows/firebase-emulator-tests.yml
+EXIT 0
+
+dotnet test apps/client/client.slnx --no-build
+Passed: 119; Failed: 0; Skipped: 0; Total: 119
+```
+
+Static checks: no test/contract file lives under `apps/server/src`, no
+production Valibot schema lives outside `src/schemas`, and no class declaration
+was added.
+
+Residual handoff: default Auth/Firestore composition remains Carliouz's switch;
+F3's profile save writes a complete document, so concurrent profile patches
+still need a service-level transaction or field mask when composition lands.
+F3 does not change M3 matching or F9 rules.
