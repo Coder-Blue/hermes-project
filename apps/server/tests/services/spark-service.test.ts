@@ -1,10 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDefaultProfile } from "../../src/domain/profile.js";
 import type { UserRecord } from "../../src/domain/user.js";
+import { createIdempotencyStore } from "../../src/lib/idempotency.js";
+import { createInMemoryBlockRepository } from "../../src/repositories/block-repository.js";
+import { createInMemoryConversationRepository } from "../../src/repositories/conversation-repository.js";
+import { createInMemoryDecisionRepository } from "../../src/repositories/decision-repository.js";
+import { createInMemoryFriendshipRepository } from "../../src/repositories/friendship-repository.js";
 import { createInMemoryProfileRepository } from "../../src/repositories/profile-repository.js";
 import { createInMemoryQueueRepository } from "../../src/repositories/queue-repository.js";
+import { createInMemorySparkRepository } from "../../src/repositories/spark-repository.js";
 import { createInMemoryUserRepository } from "../../src/repositories/user-repository.js";
 import { createSparkService } from "../../src/services/spark-service.js";
+
+const fixedClock = () => new Date("2026-06-01T00:00:00.000Z");
 
 function verifiedUser(id: string, birthDate = "2000-01-01"): UserRecord {
   return {
@@ -83,7 +91,6 @@ describe("SparkService", () => {
     ]);
 
     const queue = createInMemoryQueueRepository();
-
     const findByIdsSpy = vi.spyOn(users, "findByIds");
     const findByUserIdsSpy = vi.spyOn(profiles, "findByUserIds");
 
@@ -93,6 +100,12 @@ describe("SparkService", () => {
       users,
       profiles,
       queue,
+      sparks: createInMemorySparkRepository(),
+      decisions: createInMemoryDecisionRepository(),
+      friendships: createInMemoryFriendshipRepository(),
+      conversations: createInMemoryConversationRepository(),
+      blocks: createInMemoryBlockRepository(),
+      idempotency: createIdempotencyStore({ clock: fixedClock }),
       clock: () => new Date(Date.parse("2026-06-01T00:00:00.000Z") + tick++ * 1000),
       idGenerator: () => "spark-batch-1",
     });
@@ -143,7 +156,13 @@ describe("SparkService", () => {
       users,
       profiles,
       queue,
-      clock: () => new Date("2026-06-01T00:00:00.000Z"),
+      sparks: createInMemorySparkRepository(),
+      decisions: createInMemoryDecisionRepository(),
+      friendships: createInMemoryFriendshipRepository(),
+      conversations: createInMemoryConversationRepository(),
+      blocks: createInMemoryBlockRepository(),
+      idempotency: createIdempotencyStore({ clock: fixedClock }),
+      clock: fixedClock,
       idGenerator: () => `spark-${++seq}`,
     });
 

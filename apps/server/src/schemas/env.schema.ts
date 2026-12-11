@@ -19,4 +19,15 @@ export const ServerEnvSchema = v.object({
   ),
   NODE_ENV: v.optional(v.picklist(["development", "test", "production"]), "production"),
   ALLOW_DEV_AUTH: v.optional(BooleanFlagSchema),
+  DECISION_WINDOW_SECONDS: v.optional(
+    v.pipe(
+      v.string(),
+      v.trim(),
+      v.transform((value) => Number(value)),
+      v.number(),
+      v.integer(),
+      v.minValue(1),
+      v.maxValue(86400),
+    ),
+  ),
 });

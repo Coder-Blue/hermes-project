@@ -164,23 +164,26 @@ repository contract tests before F4 starts.
 
 ### M4: decisions, friendship, block, report
 
-- [ ] Add `SparkRepository` and `DecisionRepository` ports with in-memory
+- [x] Add `SparkRepository` and `DecisionRepository` ports with in-memory
       adapters and contract tests.
-- [ ] Require `state === "ended"` before a decision.
-- [ ] Add a product-approved `DECISION_WINDOW_SECONDS`; test the boundary with
+- [x] Require `state === "ended"` before a decision.
+- [x] Add a product-approved `DECISION_WINDOW_SECONDS`; test the boundary with
       the injected clock.
-- [ ] Bind the idempotency key to a request fingerprint; reject reuse with
+- [x] Bind the idempotency key to a request fingerprint; reject reuse with
       `IDEMPOTENCY_KEY_REUSED`.
-- [ ] Add TTL and a size bound to the idempotency store.
-- [ ] Create exactly one friendship and one conversation for mutual acceptance.
-- [ ] Return no partner decision and no rejection reason.
-- [ ] Make block bidirectional in effect, immediate, and idempotent.
-- [ ] Remove the friendship in the same block transaction.
-- [ ] Evict the blocked user from active rooms and end an active Spark.
-- [ ] Emit a `friend.removed` event on removal.
-- [ ] Authorize report targets and attached Spark ids; reject self-reports.
-- [ ] Test one-sided acceptance, duplicate acceptance, blocked mutual
+- [x] Add TTL and a size bound to the idempotency store.
+- [x] Create exactly one friendship and one conversation for mutual acceptance.
+- [x] Return no partner decision and no rejection reason.
+- [x] Make block bidirectional in effect, immediate, and idempotent.
+- [x] Remove the friendship in the same block transaction.
+- [x] Evict the blocked user from active rooms and end an active Spark.
+- [x] Emit a `friend.removed` event on removal.
+- [x] Authorize report targets and attached Spark ids; reject self-reports.
+- [x] Test one-sided acceptance, duplicate acceptance, blocked mutual
       acceptance, double block, and unauthorized reports.
+
+Evidence: `pnpm quality`, `pnpm --dir apps/server test`,
+`pnpm --dir apps/server test:coverage`, `pnpm --dir apps/server build`.
 
 Handoff: when M4 merges, iamzyzy starts F6. F6 must prove the friendship pair is
 unique with a deterministic document id and a transaction.

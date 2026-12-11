@@ -1,10 +1,10 @@
 import type { AuthPrincipal } from "../domain/auth.js";
+import type { DecisionChoice, PublicDecisionReceipt } from "../domain/decision.js";
 import {
   type IdGenerator,
   type LeaveCooldownState,
   type PublicSparkSession,
   type QueueEntry,
-  type SparkSession,
   createInitialCooldownState,
   createSparkSession,
   endSparkSession,
@@ -14,11 +14,20 @@ import {
   toPublicSparkSession,
 } from "../domain/matching.js";
 import type { UserProfile } from "../domain/profile.js";
+import type { DomainEvent } from "../domain/social.js";
 import type { UserRecord } from "../domain/user.js";
 import type { Clock } from "../lib/clock.js";
+import { DEFAULT_DECISION_WINDOW_SECONDS } from "../lib/env.js";
+import type { IdempotencyStore } from "../lib/idempotency.js";
+import type { BlockRepository } from "../repositories/block-repository.js";
+import type { ConversationRepository } from "../repositories/conversation-repository.js";
+import type { DecisionRepository } from "../repositories/decision-repository.js";
+import type { FriendshipRepository } from "../repositories/friendship-repository.js";
 import type { ProfileRepository } from "../repositories/profile-repository.js";
 import type { QueueRepository } from "../repositories/queue-repository.js";
+import type { SparkRepository } from "../repositories/spark-repository.js";
 import type { UserRepository } from "../repositories/user-repository.js";
+import { createSparkDecisionHandler } from "./spark-decision.js";
 
 const PRESENCE_LEASE_MS = 60_000;
 
@@ -29,7 +38,11 @@ export type SparkFailureReason =
   | "ALREADY_IN_QUEUE"
   | "QUEUE_COOLDOWN_ACTIVE"
   | "DATE_MODE_DISABLED"
-  | "SPARK_NOT_FOUND";
+  | "SPARK_NOT_FOUND"
+  | "SPARK_NOT_ENDED"
+  | "DECISION_WINDOW_CLOSED"
+  | "DECISION_ALREADY_SUBMITTED"
+  | "IDEMPOTENCY_KEY_REUSED";
 
 export type JoinQueueOutcome =
   | { status: "queued"; entry: QueueEntry }
@@ -52,19 +65,33 @@ export type SparkStatusResult =
     }
   | { ok: false; reason: SparkFailureReason };
 
-export type SkipSessionResult =
+export type EndOrSkipSessionResult =
   | { ok: true; session: PublicSparkSession }
   | { ok: false; reason: SparkFailureReason };
 
+export type SubmitDecisionResult =
+  | { ok: true; receipt: PublicDecisionReceipt }
+  | { ok: false; reason: SparkFailureReason };
+
 export type BlockChecker = (userA: string, userB: string) => Promise<boolean> | boolean;
+
+export type DomainEventPublisher = (event: DomainEvent) => Promise<void> | void;
 
 export type SparkServiceDependencies = {
   users: UserRepository;
   profiles: ProfileRepository;
   queue: QueueRepository;
+  sparks: SparkRepository;
+  decisions: DecisionRepository;
+  friendships: FriendshipRepository;
+  conversations: ConversationRepository;
+  blocks: BlockRepository;
+  idempotency: IdempotencyStore;
   clock: Clock;
   idGenerator: IdGenerator;
+  decisionWindowSeconds?: number | undefined;
   isBlocked?: BlockChecker | undefined;
+  onEvent?: DomainEventPublisher | undefined;
 };
 
 export type SparkService = {
@@ -74,8 +101,12 @@ export type SparkService = {
   ): Promise<JoinQueueResult>;
   leaveQueue(principal: AuthPrincipal): Promise<LeaveQueueResult>;
   getStatus(principal: AuthPrincipal): Promise<SparkStatusResult>;
-  skipSession(principal: AuthPrincipal, sessionId: string): Promise<SkipSessionResult>;
-  blockUsers(userA: string, userB: string): void;
+  endSession(principal: AuthPrincipal, sessionId: string): Promise<EndOrSkipSessionResult>;
+  skipSession(principal: AuthPrincipal, sessionId: string): Promise<EndOrSkipSessionResult>;
+  submitDecision(
+    principal: AuthPrincipal,
+    params: { sessionId: string; decision: DecisionChoice; idempotencyKey: string },
+  ): Promise<SubmitDecisionResult>;
 };
 
 function makePairKey(userA: string, userB: string): string {
@@ -83,13 +114,13 @@ function makePairKey(userA: string, userB: string): string {
 }
 
 export function createSparkService(deps: SparkServiceDependencies): SparkService {
-  const sessions = new Map<string, SparkSession>();
-  const activeSessionByUser = new Map<string, string>();
+  const decisionWindowSeconds = deps.decisionWindowSeconds ?? DEFAULT_DECISION_WINDOW_SECONDS;
   const cooldowns = new Map<string, LeaveCooldownState>();
   const skippedPairs = new Set<string>();
-  const localBlockedPairs = new Set<string>();
 
-  async function resolveEligibleUser(uid: string): Promise<SparkFailureReason | null> {
+  async function resolveEligibleUser(
+    uid: string,
+  ): Promise<"ACCOUNT_SUSPENDED" | "AGE_VERIFICATION_REQUIRED" | null> {
     const user = await deps.users.findById(uid);
 
     if (user?.isSuspended) {
@@ -103,26 +134,8 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
     return null;
   }
 
-  function findActiveSession(uid: string): SparkSession | null {
-    const sessionId = activeSessionByUser.get(uid);
-
-    if (sessionId === undefined) {
-      return null;
-    }
-
-    const session = sessions.get(sessionId);
-
-    if (session === undefined || session.state === "ended" || session.state === "cancelled") {
-      activeSessionByUser.delete(uid);
-
-      return null;
-    }
-
-    return session;
-  }
-
   async function isPairBlocked(userA: string, userB: string): Promise<boolean> {
-    if (localBlockedPairs.has(makePairKey(userA, userB))) {
+    if (await deps.blocks.isBlocked(userA, userB)) {
       return true;
     }
 
@@ -157,11 +170,52 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
     return true;
   }
 
-  return {
-    blockUsers(userA: string, userB: string): void {
-      localBlockedPairs.add(makePairKey(userA, userB));
-    },
+  async function transitionSessionToEnded(
+    principal: AuthPrincipal,
+    sessionId: string,
+    endReason: "completed" | "skipped",
+  ): Promise<EndOrSkipSessionResult> {
+    const uid = principal.uid;
+    const failure = await resolveEligibleUser(uid);
 
+    if (failure !== null) {
+      return { ok: false, reason: failure };
+    }
+
+    const session = await deps.sparks.findById(sessionId);
+
+    if (session === null || (session.userA !== uid && session.userB !== uid)) {
+      return { ok: false, reason: "SPARK_NOT_FOUND" };
+    }
+
+    if (session.state === "ended" || session.state === "cancelled") {
+      return { ok: true, session: toPublicSparkSession(session) };
+    }
+
+    const ended = endSparkSession(session, uid, endReason, deps.clock().toISOString());
+    await deps.sparks.save(ended);
+
+    if (endReason === "skipped") {
+      skippedPairs.add(makePairKey(session.userA, session.userB));
+    }
+
+    return { ok: true, session: toPublicSparkSession(ended) };
+  }
+
+  const submitDecision = createSparkDecisionHandler({
+    sparks: deps.sparks,
+    decisions: deps.decisions,
+    friendships: deps.friendships,
+    conversations: deps.conversations,
+    idempotency: deps.idempotency,
+    clock: deps.clock,
+    decisionWindowSeconds,
+    onEvent: deps.onEvent,
+    resolveEligibleUser,
+    isPairBlocked,
+  });
+
+  return {
     async joinQueue(
       principal: AuthPrincipal,
       input: { dateMode?: boolean | undefined },
@@ -173,7 +227,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
         return { ok: false, reason: failure };
       }
 
-      if (findActiveSession(uid) !== null) {
+      if ((await deps.sparks.findActiveByUserId(uid)) !== null) {
         return { ok: false, reason: "SPARK_ALREADY_ACTIVE" };
       }
 
@@ -236,10 +290,10 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
       ]);
 
       const usersById = new Map<string, UserRecord>(loadedUsers.map((u) => [u.id, u]));
-
       const profilesById = new Map<string, UserProfile>(loadedProfiles.map((p) => [p.userId, p]));
 
       const excludedPartnerIds = new Set<string>();
+      const activeUserIds = new Set<string>();
 
       for (const candidateId of candidateIds) {
         const pairKey = makePairKey(uid, candidateId);
@@ -247,9 +301,11 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
         if (skippedPairs.has(pairKey) || (await isPairBlocked(uid, candidateId))) {
           excludedPartnerIds.add(candidateId);
         }
-      }
 
-      const activeUserIds = new Set<string>(activeSessionByUser.keys());
+        if ((await deps.sparks.findActiveByUserId(candidateId)) !== null) {
+          activeUserIds.add(candidateId);
+        }
+      }
 
       const compatible = selectCompatibleCandidates({
         seekerId: uid,
@@ -266,7 +322,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
         const claimedBoth = await claimPairAtomically(selfEntry, candidate);
 
         if (!claimedBoth) {
-          const concurrentSession = findActiveSession(uid);
+          const concurrentSession = await deps.sparks.findActiveByUserId(uid);
 
           if (concurrentSession !== null) {
             return {
@@ -286,9 +342,21 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
           createdAt: nowIso,
         });
 
-        sessions.set(session.id, session);
-        activeSessionByUser.set(candidate.userId, session.id);
-        activeSessionByUser.set(uid, session.id);
+        const created = await deps.sparks.create(session);
+
+        if (!created.ok) {
+          const fallbackSession = await deps.sparks.findActiveByUserId(uid);
+
+          if (fallbackSession !== null) {
+            return {
+              ok: true,
+              outcome: { status: "matched", session: toPublicSparkSession(fallbackSession) },
+            };
+          }
+
+          continue;
+        }
+
         cooldowns.delete(uid);
         cooldowns.delete(candidate.userId);
 
@@ -298,7 +366,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
         };
       }
 
-      const concurrentSession = findActiveSession(uid);
+      const concurrentSession = await deps.sparks.findActiveByUserId(uid);
 
       if (concurrentSession !== null) {
         return {
@@ -341,7 +409,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
         return { ok: false, reason: failure };
       }
 
-      const active = findActiveSession(uid);
+      const active = await deps.sparks.findActiveByUserId(uid);
       const waiting = await deps.queue.listWaiting();
       const queueEntry = waiting.find((entry) => entry.userId === uid) ?? null;
 
@@ -361,32 +429,17 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
       };
     },
 
-    async skipSession(principal: AuthPrincipal, sessionId: string): Promise<SkipSessionResult> {
-      const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
-
-      if (failure !== null) {
-        return { ok: false, reason: failure };
-      }
-
-      const session = sessions.get(sessionId);
-
-      if (session === undefined || (session.userA !== uid && session.userB !== uid)) {
-        return { ok: false, reason: "SPARK_NOT_FOUND" };
-      }
-
-      if (session.state === "ended" || session.state === "cancelled") {
-        return { ok: true, session: toPublicSparkSession(session) };
-      }
-
-      const ended = endSparkSession(session, uid, "skipped", deps.clock().toISOString());
-
-      sessions.set(session.id, ended);
-      activeSessionByUser.delete(session.userA);
-      activeSessionByUser.delete(session.userB);
-      skippedPairs.add(makePairKey(session.userA, session.userB));
-
-      return { ok: true, session: toPublicSparkSession(ended) };
+    async endSession(principal: AuthPrincipal, sessionId: string): Promise<EndOrSkipSessionResult> {
+      return await transitionSessionToEnded(principal, sessionId, "completed");
     },
+
+    async skipSession(
+      principal: AuthPrincipal,
+      sessionId: string,
+    ): Promise<EndOrSkipSessionResult> {
+      return await transitionSessionToEnded(principal, sessionId, "skipped");
+    },
+
+    submitDecision,
   };
 }

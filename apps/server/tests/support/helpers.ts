@@ -3,28 +3,53 @@ import type { AppRouter } from "../../src/context/app-context.js";
 import type { TokenVerifier } from "../../src/domain/auth.js";
 import type { IdGenerator } from "../../src/domain/matching.js";
 import type { Clock } from "../../src/lib/clock.js";
+import type { EnvSource } from "../../src/lib/env.js";
+import type { IdempotencyStore } from "../../src/lib/idempotency.js";
+import type { BlockRepository } from "../../src/repositories/block-repository.js";
+import type { ConversationRepository } from "../../src/repositories/conversation-repository.js";
+import type { DecisionRepository } from "../../src/repositories/decision-repository.js";
+import type { FriendshipRepository } from "../../src/repositories/friendship-repository.js";
 import type { ProfileRepository } from "../../src/repositories/profile-repository.js";
 import type { QueueRepository } from "../../src/repositories/queue-repository.js";
+import type { ReportRepository } from "../../src/repositories/report-repository.js";
+import type { SparkRepository } from "../../src/repositories/spark-repository.js";
 import type { UserRepository } from "../../src/repositories/user-repository.js";
-import type { BlockChecker } from "../../src/services/spark-service.js";
+import type { RoomBlockEvictor } from "../../src/services/social-service.js";
+import type { BlockChecker, DomainEventPublisher } from "../../src/services/spark-service.js";
 
 export type TestAppOptions = {
   allowDevAuth?: boolean;
+  decisionWindowSeconds?: number;
   tokenVerifier?: TokenVerifier | null;
   userRepository?: UserRepository;
   profileRepository?: ProfileRepository;
   queueRepository?: QueueRepository;
+  sparkRepository?: SparkRepository;
+  decisionRepository?: DecisionRepository;
+  friendshipRepository?: FriendshipRepository;
+  blockRepository?: BlockRepository;
+  conversationRepository?: ConversationRepository;
+  reportRepository?: ReportRepository;
+  idempotencyStore?: IdempotencyStore;
   clock?: Clock;
   idGenerator?: IdGenerator;
   isBlocked?: BlockChecker;
+  evictFromRooms?: RoomBlockEvictor;
+  onEvent?: DomainEventPublisher;
 };
 
 export function createTestApp(options: TestAppOptions = {}): AppRouter {
+  const envSource: EnvSource = {
+    NODE_ENV: "test",
+    ALLOW_DEV_AUTH: options.allowDevAuth === false ? "false" : "true",
+    DECISION_WINDOW_SECONDS:
+      options.decisionWindowSeconds === undefined
+        ? undefined
+        : String(options.decisionWindowSeconds),
+  };
+
   const deps: AppDependencies = {
-    envSource: {
-      NODE_ENV: "test",
-      ALLOW_DEV_AUTH: options.allowDevAuth === false ? "false" : "true",
-    },
+    envSource,
   };
 
   if (options.tokenVerifier !== undefined) {
@@ -43,6 +68,34 @@ export function createTestApp(options: TestAppOptions = {}): AppRouter {
     deps.queueRepository = options.queueRepository;
   }
 
+  if (options.sparkRepository !== undefined) {
+    deps.sparkRepository = options.sparkRepository;
+  }
+
+  if (options.decisionRepository !== undefined) {
+    deps.decisionRepository = options.decisionRepository;
+  }
+
+  if (options.friendshipRepository !== undefined) {
+    deps.friendshipRepository = options.friendshipRepository;
+  }
+
+  if (options.blockRepository !== undefined) {
+    deps.blockRepository = options.blockRepository;
+  }
+
+  if (options.conversationRepository !== undefined) {
+    deps.conversationRepository = options.conversationRepository;
+  }
+
+  if (options.reportRepository !== undefined) {
+    deps.reportRepository = options.reportRepository;
+  }
+
+  if (options.idempotencyStore !== undefined) {
+    deps.idempotencyStore = options.idempotencyStore;
+  }
+
   if (options.clock !== undefined) {
     deps.clock = options.clock;
   }
@@ -53,6 +106,14 @@ export function createTestApp(options: TestAppOptions = {}): AppRouter {
 
   if (options.isBlocked !== undefined) {
     deps.isBlocked = options.isBlocked;
+  }
+
+  if (options.evictFromRooms !== undefined) {
+    deps.evictFromRooms = options.evictFromRooms;
+  }
+
+  if (options.onEvent !== undefined) {
+    deps.onEvent = options.onEvent;
   }
 
   return createApp(deps);

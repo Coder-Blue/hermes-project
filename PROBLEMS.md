@@ -175,6 +175,11 @@ The next slice must define the window duration as a product decision, enforce
 it with the injected clock, and return a stable `DECISION_WINDOW_CLOSED` error.
 It must still return no partner decision and no rejection reason.
 
+M4 follow-up: `decision.ts` and `spark-service.ts` require `state === "ended"`
+and enforce `DECISION_WINDOW_SECONDS` (default 900s) with the injected `Clock`,
+returning `SPARK_NOT_ENDED` or `DECISION_WINDOW_CLOSED` without exposing the
+partner's decision. P-06 is closed for M4; F5 remains the Firestore handoff.
+
 ### P-07 and P-08 Idempotency
 
 `spark-service.ts:265`, `social-service.ts:116`, `chat-service.ts:122`, and
@@ -188,6 +193,11 @@ receive the first result, which hides the second action. The next baseline must
 store a request fingerprint next to the result and return
 `IDEMPOTENCY_KEY_REUSED` on a mismatch.
 
+M4 follow-up: `lib/idempotency.ts` enforces TTL, bounded capacity, safe JSON
+recovery without 500s, and canonical SHA-256 request payload fingerprints that
+reject mismatched reuse with `IDEMPOTENCY_KEY_REUSED`. P-07 and P-08 are closed
+for M4.
+
 ### P-09 Report authorization
 
 `createReport` checks only that the reporter is not the reported user. It does
@@ -199,6 +209,11 @@ Reports are safety evidence. The next slice must validate the target and the
 session, keep only metadata the reporter can see, and never upload media by
 default.
 
+M4 follow-up: `social-service.ts` rejects self-reports, verifies that the
+reported user exists, and confirms that any attached `sparkId` belongs to the
+exact reporter/reported pair before saving metadata-only reports. P-09 is
+closed for M4.
+
 ### P-10 Friendship removal
 
 `removeFriend` deletes the friendship on the server but sends no event to the
@@ -209,6 +224,10 @@ longer treats as a friendship.
 
 Removal must notify both sides immediately and hide or close the conversation.
 The realtime frame contract needs a `friend.removed` event.
+
+M4 follow-up: `social-service.ts` emits a `friend.removed` domain event on both
+unfriend and block; conversation list filtering and WebSocket frame delivery
+remain open for M5 and M7. P-10 is closed for M4.
 
 ### P-11 Direct calls
 
@@ -387,6 +406,8 @@ closed for M1; the Firestore adapter remains the open handoff.
   P-29 is addressed at the adapter layer but not closed end to end.
 - P-30: batch friend profiles and presence; conversation filtering is the
   separate gap in P-10.
+  P-30 follow-up: `listFriends` batches user and profile lookups with
+  `findByIds` and `findByUserIds`; presence batching remains open for M7.
 
 ## Target comparison
 
