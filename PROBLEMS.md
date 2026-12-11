@@ -180,6 +180,10 @@ and enforce `DECISION_WINDOW_SECONDS` (default 900s) with the injected `Clock`,
 returning `SPARK_NOT_ENDED` or `DECISION_WINDOW_CLOSED` without exposing the
 partner's decision. P-06 is closed for M4; F5 remains the Firestore handoff.
 
+F5 follow-up: `spark_sessions/<id>` persists `decision_deadline_at` when ended,
+`spark_active_users/<uid>` serializes live Spark creation in transactions, and
+`spark_decisions/<spark>:<user>` enforces one transactional decision per user.
+
 ### P-07 and P-08 Idempotency
 
 `spark-service.ts:265`, `social-service.ts:116`, `chat-service.ts:122`, and
@@ -333,6 +337,10 @@ F3 follow-up: the user/profile Firestore adapters are isolated in
 F4 follow-up: the Realtime Database queue and presence adapter is isolated in
 `src/repositories/firebase/queue-repository.ts` and `realtime-records.ts`,
 backed by `src/schemas/realtime-database.schema.ts`.
+
+F5 follow-up: the Firestore Spark and decision adapters are isolated in
+`src/repositories/firebase/spark-repository.ts`, `decision-repository.ts`, and
+`spark-documents.ts`, backed by `src/schemas/firestore-spark.schema.ts`.
 
 ### P-19 Vitest
 
