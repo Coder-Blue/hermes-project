@@ -330,6 +330,15 @@ Implemented on `feat/firebase-f4` behind the merged M3 `QueueRepository` port.
 See `docs/FIREBASE-QUEUE.md` and `docs/verification/firebase-queue-f4.md`;
 automatic server composition remains Carliouz's handoff.
 
+Evidence: `pnpm quality` (201 owned files, 221 text files),
+`pnpm --dir apps/server test` (23 files, 200 tests),
+`pnpm --dir apps/server test:coverage` (92.83% statements),
+`pnpm --dir apps/server build`, `pnpm --dir apps/server test:emulator`
+(4 files, 37 tests). The emulator suite includes the M3 `/api/v1/spark/queue`
+flow wired to F3 Firestore and F4 Realtime Database across two server instances,
+so the handoff rerun is already covered; only the staging composition switch
+remains for F10.
+
 Handoff: when F4 merges, Carliouz runs M3 against the emulator and removes the
 in-memory queue from staging.
 

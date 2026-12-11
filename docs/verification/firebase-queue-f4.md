@@ -68,3 +68,80 @@ tests, and 9 F4 Realtime Database tests:
 
 Protected leader and client files remain untouched (`git diff --exit-code` = 0).
 Default `createApp()` composition remains in-memory until Carliouz's handoff.
+
+## Independent review
+
+Date: 2026-12-11. Reviewer session separate from the author.
+
+The branch is one commit on top of current `main` (`8c2f574`), so no rebase was
+needed; `git rev-list --left-right --count origin/main...HEAD` reported `0 1`.
+The adapter matches the current structure: physical schemas live in
+`src/schemas`, the Firebase adapter lives in `src/repositories/firebase`, tests
+live under `tests/firebase`, and no Hono, client, or domain file changed.
+
+Reviewed behavior:
+
+- `claim` and `dequeue` share one conditional transaction. A stale record is
+  deleted but reports `false`; a valid record reports `true` for exactly one
+  caller. The unit adapter and the emulator agree.
+- `setPresence` registers `onDisconnect().remove()` before the online write and
+  cancels it on an offline write. The emulator drop test proves automatic
+  cleanup.
+- `listWaiting`, `claim`, `dequeue`, and `getPresence` compare `expires_at` with
+  the injected clock and purge stale nodes through transactions that abort if a
+  fresh write replaced them.
+- Path segments, TTL values, and write records fail with `400` before I/O;
+  corrupt records and provider faults fail with `503` without payload detail.
+- The emulator run covers the two-client claim race, dropped connection, TTL
+  expiry, corrupt-record redaction, and the M3 HTTP match flow across two servers
+  backed by F3 and F4.
+
+One test assertion checked `disconnectArmed.has("bob")` instead of the presence
+path; the duplicate wrong-path assertion was removed. No production behavior
+changed during review.
+
+P-29 is addressed at the adapter layer by the lease and `onDisconnect` cleanup.
+M7 still owns heartbeat, WebSocket renewal, and idle timeout, and default
+composition remains F10, so P-29 is not closed end to end.
+
+## Independent gate output
+
+```text
+pnpm quality
+oxlint: clean (0 warnings, 0 errors)
+oxfmt: All matched files use the correct format
+tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit
+Line budget: OK (201 owned files at or below 500 lines)
+Emoji audit: OK (221 text files scanned)
+EXIT 0
+
+pnpm --dir apps/server test
+Test Files  23 passed (23)
+Tests       200 passed (200)
+
+pnpm --dir apps/server test:coverage
+Statements 92.83% (829/893); Branches 89.18% (536/601)
+Functions 96.42% (189/196); Lines 92.7% (813/877)
+
+pnpm --dir apps/server build
+EXIT 0; dist has no *.test.js and no *.contract.js
+
+pnpm --dir apps/server test:emulator (Temurin 21.0.13.1, project demo-hermes)
+Test Files  4 passed (4)
+Tests       37 passed (37)
+
+actionlint .github/workflows/vitest.yml .github/workflows/firebase-emulator-tests.yml
+EXIT 0
+
+dotnet format apps/client/client.slnx --verify-no-changes
+EXIT 0
+
+dotnet build apps/client/client.csproj -warnaserror
+0 Warning(s), 0 Error(s)
+
+dotnet test apps/client/client.slnx
+Passed: 119; Failed: 0; Skipped: 0
+```
+
+CI on `10a30c4`: `ts-lint`, `vitest-server-tests`, `firebase-emulator-tests`, and
+`csharp-lint` all passed.
