@@ -3,6 +3,7 @@
 Date: 2026-12-11
 Branch: `feat/issue-1-auth-age-gate`
 Base: `main`
+Head reviewed: `ca1ba74`
 Scope: M1 auth boundary and age gate, plus the F1 Firebase baseline shared on
 the same branch at the owner's request.
 
