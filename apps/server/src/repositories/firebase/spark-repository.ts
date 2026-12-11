@@ -1,4 +1,3 @@
-import type { DocumentReference } from "firebase-admin/firestore";
 import { DEFAULT_DECISION_WINDOW_SECONDS } from "../../domain/decision.js";
 import {
   type SparkSession,
@@ -8,14 +7,14 @@ import {
 } from "../../domain/matching.js";
 import { isSparkBetweenUsers } from "../../domain/social.js";
 import { appError } from "../../lib/app-error.js";
+import type {
+  FirestoreSparkRepositoryOptions,
+  SparkFirestoreClient,
+  SparkFirestoreDocRefLike,
+} from "../../types/firebase.js";
 import type { CreateSparkResult, SparkRepository } from "../spark-repository.js";
+import { validateUserId, withFirestoreBoundary } from "./firestore-boundary.js";
 import {
-  type FirestoreDocumentSnapshotLike,
-  validateUserId,
-  withFirestoreBoundary,
-} from "./firestore-boundary.js";
-import {
-  type FirestoreSparkWriteRecord,
   decodeActiveSparkPointer,
   decodeSparkSession,
   encodeSparkSession,
@@ -26,26 +25,11 @@ import {
 const SPARK_SESSIONS_COLLECTION = "spark_sessions";
 const SPARK_ACTIVE_USERS_COLLECTION = "spark_active_users";
 
-export type SparkFirestoreDocRefLike = {
-  get(): Promise<FirestoreDocumentSnapshotLike>;
-};
-
-export type SparkFirestoreClient<TDocRef extends SparkFirestoreDocRefLike = DocumentReference> = {
-  collection(name: string): {
-    doc(id: string): TDocRef;
-  };
-  runTransaction<T>(
-    updateFunction: (transaction: {
-      get(ref: TDocRef): Promise<FirestoreDocumentSnapshotLike>;
-      set(ref: TDocRef, data: FirestoreSparkWriteRecord): void;
-      delete(ref: TDocRef): void;
-    }) => Promise<T>,
-  ): Promise<T>;
-};
-
-export type FirestoreSparkRepositoryOptions = {
-  decisionWindowSeconds?: number | undefined;
-};
+export type {
+  FirestoreSparkRepositoryOptions,
+  SparkFirestoreClient,
+  SparkFirestoreDocRefLike,
+} from "../../types/firebase.js";
 
 export function createFirestoreSparkRepository<TDocRef extends SparkFirestoreDocRefLike>(
   db: SparkFirestoreClient<TDocRef>,

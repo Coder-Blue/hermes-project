@@ -1,4 +1,3 @@
-import type { DocumentReference } from "firebase-admin/firestore";
 import {
   type BlockRecord,
   type ConversationRecord,
@@ -6,10 +5,13 @@ import {
   buildConversationId,
   toCanonicalUserPair,
 } from "../../domain/social.js";
+import type {
+  AtomicBlockOutcome,
+  AtomicFriendshipOutcome,
+  SocialTransactionsFirestoreClient,
+} from "../../types/firebase.js";
 import { withFirestoreBoundary } from "./firestore-boundary.js";
 import {
-  type FirestoreSocialSnapshotLike,
-  type FirestoreSocialWriteRecord,
   decodeBlock,
   decodeConversation,
   decodeConversationLock,
@@ -27,33 +29,11 @@ const FRIENDSHIPS_COLLECTION = "friendships";
 const CONVERSATIONS_COLLECTION = "conversations";
 const CONVERSATION_FRIENDSHIPS_COLLECTION = "conversation_friendships";
 
-export type SocialTransactionsFirestoreClient<TDocRef = DocumentReference> = {
-  collection(name: string): {
-    doc(id: string): TDocRef;
-  };
-  runTransaction<T>(
-    updateFunction: (transaction: {
-      get(ref: TDocRef): Promise<FirestoreSocialSnapshotLike>;
-      set(ref: TDocRef, data: FirestoreSocialWriteRecord): void;
-    }) => Promise<T>,
-  ): Promise<T>;
-};
-
-export type AtomicFriendshipOutcome =
-  | {
-      ok: true;
-      createdFriendship: boolean;
-      friendship: FriendshipRecord;
-      createdConversation: boolean;
-      conversation: ConversationRecord;
-    }
-  | { ok: false; reason: "PAIR_BLOCKED" };
-
-export type AtomicBlockOutcome = {
-  createdBlock: boolean;
-  block: BlockRecord;
-  removedFriendship: FriendshipRecord | null;
-};
+export type {
+  AtomicBlockOutcome,
+  AtomicFriendshipOutcome,
+  SocialTransactionsFirestoreClient,
+} from "../../types/firebase.js";
 
 export function createFirestoreSocialTransactions<TDocRef>(
   db: SocialTransactionsFirestoreClient<TDocRef>,

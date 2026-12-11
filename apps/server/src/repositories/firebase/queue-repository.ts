@@ -1,16 +1,18 @@
-import type { DataSnapshot, OnDisconnect, Reference } from "firebase-admin/database";
 import * as v from "valibot";
 import type { QueueEntry, UserPresence } from "../../domain/matching.js";
 import { appError } from "../../lib/app-error.js";
-import { type Clock, systemClock } from "../../lib/clock.js";
+import { systemClock } from "../../lib/clock.js";
 import {
   RealtimePresenceRecordSchema,
   RealtimeQueueRecordSchema,
 } from "../../schemas/realtime-database.schema.js";
+import type {
+  RealtimeDatabaseClient,
+  RealtimeQueueRepositoryOptions,
+} from "../../types/firebase.js";
 import type { QueueListOptions, QueueRepository } from "../queue-repository.js";
 import {
   DEFAULT_QUEUE_ENTRY_TTL_MS,
-  type RealtimeStoredRecord,
   decodePresence,
   decodeQueueEntry,
   encodePresence,
@@ -21,34 +23,14 @@ import {
   withRealtimeBoundary,
 } from "./realtime-records.js";
 
-export type RealtimeChildSnapshot = Pick<DataSnapshot, "exists" | "key" | "val">;
-
-export type RealtimeCollectionSnapshot = RealtimeChildSnapshot & {
-  forEach(action: (child: RealtimeChildSnapshot) => boolean | void): boolean;
-};
-
-export type RealtimeTransactionUpdate = NonNullable<Parameters<Reference["transaction"]>[0]>;
-
-export type RealtimeReferenceClient = {
-  get(): Promise<RealtimeCollectionSnapshot>;
-  set(value: RealtimeStoredRecord): Promise<void>;
-  remove(): Promise<void>;
-  onDisconnect(): Pick<OnDisconnect, "remove" | "cancel">;
-  transaction(
-    transactionUpdate: RealtimeTransactionUpdate,
-    onComplete?: undefined,
-    applyLocally?: boolean,
-  ): Promise<{ committed: boolean }>;
-};
-
-export type RealtimeDatabaseClient = {
-  ref(path?: string): RealtimeReferenceClient;
-};
-
-export type RealtimeQueueRepositoryOptions = {
-  clock?: Clock | undefined;
-  queueEntryTtlMs?: number | undefined;
-};
+export type {
+  RealtimeChildSnapshot,
+  RealtimeCollectionSnapshot,
+  RealtimeDatabaseClient,
+  RealtimeQueueRepositoryOptions,
+  RealtimeReferenceClient,
+  RealtimeTransactionUpdate,
+} from "../../types/firebase.js";
 
 export function createRealtimeQueueRepository(
   db: RealtimeDatabaseClient,

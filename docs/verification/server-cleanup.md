@@ -43,11 +43,12 @@ After the extraction, the same files pass (20 tests).
 - `firestore-boundary.ts` now owns the shared `FirestoreDocumentSnapshotLike`
   type; Spark, social, user, and profile document decoders reuse it instead of
   repeating the same `Pick<DocumentSnapshot, ...>` shape.
-- `src/types/` groups the public contracts into `domain`, `repositories`,
-  `services`, `http`, and `firebase` barrels plus `index.ts`. Declarations stay
-  colocated with their layer because several types are inferred from runtime
-  schemas or constants; moving those would create runtime import cycles.
-  `tests/types/barrel.test.ts` compiles representative imports from the barrel.
+- The reusable non-Valibot types are declared in `src/types/`: `domain.ts`,
+  `repositories.ts`, `services.ts`, `runtime.ts`, `http.ts`, and `firebase.ts`.
+  Source modules re-export them for existing importers. The only declarations
+  left outside `src/types` are the Valibot-inferred Firestore/Realtime document
+  types, which stay with their schemas.
+- `tests/types/barrel.test.ts` compiles representative imports from the barrel.
 - `CODEBASE.md` names `eligibility.ts`, `text.ts`, `types/`, and the new test
   locations.
 
@@ -61,13 +62,13 @@ pnpm quality
 oxlint: clean
 oxfmt: All matched files use the correct format
 tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit
-Line budget: OK (owned files at or below 500 lines)
-Emoji audit: OK
+Line budget: OK (261 owned files at or below 500 lines)
+Emoji audit: OK (281 text files scanned)
 EXIT 0
 
 pnpm --dir apps/server test
-Test Files  36 passed (36)
-Tests       257 passed (257)
+Test Files  37 passed (37)
+Tests       258 passed (258)
 
 pnpm --dir apps/server test:coverage
 Statements 92.24% (1700/1843); Branches 85.5% (944/1104)

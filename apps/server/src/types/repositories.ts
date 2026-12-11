@@ -1,26 +1,113 @@
-export type { BlockCreateResult, BlockRepository } from "../repositories/block-repository.js";
+import type {
+  BlockRecord,
+  ConnectDecisionRecord,
+  ConversationRecord,
+  FriendshipRecord,
+  QueueEntry,
+  ReportRecord,
+  SparkSession,
+  UserPresence,
+  UserProfile,
+  UserRecord,
+} from "./domain.js";
 
-export type {
-  ConversationRepository,
-  CreateConversationResult,
-} from "../repositories/conversation-repository.js";
+export type UserSaveResult = { ok: true } | { ok: false; reason: "BIRTH_DATE_IMMUTABLE" };
 
-export type {
-  DecisionRepository,
-  SaveDecisionResult,
-} from "../repositories/decision-repository.js";
+export type UserRepository = {
+  findById(id: string): Promise<UserRecord | null>;
+  findByIds(ids: readonly string[]): Promise<UserRecord[]>;
+  save(user: UserRecord): Promise<UserSaveResult>;
+};
 
-export type {
-  CreateFriendshipResult,
-  FriendshipRepository,
-} from "../repositories/friendship-repository.js";
+export type ProfileRepository = {
+  findByUserId(userId: string): Promise<UserProfile | null>;
+  findByUserIds(userIds: readonly string[]): Promise<UserProfile[]>;
+  save(profile: UserProfile): Promise<void>;
+};
 
-export type { ProfileRepository } from "../repositories/profile-repository.js";
+export type QueueListOptions = {
+  dateMode?: boolean | undefined;
+};
 
-export type { QueueListOptions, QueueRepository } from "../repositories/queue-repository.js";
+export type QueueRepository = {
+  enqueue(entry: QueueEntry): Promise<void>;
+  dequeue(userId: string): Promise<boolean>;
+  claim(userId: string): Promise<boolean>;
+  listWaiting(options?: QueueListOptions): Promise<QueueEntry[]>;
+  setPresence(presence: UserPresence): Promise<void>;
+  getPresence(userId: string): Promise<UserPresence | null>;
+};
 
-export type { ReportRepository } from "../repositories/report-repository.js";
+export type CreateSparkResult =
+  | { ok: true }
+  | { ok: false; reason: "SPARK_ALREADY_ACTIVE" | "ALREADY_EXISTS" };
 
-export type { CreateSparkResult, SparkRepository } from "../repositories/spark-repository.js";
+export type SparkRepository = {
+  findById(id: string): Promise<SparkSession | null>;
+  findActiveByUserId(userId: string): Promise<SparkSession | null>;
+  create(session: SparkSession): Promise<CreateSparkResult>;
+  save(session: SparkSession): Promise<void>;
+  endActiveBetweenUsers(
+    userA: string,
+    userB: string,
+    endedBy: string,
+    endReason: string,
+    endedAt: string,
+  ): Promise<SparkSession | null>;
+};
 
-export type { UserRepository, UserSaveResult } from "../repositories/user-repository.js";
+export type SaveDecisionResult =
+  | { ok: true; record: ConnectDecisionRecord }
+  | { ok: false; existing: ConnectDecisionRecord };
+
+export type DecisionRepository = {
+  findBySparkAndUser(sparkId: string, userId: string): Promise<ConnectDecisionRecord | null>;
+  listBySparkId(sparkId: string): Promise<ConnectDecisionRecord[]>;
+  saveOnce(record: ConnectDecisionRecord): Promise<SaveDecisionResult>;
+};
+
+export type CreateFriendshipResult = {
+  created: boolean;
+  friendship: FriendshipRecord;
+};
+
+export type FriendshipRepository = {
+  findByUsers(userA: string, userB: string): Promise<FriendshipRecord | null>;
+  listByUserId(userId: string): Promise<FriendshipRecord[]>;
+  createIfAbsent(friendship: FriendshipRecord): Promise<CreateFriendshipResult>;
+  removeBetweenUsers(
+    userA: string,
+    userB: string,
+    removedAt: string,
+  ): Promise<FriendshipRecord | null>;
+};
+
+export type BlockCreateResult = {
+  created: boolean;
+  record: BlockRecord;
+};
+
+export type BlockRepository = {
+  isBlocked(userA: string, userB: string): Promise<boolean>;
+  listBlockedByUser(blockerId: string): Promise<BlockRecord[]>;
+  block(record: BlockRecord): Promise<BlockCreateResult>;
+  unblock(blockerId: string, blockedId: string): Promise<boolean>;
+};
+
+export type CreateConversationResult = {
+  created: boolean;
+  conversation: ConversationRecord;
+};
+
+export type ConversationRepository = {
+  findById(id: string): Promise<ConversationRecord | null>;
+  findByFriendshipId(friendshipId: string): Promise<ConversationRecord | null>;
+  listByUserId(userId: string): Promise<ConversationRecord[]>;
+  createIfAbsent(conversation: ConversationRecord): Promise<CreateConversationResult>;
+};
+
+export type ReportRepository = {
+  create(report: ReportRecord): Promise<void>;
+  findById(id: string): Promise<ReportRecord | null>;
+  listByReporterId(reporterId: string): Promise<ReportRecord[]>;
+};

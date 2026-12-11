@@ -1,5 +1,28 @@
 import type { SparkSession } from "./matching.js";
-import type { UserRecord } from "./user.js";
+import type {
+  BlockRecord,
+  CanonicalUserPair,
+  ConversationRecord,
+  DomainEvent,
+  FriendUser,
+  FriendshipRecord,
+  ReportCategory,
+  ReportRecord,
+  ReportStatus,
+  UserRecord,
+} from "../types/domain.js";
+
+export type {
+  BlockRecord,
+  CanonicalUserPair,
+  ConversationRecord,
+  DomainEvent,
+  FriendUser,
+  FriendshipRecord,
+  ReportCategory,
+  ReportRecord,
+  ReportStatus,
+};
 
 export const REPORT_CATEGORIES = [
   "harassment",
@@ -9,72 +32,6 @@ export const REPORT_CATEGORIES = [
   "underage_concern",
   "other",
 ] as const;
-
-export type ReportCategory = (typeof REPORT_CATEGORIES)[number];
-
-export type CanonicalUserPair = {
-  userLow: string;
-  userHigh: string;
-  pairId: string;
-};
-
-export type FriendshipRecord = {
-  id: string;
-  userLow: string;
-  userHigh: string;
-  createdAt: string;
-  removedAt: string | null;
-};
-
-export type BlockRecord = {
-  blockerId: string;
-  blockedId: string;
-  createdAt: string;
-};
-
-export type ConversationRecord = {
-  id: string;
-  friendshipId: string;
-  userLow: string;
-  userHigh: string;
-  createdAt: string;
-  lastMessageAt: string | null;
-};
-
-export type FriendUser = {
-  id: string;
-  displayName: string | null;
-};
-
-export type ReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
-
-export type ReportRecord = {
-  id: string;
-  reporterId: string;
-  reportedUserId: string;
-  sparkId: string | null;
-  category: ReportCategory;
-  description: string;
-  status: ReportStatus;
-  createdAt: string;
-};
-
-export type DomainEvent =
-  | {
-      type: "friendship.created";
-      friendshipId: string;
-      conversationId: string;
-      userIds: [string, string];
-      occurredAt: string;
-    }
-  | {
-      type: "friend.removed";
-      friendshipId: string;
-      userIds: [string, string];
-      removedBy: string;
-      reason: "unfriended" | "blocked";
-      occurredAt: string;
-    };
 
 export function toCanonicalUserPair(userA: string, userB: string): CanonicalUserPair {
   const [userLow, userHigh] = userA < userB ? [userA, userB] : [userB, userA];

@@ -1,38 +1,12 @@
-import type { DocumentReference, Query } from "firebase-admin/firestore";
 import type { BlockRecord } from "../../domain/social.js";
-import type { FirestoreBlockDocument } from "../../schemas/firestore-social.schema.js";
+import type { BlockFirestoreClient, BlockFirestoreQueryLike } from "../../types/firebase.js";
 import type { BlockCreateResult, BlockRepository } from "../block-repository.js";
 import { validateUserId, withFirestoreBoundary } from "./firestore-boundary.js";
-import {
-  type FirestoreSocialSnapshotLike,
-  decodeBlock,
-  encodeBlock,
-  makeBlockDocumentId,
-} from "./social-documents.js";
+import { decodeBlock, encodeBlock, makeBlockDocumentId } from "./social-documents.js";
 
 const BLOCKS_COLLECTION = "blocks";
 
-export type BlockFirestoreQueryLike = {
-  get(): Promise<{ docs: readonly FirestoreSocialSnapshotLike[] }>;
-};
-
-export type BlockFirestoreClient<
-  TDocRef = DocumentReference,
-  TQuery extends BlockFirestoreQueryLike = Query,
-> = {
-  collection(name: string): {
-    doc(id: string): TDocRef;
-    where(field: "blocker_id", opStr: "==", value: string): TQuery;
-  };
-  getAll(...refs: readonly TDocRef[]): Promise<readonly FirestoreSocialSnapshotLike[]>;
-  runTransaction<T>(
-    updateFunction: (transaction: {
-      get(ref: TDocRef): Promise<FirestoreSocialSnapshotLike>;
-      set(ref: TDocRef, data: FirestoreBlockDocument): void;
-      delete(ref: TDocRef): void;
-    }) => Promise<T>,
-  ): Promise<T>;
-};
+export type { BlockFirestoreClient, BlockFirestoreQueryLike } from "../../types/firebase.js";
 
 export function createFirestoreBlockRepository<TDocRef, TQuery extends BlockFirestoreQueryLike>(
   db: BlockFirestoreClient<TDocRef, TQuery>,

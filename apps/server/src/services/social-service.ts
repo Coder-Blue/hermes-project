@@ -1,8 +1,5 @@
 import type { AuthPrincipal } from "../domain/auth.js";
-import type { IdGenerator } from "../domain/matching.js";
 import {
-  type BlockRecord,
-  type FriendUser,
   type ReportCategory,
   type ReportRecord,
   getFriendPartnerId,
@@ -10,100 +7,35 @@ import {
   toCanonicalUserPair,
   toFriendUser,
 } from "../domain/social.js";
-import type { Clock } from "../lib/clock.js";
-import type { IdempotencyStore } from "../lib/idempotency.js";
-import type { BlockRepository } from "../repositories/block-repository.js";
-import type { FriendshipRepository } from "../repositories/friendship-repository.js";
-import type { ProfileRepository } from "../repositories/profile-repository.js";
-import type { ReportRepository } from "../repositories/report-repository.js";
-import type { SparkRepository } from "../repositories/spark-repository.js";
-import type { UserRepository } from "../repositories/user-repository.js";
-import type { DomainEventPublisher } from "./spark-service.js";
 import { resolveEligibleUser } from "./eligibility.js";
+import type {
+  BlockUserResult,
+  CreateReportResult,
+  FriendSummary,
+  ListBlocksResult,
+  ListFriendsResult,
+  ListReportsResult,
+  RemoveFriendResult,
+  RoomBlockEvictor,
+  SocialFailureReason,
+  SocialService,
+  SocialServiceDependencies,
+  UnblockUserResult,
+} from "../types/services.js";
 
-export type SocialFailureReason =
-  | "ACCOUNT_SUSPENDED"
-  | "AGE_VERIFICATION_REQUIRED"
-  | "CANNOT_FRIEND_SELF"
-  | "CANNOT_BLOCK_SELF"
-  | "USER_NOT_FOUND"
-  | "SELF_REPORT_NOT_ALLOWED"
-  | "REPORTED_USER_NOT_FOUND"
-  | "SPARK_NOT_FOUND"
-  | "REPORT_SPARK_FORBIDDEN"
-  | "IDEMPOTENCY_KEY_REUSED";
-
-export type FriendSummary = {
-  friendshipId: string;
-  user: FriendUser;
-  bio: string | null;
-  avatarUrl: string | null;
-  connectedAt: string;
-};
-
-export type ListFriendsResult =
-  | { ok: true; friends: FriendSummary[] }
-  | { ok: false; reason: SocialFailureReason };
-
-export type RemoveFriendResult =
-  | { ok: true; removed: boolean }
-  | { ok: false; reason: SocialFailureReason };
-
-export type BlockUserResult =
-  | { ok: true; block: BlockRecord }
-  | { ok: false; reason: SocialFailureReason };
-
-export type UnblockUserResult =
-  | { ok: true; unblocked: boolean }
-  | { ok: false; reason: SocialFailureReason };
-
-export type ListBlocksResult =
-  | { ok: true; blocks: BlockRecord[] }
-  | { ok: false; reason: SocialFailureReason };
-
-export type CreateReportResult =
-  | { ok: true; report: ReportRecord }
-  | { ok: false; reason: SocialFailureReason };
-
-export type ListReportsResult =
-  | { ok: true; reports: ReportRecord[] }
-  | { ok: false; reason: SocialFailureReason };
-
-export type RoomBlockEvictor = (userA: string, userB: string) => Promise<void> | void;
-
-export type SocialServiceDependencies = {
-  users: UserRepository;
-  profiles: ProfileRepository;
-  sparks: SparkRepository;
-  friendships: FriendshipRepository;
-  blocks: BlockRepository;
-  reports: ReportRepository;
-  idempotency: IdempotencyStore;
-  clock: Clock;
-  idGenerator: IdGenerator;
-  evictFromRooms?: RoomBlockEvictor | undefined;
-  onEvent?: DomainEventPublisher | undefined;
-};
-
-export type SocialService = {
-  listFriends(principal: AuthPrincipal): Promise<ListFriendsResult>;
-  removeFriend(principal: AuthPrincipal, friendId: string): Promise<RemoveFriendResult>;
-  listBlocks(principal: AuthPrincipal): Promise<ListBlocksResult>;
-  blockUser(
-    principal: AuthPrincipal,
-    params: { userId: string; idempotencyKey: string },
-  ): Promise<BlockUserResult>;
-  unblockUser(principal: AuthPrincipal, userId: string): Promise<UnblockUserResult>;
-  createReport(
-    principal: AuthPrincipal,
-    input: {
-      reportedUserId: string;
-      category: ReportCategory;
-      description: string;
-      sparkId?: string | undefined;
-    },
-  ): Promise<CreateReportResult>;
-  listMyReports(principal: AuthPrincipal): Promise<ListReportsResult>;
+export type {
+  BlockUserResult,
+  CreateReportResult,
+  FriendSummary,
+  ListBlocksResult,
+  ListFriendsResult,
+  ListReportsResult,
+  RemoveFriendResult,
+  RoomBlockEvictor,
+  SocialFailureReason,
+  SocialService,
+  SocialServiceDependencies,
+  UnblockUserResult,
 };
 
 export function createSocialService(deps: SocialServiceDependencies): SocialService {

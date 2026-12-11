@@ -1,10 +1,7 @@
 import type { UserProfile } from "../domain/profile.js";
+import type { ProfileRepository } from "../types/repositories.js";
 
-export type ProfileRepository = {
-  findByUserId(userId: string): Promise<UserProfile | null>;
-  findByUserIds(userIds: readonly string[]): Promise<UserProfile[]>;
-  save(profile: UserProfile): Promise<void>;
-};
+export type { ProfileRepository };
 
 function cloneProfile(profile: UserProfile): UserProfile {
   return {

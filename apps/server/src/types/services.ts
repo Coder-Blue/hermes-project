@@ -1,51 +1,271 @@
-export type {
-  AuthFailureReason,
-  AuthService,
-  AuthServiceDeps,
-  AuthSessionResult,
-  VerifyAgeInput,
-} from "../services/auth-service.js";
+import type {
+  AuthPrincipal,
+  BlockRecord,
+  DecisionChoice,
+  DomainEvent,
+  FriendUser,
+  IdGenerator,
+  ProfilePatch,
+  PublicDecisionReceipt,
+  PublicSparkSession,
+  PublicUser,
+  QueueEntry,
+  ReportCategory,
+  ReportRecord,
+  UserProfile,
+} from "./domain.js";
+import type {
+  BlockRepository,
+  ConversationRepository,
+  DecisionRepository,
+  FriendshipRepository,
+  ProfileRepository,
+  QueueRepository,
+  ReportRepository,
+  SparkRepository,
+  UserRepository,
+} from "./repositories.js";
+import type { Clock, IdempotencyStore } from "./runtime.js";
 
-export type { EligibilityFailure } from "../services/eligibility.js";
+export type AuthFailureReason =
+  | "ACCOUNT_SUSPENDED"
+  | "DATE_OF_BIRTH_IMMUTABLE"
+  | "INVALID_BIRTH_DATE"
+  | "UNDERAGE";
 
-export type {
-  ProfileFailureReason,
-  ProfileResult,
-  ProfileService,
-  ProfileServiceDependencies,
-} from "../services/profile-service.js";
+export type AuthSessionResult =
+  | {
+      ok: true;
+      user: PublicUser;
+      needsAgeVerification: boolean;
+    }
+  | {
+      ok: false;
+      reason: AuthFailureReason;
+    };
 
-export type {
-  BlockUserResult,
-  CreateReportResult,
-  FriendSummary,
-  ListBlocksResult,
-  ListFriendsResult,
-  ListReportsResult,
-  RemoveFriendResult,
-  RoomBlockEvictor,
-  SocialFailureReason,
-  SocialService,
-  SocialServiceDependencies,
-  UnblockUserResult,
-} from "../services/social-service.js";
+export type VerifyAgeInput = {
+  birthDate: string;
+  displayName: string;
+};
 
-export type {
-  DecisionFailureReason,
-  DecisionSubmissionOutcome,
-  SparkDecisionDependencies,
-} from "../services/spark-decision.js";
+export type AuthService = {
+  getSession(principal: AuthPrincipal): Promise<AuthSessionResult>;
+  verifyAge(principal: AuthPrincipal, input: VerifyAgeInput): Promise<AuthSessionResult>;
+};
 
-export type {
-  BlockChecker,
-  DomainEventPublisher,
-  EndOrSkipSessionResult,
-  JoinQueueOutcome,
-  JoinQueueResult,
-  LeaveQueueResult,
-  SparkFailureReason,
-  SparkService,
-  SparkServiceDependencies,
-  SparkStatusResult,
-  SubmitDecisionResult,
-} from "../services/spark-service.js";
+export type AuthServiceDeps = {
+  users: UserRepository;
+  clock: Clock;
+};
+
+export type EligibilityFailure = "ACCOUNT_SUSPENDED" | "AGE_VERIFICATION_REQUIRED";
+
+export type ProfileFailureReason =
+  | "ACCOUNT_SUSPENDED"
+  | "AGE_VERIFICATION_REQUIRED"
+  | "INVALID_AGE_RANGE";
+
+export type ProfileResult =
+  | { ok: true; profile: UserProfile }
+  | { ok: false; reason: ProfileFailureReason };
+
+export type ProfileServiceDependencies = {
+  users: UserRepository;
+  profiles: ProfileRepository;
+  clock: Clock;
+};
+
+export type ProfileService = {
+  getProfile(principal: AuthPrincipal): Promise<ProfileResult>;
+  updateProfile(principal: AuthPrincipal, patch: ProfilePatch): Promise<ProfileResult>;
+};
+
+export type SocialFailureReason =
+  | "ACCOUNT_SUSPENDED"
+  | "AGE_VERIFICATION_REQUIRED"
+  | "CANNOT_FRIEND_SELF"
+  | "CANNOT_BLOCK_SELF"
+  | "USER_NOT_FOUND"
+  | "SELF_REPORT_NOT_ALLOWED"
+  | "REPORTED_USER_NOT_FOUND"
+  | "SPARK_NOT_FOUND"
+  | "REPORT_SPARK_FORBIDDEN"
+  | "IDEMPOTENCY_KEY_REUSED";
+
+export type FriendSummary = {
+  friendshipId: string;
+  user: FriendUser;
+  bio: string | null;
+  avatarUrl: string | null;
+  connectedAt: string;
+};
+
+export type ListFriendsResult =
+  | { ok: true; friends: FriendSummary[] }
+  | { ok: false; reason: SocialFailureReason };
+
+export type RemoveFriendResult =
+  | { ok: true; removed: boolean }
+  | { ok: false; reason: SocialFailureReason };
+
+export type BlockUserResult =
+  | { ok: true; block: BlockRecord }
+  | { ok: false; reason: SocialFailureReason };
+
+export type UnblockUserResult =
+  | { ok: true; unblocked: boolean }
+  | { ok: false; reason: SocialFailureReason };
+
+export type ListBlocksResult =
+  | { ok: true; blocks: BlockRecord[] }
+  | { ok: false; reason: SocialFailureReason };
+
+export type CreateReportResult =
+  | { ok: true; report: ReportRecord }
+  | { ok: false; reason: SocialFailureReason };
+
+export type ListReportsResult =
+  | { ok: true; reports: ReportRecord[] }
+  | { ok: false; reason: SocialFailureReason };
+
+export type RoomBlockEvictor = (userA: string, userB: string) => Promise<void> | void;
+
+export type SocialServiceDependencies = {
+  users: UserRepository;
+  profiles: ProfileRepository;
+  sparks: SparkRepository;
+  friendships: FriendshipRepository;
+  blocks: BlockRepository;
+  reports: ReportRepository;
+  idempotency: IdempotencyStore;
+  clock: Clock;
+  idGenerator: IdGenerator;
+  evictFromRooms?: RoomBlockEvictor | undefined;
+  onEvent?: DomainEventPublisher | undefined;
+};
+
+export type SocialService = {
+  listFriends(principal: AuthPrincipal): Promise<ListFriendsResult>;
+  removeFriend(principal: AuthPrincipal, friendId: string): Promise<RemoveFriendResult>;
+  listBlocks(principal: AuthPrincipal): Promise<ListBlocksResult>;
+  blockUser(
+    principal: AuthPrincipal,
+    params: { userId: string; idempotencyKey: string },
+  ): Promise<BlockUserResult>;
+  unblockUser(principal: AuthPrincipal, userId: string): Promise<UnblockUserResult>;
+  createReport(
+    principal: AuthPrincipal,
+    input: {
+      reportedUserId: string;
+      category: ReportCategory;
+      description: string;
+      sparkId?: string | undefined;
+    },
+  ): Promise<CreateReportResult>;
+  listMyReports(principal: AuthPrincipal): Promise<ListReportsResult>;
+};
+
+export type DecisionFailureReason =
+  | "ACCOUNT_SUSPENDED"
+  | "AGE_VERIFICATION_REQUIRED"
+  | "SPARK_NOT_FOUND"
+  | "SPARK_NOT_ENDED"
+  | "DECISION_WINDOW_CLOSED"
+  | "DECISION_ALREADY_SUBMITTED"
+  | "IDEMPOTENCY_KEY_REUSED";
+
+export type DecisionSubmissionOutcome =
+  | { ok: true; receipt: PublicDecisionReceipt }
+  | { ok: false; reason: DecisionFailureReason };
+
+export type SparkDecisionDependencies = {
+  sparks: SparkRepository;
+  decisions: DecisionRepository;
+  friendships: FriendshipRepository;
+  conversations: ConversationRepository;
+  idempotency: IdempotencyStore;
+  clock: Clock;
+  decisionWindowSeconds: number;
+  onEvent?: ((event: DomainEvent) => Promise<void> | void) | undefined;
+  resolveEligibleUser: (uid: string) => Promise<DecisionFailureReason | null>;
+  isPairBlocked: (userA: string, userB: string) => Promise<boolean>;
+};
+
+export type SparkFailureReason =
+  | "ACCOUNT_SUSPENDED"
+  | "AGE_VERIFICATION_REQUIRED"
+  | "SPARK_ALREADY_ACTIVE"
+  | "ALREADY_IN_QUEUE"
+  | "QUEUE_COOLDOWN_ACTIVE"
+  | "DATE_MODE_DISABLED"
+  | "SPARK_NOT_FOUND"
+  | "SPARK_NOT_ENDED"
+  | "DECISION_WINDOW_CLOSED"
+  | "DECISION_ALREADY_SUBMITTED"
+  | "IDEMPOTENCY_KEY_REUSED";
+
+export type JoinQueueOutcome =
+  | { status: "queued"; entry: QueueEntry }
+  | { status: "matched"; session: PublicSparkSession };
+
+export type JoinQueueResult =
+  | { ok: true; outcome: JoinQueueOutcome }
+  | { ok: false; reason: SparkFailureReason };
+
+export type LeaveQueueResult =
+  | { ok: true; left: boolean }
+  | { ok: false; reason: SparkFailureReason };
+
+export type SparkStatusResult =
+  | {
+      ok: true;
+      activeSession: PublicSparkSession | null;
+      queueEntry: QueueEntry | null;
+      cooldownUntil: string | null;
+    }
+  | { ok: false; reason: SparkFailureReason };
+
+export type EndOrSkipSessionResult =
+  | { ok: true; session: PublicSparkSession }
+  | { ok: false; reason: SparkFailureReason };
+
+export type SubmitDecisionResult =
+  | { ok: true; receipt: PublicDecisionReceipt }
+  | { ok: false; reason: SparkFailureReason };
+
+export type BlockChecker = (userA: string, userB: string) => Promise<boolean> | boolean;
+
+export type DomainEventPublisher = (event: DomainEvent) => Promise<void> | void;
+
+export type SparkServiceDependencies = {
+  users: UserRepository;
+  profiles: ProfileRepository;
+  queue: QueueRepository;
+  sparks: SparkRepository;
+  decisions: DecisionRepository;
+  friendships: FriendshipRepository;
+  conversations: ConversationRepository;
+  blocks: BlockRepository;
+  idempotency: IdempotencyStore;
+  clock: Clock;
+  idGenerator: IdGenerator;
+  decisionWindowSeconds?: number | undefined;
+  isBlocked?: BlockChecker | undefined;
+  onEvent?: DomainEventPublisher | undefined;
+};
+
+export type SparkService = {
+  joinQueue(
+    principal: AuthPrincipal,
+    input: { dateMode?: boolean | undefined },
+  ): Promise<JoinQueueResult>;
+  leaveQueue(principal: AuthPrincipal): Promise<LeaveQueueResult>;
+  getStatus(principal: AuthPrincipal): Promise<SparkStatusResult>;
+  endSession(principal: AuthPrincipal, sessionId: string): Promise<EndOrSkipSessionResult>;
+  skipSession(principal: AuthPrincipal, sessionId: string): Promise<EndOrSkipSessionResult>;
+  submitDecision(
+    principal: AuthPrincipal,
+    params: { sessionId: string; decision: DecisionChoice; idempotencyKey: string },
+  ): Promise<SubmitDecisionResult>;
+};

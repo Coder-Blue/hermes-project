@@ -1,6 +1,7 @@
 import type { UserRepository } from "../repositories/user-repository.js";
+import type { EligibilityFailure } from "../types/services.js";
 
-export type EligibilityFailure = "ACCOUNT_SUSPENDED" | "AGE_VERIFICATION_REQUIRED";
+export type { EligibilityFailure };
 
 export async function resolveEligibleUser(
   users: UserRepository,

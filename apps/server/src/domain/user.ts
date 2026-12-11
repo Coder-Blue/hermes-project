@@ -1,30 +1,9 @@
 import type { AuthPrincipal } from "./auth.js";
+import type { PublicUser, UserRecord } from "../types/domain.js";
+
+export type { PublicUser, UserRecord };
 
 export const MINIMUM_USER_AGE = 18;
-
-export type UserRecord = {
-  id: string;
-  email: string | null;
-  phoneNumber: string | null;
-  signInProvider: string;
-  displayName: string | null;
-  birthDate: string | null;
-  isSuspended: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type PublicUser = {
-  id: string;
-  email: string | null;
-  phoneNumber: string | null;
-  signInProvider: string;
-  displayName: string | null;
-  isAgeVerified: boolean;
-  isSuspended: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
 
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 

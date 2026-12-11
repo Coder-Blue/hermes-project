@@ -1,45 +1,19 @@
 import type { AuthPrincipal } from "../domain/auth.js";
 import {
   type DecisionChoice,
-  type PublicDecisionReceipt,
   evaluateDecisionWindow,
   isMutualAcceptance,
   toPublicDecisionReceipt,
 } from "../domain/decision.js";
 import type { SparkSession } from "../domain/matching.js";
-import { type DomainEvent, buildConversationId, toCanonicalUserPair } from "../domain/social.js";
-import type { Clock } from "../lib/clock.js";
-import type { IdempotencyStore } from "../lib/idempotency.js";
-import type { ConversationRepository } from "../repositories/conversation-repository.js";
-import type { DecisionRepository } from "../repositories/decision-repository.js";
-import type { FriendshipRepository } from "../repositories/friendship-repository.js";
-import type { SparkRepository } from "../repositories/spark-repository.js";
+import { buildConversationId, toCanonicalUserPair } from "../domain/social.js";
+import type {
+  DecisionFailureReason,
+  DecisionSubmissionOutcome,
+  SparkDecisionDependencies,
+} from "../types/services.js";
 
-export type DecisionFailureReason =
-  | "ACCOUNT_SUSPENDED"
-  | "AGE_VERIFICATION_REQUIRED"
-  | "SPARK_NOT_FOUND"
-  | "SPARK_NOT_ENDED"
-  | "DECISION_WINDOW_CLOSED"
-  | "DECISION_ALREADY_SUBMITTED"
-  | "IDEMPOTENCY_KEY_REUSED";
-
-export type DecisionSubmissionOutcome =
-  | { ok: true; receipt: PublicDecisionReceipt }
-  | { ok: false; reason: DecisionFailureReason };
-
-export type SparkDecisionDependencies = {
-  sparks: SparkRepository;
-  decisions: DecisionRepository;
-  friendships: FriendshipRepository;
-  conversations: ConversationRepository;
-  idempotency: IdempotencyStore;
-  clock: Clock;
-  decisionWindowSeconds: number;
-  onEvent?: ((event: DomainEvent) => Promise<void> | void) | undefined;
-  resolveEligibleUser: (uid: string) => Promise<DecisionFailureReason | null>;
-  isPairBlocked: (userA: string, userB: string) => Promise<boolean>;
-};
+export type { DecisionFailureReason, DecisionSubmissionOutcome, SparkDecisionDependencies };
 
 export function createSparkDecisionHandler(deps: SparkDecisionDependencies) {
   async function finalizeMutualFriendshipIfReady(

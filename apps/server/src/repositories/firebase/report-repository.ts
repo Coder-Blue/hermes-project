@@ -1,40 +1,20 @@
-import type { DocumentReference, Query } from "firebase-admin/firestore";
 import type { ReportRecord } from "../../domain/social.js";
-import type { FirestoreReportDocument } from "../../schemas/firestore-social.schema.js";
+import type {
+  ReportFirestoreClient,
+  ReportFirestoreDocRefLike,
+  ReportFirestoreQueryLike,
+} from "../../types/firebase.js";
 import type { ReportRepository } from "../report-repository.js";
 import { validateUserId, withFirestoreBoundary } from "./firestore-boundary.js";
-import {
-  type FirestoreSocialSnapshotLike,
-  decodeReport,
-  encodeReport,
-  validateReportId,
-} from "./social-documents.js";
+import { decodeReport, encodeReport, validateReportId } from "./social-documents.js";
 
 const REPORTS_COLLECTION = "reports";
 
-export type ReportFirestoreDocRefLike = {
-  get(): Promise<FirestoreSocialSnapshotLike>;
-};
-
-export type ReportFirestoreQueryLike = {
-  get(): Promise<{ docs: readonly FirestoreSocialSnapshotLike[] }>;
-};
-
-export type ReportFirestoreClient<
-  TDocRef extends ReportFirestoreDocRefLike = DocumentReference,
-  TQuery extends ReportFirestoreQueryLike = Query,
-> = {
-  collection(name: string): {
-    doc(id: string): TDocRef;
-    where(field: "reporter_id", opStr: "==", value: string): TQuery;
-  };
-  runTransaction<T>(
-    updateFunction: (transaction: {
-      get(ref: TDocRef): Promise<FirestoreSocialSnapshotLike>;
-      set(ref: TDocRef, data: FirestoreReportDocument): void;
-    }) => Promise<T>,
-  ): Promise<T>;
-};
+export type {
+  ReportFirestoreClient,
+  ReportFirestoreDocRefLike,
+  ReportFirestoreQueryLike,
+} from "../../types/firebase.js";
 
 export function createFirestoreReportRepository<
   TDocRef extends ReportFirestoreDocRefLike,

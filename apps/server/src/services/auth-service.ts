@@ -1,45 +1,19 @@
 import type { AuthPrincipal } from "../domain/auth.js";
 import {
   MINIMUM_USER_AGE,
-  type PublicUser,
   calculateAgeYears,
   createUserFromPrincipal,
   toPublicUser,
 } from "../domain/user.js";
-import type { Clock } from "../lib/clock.js";
-import type { UserRepository } from "../repositories/user-repository.js";
+import type {
+  AuthFailureReason,
+  AuthService,
+  AuthServiceDeps,
+  AuthSessionResult,
+  VerifyAgeInput,
+} from "../types/services.js";
 
-export type AuthFailureReason =
-  | "ACCOUNT_SUSPENDED"
-  | "DATE_OF_BIRTH_IMMUTABLE"
-  | "INVALID_BIRTH_DATE"
-  | "UNDERAGE";
-
-export type AuthSessionResult =
-  | {
-      ok: true;
-      user: PublicUser;
-      needsAgeVerification: boolean;
-    }
-  | {
-      ok: false;
-      reason: AuthFailureReason;
-    };
-
-export type VerifyAgeInput = {
-  birthDate: string;
-  displayName: string;
-};
-
-export type AuthService = {
-  getSession(principal: AuthPrincipal): Promise<AuthSessionResult>;
-  verifyAge(principal: AuthPrincipal, input: VerifyAgeInput): Promise<AuthSessionResult>;
-};
-
-export type AuthServiceDeps = {
-  users: UserRepository;
-  clock: Clock;
-};
+export type { AuthFailureReason, AuthService, AuthServiceDeps, AuthSessionResult, VerifyAgeInput };
 
 export function createAuthService(deps: AuthServiceDeps): AuthService {
   return {

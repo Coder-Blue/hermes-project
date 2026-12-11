@@ -1,29 +1,63 @@
-export type { AppDependencies } from "../app.js";
+import type { Context, Hono, MiddlewareHandler } from "hono";
+import type { AuthPrincipal, IdGenerator, TokenVerifier } from "./domain.js";
+import type {
+  BlockRepository,
+  ConversationRepository,
+  DecisionRepository,
+  FriendshipRepository,
+  ProfileRepository,
+  QueueRepository,
+  ReportRepository,
+  SparkRepository,
+  UserRepository,
+} from "./repositories.js";
+import type {
+  AuthService,
+  BlockChecker,
+  DomainEventPublisher,
+  ProfileService,
+  RoomBlockEvictor,
+  SocialService,
+  SparkService,
+} from "./services.js";
+import type { Clock, EnvSource, IdempotencyStore } from "./runtime.js";
 
-export type {
-  AppContext,
-  AppEnv,
-  AppMiddleware,
-  AppRouter,
-  AppVariables,
-} from "../context/app-context.js";
+export type AppVariables = {
+  requestId: string;
+  auth: AuthPrincipal;
+};
 
-export type { AppError, ErrorStatus, ValidationIssue } from "../lib/app-error.js";
+export type AppEnv = { Variables: AppVariables };
 
-export type { Clock } from "../lib/clock.js";
+export type AppContext = Context<AppEnv>;
 
-export type { EnvSource, ServerEnv } from "../lib/env.js";
+export type AppMiddleware = MiddlewareHandler<AppEnv>;
 
-export type { FirebaseEnvSource } from "../lib/firebase-env.js";
+export type AppRouter = Hono<AppEnv>;
 
-export type {
-  IdempotencyPayload,
-  IdempotencyRunResult,
-  IdempotencyScalar,
-  IdempotencyStore,
-  IdempotencyStoreOptions,
-} from "../lib/idempotency.js";
+export type AppDependencies = {
+  envSource?: EnvSource;
+  tokenVerifier?: TokenVerifier | null;
+  userRepository?: UserRepository;
+  profileRepository?: ProfileRepository;
+  queueRepository?: QueueRepository;
+  sparkRepository?: SparkRepository;
+  decisionRepository?: DecisionRepository;
+  friendshipRepository?: FriendshipRepository;
+  blockRepository?: BlockRepository;
+  conversationRepository?: ConversationRepository;
+  reportRepository?: ReportRepository;
+  idempotencyStore?: IdempotencyStore;
+  clock?: Clock;
+  idGenerator?: IdGenerator;
+  isBlocked?: BlockChecker;
+  evictFromRooms?: RoomBlockEvictor;
+  onEvent?: DomainEventPublisher;
+};
 
-export type { ErrorResponseBody } from "../middleware/error.js";
-
-export type { V1RouterServices } from "../routes/v1.js";
+export type V1RouterServices = {
+  auth: AuthService;
+  profile: ProfileService;
+  spark: SparkService;
+  social: SocialService;
+};

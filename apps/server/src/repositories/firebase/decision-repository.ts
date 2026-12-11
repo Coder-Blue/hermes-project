@@ -1,12 +1,7 @@
-import type { DocumentReference, Query } from "firebase-admin/firestore";
 import type { ConnectDecisionRecord } from "../../domain/decision.js";
-import type { FirestoreDecisionDocument } from "../../schemas/firestore-spark.schema.js";
+import type { DecisionFirestoreClient } from "../../types/firebase.js";
 import type { DecisionRepository, SaveDecisionResult } from "../decision-repository.js";
-import {
-  type FirestoreDocumentSnapshotLike,
-  validateUserId,
-  withFirestoreBoundary,
-} from "./firestore-boundary.js";
+import { validateUserId, withFirestoreBoundary } from "./firestore-boundary.js";
 import {
   decodeDecision,
   encodeDecision,
@@ -16,21 +11,7 @@ import {
 
 const SPARK_DECISIONS_COLLECTION = "spark_decisions";
 
-export type DecisionFirestoreClient<TDocRef = DocumentReference, TQuery = Query> = {
-  collection(name: string): {
-    doc(id: string): TDocRef;
-    where(field: "spark_id", opStr: "==", value: string): TQuery;
-  };
-  runTransaction<T>(
-    updateFunction: (transaction: {
-      get: {
-        (ref: TDocRef): Promise<FirestoreDocumentSnapshotLike>;
-        (query: TQuery): Promise<{ docs: readonly FirestoreDocumentSnapshotLike[] }>;
-      };
-      set(ref: TDocRef, data: FirestoreDecisionDocument): void;
-    }) => Promise<T>,
-  ): Promise<T>;
-};
+export type { DecisionFirestoreClient } from "../../types/firebase.js";
 
 export function createFirestoreDecisionRepository<TDocRef, TQuery>(
   db: DecisionFirestoreClient<TDocRef, TQuery>,

@@ -1,9 +1,10 @@
-import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
+import type { Firestore } from "firebase-admin/firestore";
 import * as v from "valibot";
 import { appError, isAppError } from "../../lib/app-error.js";
 import { FirestoreUserIdSchema } from "../../schemas/firestore.schema.js";
+import type { FirestoreDocumentSnapshotLike } from "../../types/firebase.js";
 
-export type FirestoreDocumentSnapshotLike = Pick<DocumentSnapshot, "exists" | "id" | "data">;
+export type { FirestoreDocumentSnapshotLike };
 
 export function validateUserId(id: string): string {
   const parsed = v.safeParse(FirestoreUserIdSchema, id);
@@ -35,7 +36,7 @@ export async function readBatch<T>(
   db: Firestore,
   collection: "users" | "profiles",
   ids: readonly string[],
-  decode: (snapshot: DocumentSnapshot) => T | null,
+  decode: (snapshot: FirestoreDocumentSnapshotLike) => T | null,
 ): Promise<T[]> {
   const uniqueIds = [...new Set(ids.map(validateUserId))];
 

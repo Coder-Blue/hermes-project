@@ -1,22 +1,7 @@
 import { type SparkSession, endSparkSession, isLiveSpark } from "../domain/matching.js";
+import type { CreateSparkResult, SparkRepository } from "../types/repositories.js";
 
-export type CreateSparkResult =
-  | { ok: true }
-  | { ok: false; reason: "SPARK_ALREADY_ACTIVE" | "ALREADY_EXISTS" };
-
-export type SparkRepository = {
-  findById(id: string): Promise<SparkSession | null>;
-  findActiveByUserId(userId: string): Promise<SparkSession | null>;
-  create(session: SparkSession): Promise<CreateSparkResult>;
-  save(session: SparkSession): Promise<void>;
-  endActiveBetweenUsers(
-    userA: string,
-    userB: string,
-    endedBy: string,
-    endReason: string,
-    endedAt: string,
-  ): Promise<SparkSession | null>;
-};
+export type { CreateSparkResult, SparkRepository };
 
 function cloneSparkSession(session: SparkSession): SparkSession {
   return { ...session };

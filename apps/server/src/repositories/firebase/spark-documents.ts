@@ -4,7 +4,6 @@ import type { SparkSession } from "../../domain/matching.js";
 import { appError } from "../../lib/app-error.js";
 import {
   DecisionWindowSecondsSchema,
-  type FirestoreActiveSparkPointer,
   FirestoreActiveSparkPointerSchema,
   type FirestoreDecisionDocument,
   FirestoreDecisionDocumentSchema,
@@ -14,10 +13,7 @@ import {
 } from "../../schemas/firestore-spark.schema.js";
 import { type FirestoreDocumentSnapshotLike, validateUserId } from "./firestore-boundary.js";
 
-export type FirestoreSparkWriteRecord =
-  | FirestoreSparkDocument
-  | FirestoreActiveSparkPointer
-  | FirestoreDecisionDocument;
+export type { FirestoreSparkWriteRecord } from "../../types/firebase.js";
 
 export function validateSparkId(id: string): string {
   const parsed = v.safeParse(FirestoreSparkIdSchema, id);

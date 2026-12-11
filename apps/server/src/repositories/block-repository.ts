@@ -1,16 +1,7 @@
 import type { BlockRecord } from "../domain/social.js";
+import type { BlockCreateResult, BlockRepository } from "../types/repositories.js";
 
-export type BlockCreateResult = {
-  created: boolean;
-  record: BlockRecord;
-};
-
-export type BlockRepository = {
-  isBlocked(userA: string, userB: string): Promise<boolean>;
-  listBlockedByUser(blockerId: string): Promise<BlockRecord[]>;
-  block(record: BlockRecord): Promise<BlockCreateResult>;
-  unblock(blockerId: string, blockedId: string): Promise<boolean>;
-};
+export type { BlockCreateResult, BlockRepository };
 
 function makeBlockKey(blockerId: string, blockedId: string): string {
   return `${blockerId}->${blockedId}`;

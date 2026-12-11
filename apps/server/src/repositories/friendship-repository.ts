@@ -1,20 +1,7 @@
 import { type FriendshipRecord, toCanonicalUserPair } from "../domain/social.js";
+import type { CreateFriendshipResult, FriendshipRepository } from "../types/repositories.js";
 
-export type CreateFriendshipResult = {
-  created: boolean;
-  friendship: FriendshipRecord;
-};
-
-export type FriendshipRepository = {
-  findByUsers(userA: string, userB: string): Promise<FriendshipRecord | null>;
-  listByUserId(userId: string): Promise<FriendshipRecord[]>;
-  createIfAbsent(friendship: FriendshipRecord): Promise<CreateFriendshipResult>;
-  removeBetweenUsers(
-    userA: string,
-    userB: string,
-    removedAt: string,
-  ): Promise<FriendshipRecord | null>;
-};
+export type { CreateFriendshipResult, FriendshipRepository };
 
 function cloneFriendship(record: FriendshipRecord): FriendshipRecord {
   return { ...record };

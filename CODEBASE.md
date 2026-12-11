@@ -162,7 +162,7 @@ apps/
       repositories/  block-, conversation-, decision-, friendship-, profile-, queue-, report-, spark-, user-repository.ts, firebase/*
       routes/        auth.ts, friends.ts, profile.ts, reports.ts, spark.ts, protected.ts, v1.ts
       schemas/       *.schema.ts (auth, env, firebase-auth, firebase-env, firestore, firestore-social, firestore-spark, idempotency, profile, realtime-database, social, spark), text.ts
-      services/      auth-service.ts, eligibility.ts, profile-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ domain.ts, firebase.ts, http.ts, repositories.ts, services.ts, index.ts
+      services/      auth-service.ts, eligibility.ts, profile-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ domain.ts, firebase.ts, http.ts, repositories.ts, runtime.ts, services.ts, index.ts
     tests/
       app/, domain/        app.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, user.test.ts
       firebase/, lib/      auth-*.test.ts, env.test.ts, firebase*.emulator.test.ts, firebase-env.test.ts, firestore-*.test.ts, idempotency.test.ts, realtime-*.test.ts

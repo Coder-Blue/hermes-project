@@ -12,7 +12,6 @@ import {
   FirestoreBlockDocumentSchema,
   type FirestoreConversationDocument,
   FirestoreConversationDocumentSchema,
-  type FirestoreConversationFriendshipLock,
   FirestoreConversationFriendshipLockSchema,
   type FirestoreFriendshipDocument,
   FirestoreFriendshipDocumentSchema,
@@ -20,16 +19,13 @@ import {
   FirestoreReportDocumentSchema,
   FirestoreSocialIdSchema,
 } from "../../schemas/firestore-social.schema.js";
-import { type FirestoreDocumentSnapshotLike, validateUserId } from "./firestore-boundary.js";
+import { validateUserId } from "./firestore-boundary.js";
+import type { FirestoreSocialSnapshotLike } from "../../types/firebase.js";
 
-export type FirestoreSocialWriteRecord =
-  | FirestoreFriendshipDocument
-  | FirestoreBlockDocument
-  | FirestoreConversationDocument
-  | FirestoreConversationFriendshipLock
-  | FirestoreReportDocument;
-
-export type FirestoreSocialSnapshotLike = FirestoreDocumentSnapshotLike;
+export type {
+  FirestoreSocialSnapshotLike,
+  FirestoreSocialWriteRecord,
+} from "../../types/firebase.js";
 
 export function validateConversationId(id: string): string {
   const parsed = v.safeParse(FirestoreSocialIdSchema, id);
