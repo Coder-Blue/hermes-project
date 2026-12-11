@@ -7,16 +7,22 @@ import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { requestIdMiddleware } from "./middleware/request-id.js";
 import {
+  type ProfileRepository,
+  createInMemoryProfileRepository,
+} from "./repositories/profile-repository.js";
+import {
   type UserRepository,
   createInMemoryUserRepository,
 } from "./repositories/user-repository.js";
 import { createV1Router } from "./routes/v1.js";
 import { createAuthService } from "./services/auth-service.js";
+import { createProfileService } from "./services/profile-service.js";
 
 export type AppDependencies = {
   envSource?: EnvSource;
   tokenVerifier?: TokenVerifier | null;
   userRepository?: UserRepository;
+  profileRepository?: ProfileRepository;
   clock?: Clock;
 };
 
@@ -31,8 +37,16 @@ export function createApp(deps: AppDependencies = {}): Hono<AppEnv> {
         : null;
 
   const userRepository = deps.userRepository ?? createInMemoryUserRepository();
+  const profileRepository = deps.profileRepository ?? createInMemoryProfileRepository();
   const clock = deps.clock ?? systemClock;
   const authService = createAuthService({ users: userRepository, clock });
+
+  const profileService = createProfileService({
+    users: userRepository,
+    profiles: profileRepository,
+    clock,
+  });
+
   const authMiddleware: AppMiddleware = createAuthMiddleware(tokenVerifier);
 
   const app = new Hono<AppEnv>();
@@ -47,7 +61,7 @@ export function createApp(deps: AppDependencies = {}): Hono<AppEnv> {
     return c.json({ status: "ok", service: "hermes-server" });
   });
 
-  app.route("/api/v1", createV1Router(authMiddleware, authService));
+  app.route("/api/v1", createV1Router(authMiddleware, authService, profileService));
 
   return app;
 }

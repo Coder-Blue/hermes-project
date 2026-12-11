@@ -199,6 +199,7 @@ invented ad hoc:
 | `ALLOW_DEV_AUTH`                  | accept local `Bearer dev-<uid>` tokens; rejected in production |
 | `FIREBASE_MODE`                   | `disabled`, `emulator`, or `production`                    |
 | `FIREBASE_PROJECT_ID`             | Firebase project id                                        |
+| `GCLOUD_PROJECT`                  | emulator project id alias; must match `FIREBASE_PROJECT_ID` |
 | `FIREBASE_DATABASE_URL`           | Realtime Database URL for production configuration         |
 | `GOOGLE_APPLICATION_CREDENTIALS`  | local path to a service-account JSON file, never committed |
 | `FIREBASE_STORAGE_BUCKET`         | Cloud Storage bucket for avatars                           |

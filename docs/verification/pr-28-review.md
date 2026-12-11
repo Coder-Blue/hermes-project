@@ -3,6 +3,7 @@
 Date: 2026-12-11
 Branch: `feat/issue-1-auth-age-gate`
 Base: `main`
+Head reviewed: `ca1ba74`
 Scope: M1 auth boundary and age gate, plus the F1 Firebase baseline shared on
 the same branch at the owner's request.
 
@@ -116,8 +117,9 @@ ignored by Git and were not committed.
   and domain tests assert the serialized body does not contain the value.
 - The new repository conflict reason is internal; the API returns
   `DATE_OF_BIRTH_IMMUTABLE` with a Vietnamese message and a stable code.
-- No validator or repository detail, token, body, or birth date is logged. The
-  error middleware still logs only request id, code, and status.
+- No validator or repository detail, token, body, or birth date is logged.
+  App errors log request id, code, and status; unknown errors log name, message,
+  and stack, never headers or bodies.
 - No Firebase credential, service account, SDP, ICE candidate, or media data
   was added.
 - F1 rules remain deny-all for direct client reads and writes; F9 owns scoped

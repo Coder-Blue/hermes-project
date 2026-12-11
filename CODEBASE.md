@@ -9,10 +9,10 @@ the implementation.
 The repository is an initial scaffold:
 
 - `apps/server` is a minimal Hono 5 app factory with request-id, structured
-  errors, session bootstrap, and the M1 18+ age gate. It exposes `/health`,
-  `/api/v1/status`, `/api/v1/auth/session`, and `/api/v1/auth/verify-age`.
-  Vitest covers request, auth, domain, validation, and environment boundaries.
-  Profile, matchmaking, and signaling await their milestone ports.
+  errors, session bootstrap, the M1 18+ age gate, and M2 profile and Date mode
+  settings. It exposes `/health`, `/api/v1/status`, auth, and
+  `/api/v1/profile` (GET and PATCH). Vitest covers request, auth, profile,
+  domain, and validation. Matchmaking and signaling await their ports.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
   recovery, the main shell, rooms, chats, and friends list and request views,
   with shared components, theme, validation helpers, and 119 xUnit tests under
@@ -155,19 +155,19 @@ apps/
   server/
     src/
       app.ts, dev.ts, index.ts
-      domain/        auth.ts, user.ts
+      domain/        auth.ts, profile.ts, user.ts
       lib/           app-env.ts, app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      repositories/  user-repository.ts
-      routes/        auth.ts, protected.ts, v1.ts
-      services/      auth-service.ts
+      repositories/  profile-repository.ts, user-repository.ts
+      routes/        auth.ts, profile.ts, protected.ts, v1.ts
+      services/      auth-service.ts, profile-service.ts
     tests/
-      app/, domain/        app.test.ts, user.test.ts
+      app/, domain/        app.test.ts, profile.test.ts, user.test.ts
       firebase/            firebase.emulator.test.ts
       lib/                 env.test.ts, firebase-env.test.ts
       middleware/          auth.test.ts, error.test.ts, validate.test.ts
-      repositories/        user-repository.test.ts, user-repository.contract.ts
-      routes/, services/   auth.test.ts, auth-service.test.ts
+      repositories/        profile-repository.*, user-repository.*
+      routes/, services/   auth.test.ts, profile.test.ts, auth-service.test.ts
       support/             helpers.ts
     package.json, tsconfig.json, tsconfig.test.json
     vitest.config.ts, vitest.emulator.config.ts
@@ -215,7 +215,7 @@ Thin Hono route modules. Each route validates input, resolves the authenticated
 user, calls a service, and maps the result to a response. Route modules do not
 contain business rules.
 
-Planned route groups; `auth` is implemented behind the protected router:
+Planned route groups; `auth` and `profile` are implemented behind the protected router:
 
 | Group     | Responsibility                                             |
 | --------- | ---------------------------------------------------------- |
@@ -234,9 +234,9 @@ Planned route groups; `auth` is implemented behind the protected router:
 Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
-Implemented: `auth.ts` (principal and verifier port) and `user.ts` (user
-record, calendar age, public DTO); the injected `Clock` lives in
-`src/lib/clock.ts`. Decision windows arrive with M4.
+Implemented: `auth.ts`, `user.ts`, and `profile.ts` (Date mode fields, age
+range pair validation, patch normalization). The injected `Clock` lives in
+`src/lib/clock.ts`; decision windows arrive with M4.
 
 Planned modules:
 
@@ -254,20 +254,20 @@ Planned modules:
 ### `src/services/`
 
 Use cases that combine domain rules with repositories and realtime effects.
-Implemented: `auth-service.ts` (session bootstrap, suspended refusal, age gate).
-Planned examples: `joinQueue`, `openSpark`, `endSpark`, `matchDate`,
-`submitDecision`, `sendMessage`, `createRoom`, `joinRoom`, `leaveRoom`,
-`blockUser`, `startDirectCall`.
+Implemented: `auth-service.ts` and `profile-service.ts` (session, age gate,
+profile read and patch, Date mode). Planned examples: `joinQueue`, `openSpark`,
+`endSpark`, `matchDate`, `submitDecision`, `sendMessage`, `createRoom`,
+`joinRoom`, `leaveRoom`, `blockUser`, `startDirectCall`.
 
 Services are the only layer that writes to repositories or publishes realtime
 events. They must be idempotent where a retry is possible.
 
 ### `src/repositories/`
 
-Ports and adapters for persistence. Implemented: `user-repository.ts` defines
-the `UserRepository` port and the in-memory adapter; `save` returns
-`BIRTH_DATE_IMMUTABLE` instead of overwriting a verified birth date. The shared
-contract suite lives in `apps/server/tests/repositories`.
+Ports and adapters. `user-repository.ts` and `profile-repository.ts` define
+their ports and in-memory adapters; `save` returns `BIRTH_DATE_IMMUTABLE`
+instead of overwriting a verified birth date. Both contract suites live in
+`apps/server/tests/repositories`.
 
 Firebase adapters keep Firestore collection paths, Realtime Database paths,
 security-rule assumptions, and emulator setup here, not in routes or domain.

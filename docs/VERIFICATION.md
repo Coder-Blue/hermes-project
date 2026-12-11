@@ -1,5 +1,6 @@
 # Verification Record
 
+Latest M2 profile review: `docs/verification/pr-31-profile.md`.
 Latest test layout and CI split: `docs/verification/pr-28-test-layout.md`.
 Latest shared-branch review: `docs/verification/pr-28-review.md`.
 F1 integration evidence: `docs/verification/firebase-shared-branch.md`.
