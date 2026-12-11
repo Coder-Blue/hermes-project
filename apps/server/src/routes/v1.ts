@@ -1,5 +1,4 @@
-import { Hono } from "hono";
-import type { AppEnv, AppMiddleware } from "../lib/app-env.js";
+import { type AppMiddleware, type AppRouter, appFactory } from "../context/app-context.js";
 import type { AuthService } from "../services/auth-service.js";
 import type { ProfileService } from "../services/profile-service.js";
 import { createAuthRoutes } from "./auth.js";
@@ -10,8 +9,8 @@ export function createV1Router(
   authMiddleware: AppMiddleware,
   authService: AuthService,
   profileService: ProfileService,
-): Hono<AppEnv> {
-  const v1 = new Hono<AppEnv>();
+): AppRouter {
+  const v1 = appFactory.createApp();
 
   v1.get("/status", (c) => {
     return c.json({ version: "v1", status: "ok" });

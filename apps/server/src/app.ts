@@ -1,6 +1,5 @@
-import { Hono } from "hono";
+import { type AppMiddleware, type AppRouter, appFactory } from "./context/app-context.js";
 import type { TokenVerifier } from "./domain/auth.js";
-import type { AppEnv, AppMiddleware } from "./lib/app-env.js";
 import { type Clock, systemClock } from "./lib/clock.js";
 import { type EnvSource, loadServerEnv } from "./lib/env.js";
 import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.js";
@@ -26,7 +25,7 @@ export type AppDependencies = {
   clock?: Clock;
 };
 
-export function createApp(deps: AppDependencies = {}): Hono<AppEnv> {
+export function createApp(deps: AppDependencies = {}): AppRouter {
   const env = loadServerEnv(deps.envSource ?? process.env);
 
   const tokenVerifier =
@@ -49,7 +48,7 @@ export function createApp(deps: AppDependencies = {}): Hono<AppEnv> {
 
   const authMiddleware: AppMiddleware = createAuthMiddleware(tokenVerifier);
 
-  const app = new Hono<AppEnv>();
+  const app = appFactory.createApp();
 
   app.use("*", requestIdMiddleware);
   app.onError(errorHandler);

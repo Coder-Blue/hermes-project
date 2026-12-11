@@ -1,26 +1,6 @@
 import * as v from "valibot";
+import { ServerEnvSchema } from "../schemas/env.schema.js";
 import { type FirebaseEnvSource, validateFirebaseEnv } from "./firebase-env.js";
-
-const BooleanFlagSchema = v.pipe(
-  v.picklist(["true", "false"]),
-  v.transform((value) => value === "true"),
-);
-
-const ServerEnvSchema = v.object({
-  PORT: v.optional(
-    v.pipe(
-      v.string(),
-      v.trim(),
-      v.transform((value) => Number(value)),
-      v.number(),
-      v.integer(),
-      v.minValue(1),
-      v.maxValue(65535),
-    ),
-  ),
-  NODE_ENV: v.optional(v.picklist(["development", "test", "production"]), "production"),
-  ALLOW_DEV_AUTH: v.optional(BooleanFlagSchema),
-});
 
 export type ServerEnv = {
   port: number;

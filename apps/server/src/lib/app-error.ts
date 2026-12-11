@@ -5,20 +5,26 @@ export type ValidationIssue = {
   message: string;
 };
 
-export class AppError extends Error {
+export type AppError = Error & {
   status: ErrorStatus;
   code: string;
   details: ValidationIssue[] | undefined;
+};
 
-  constructor(status: ErrorStatus, code: string, message: string, details?: ValidationIssue[]) {
-    super(message);
-    this.name = "AppError";
-    this.status = status;
-    this.code = code;
-    this.details = details;
-  }
+export function appError(
+  status: ErrorStatus,
+  code: string,
+  message: string,
+  details?: ValidationIssue[],
+): AppError {
+  return Object.assign(new Error(message), {
+    name: "AppError" as const,
+    status,
+    code,
+    details,
+  });
 }
 
 export function isAppError(error: unknown): error is AppError {
-  return error instanceof AppError;
+  return error instanceof Error && error.name === "AppError";
 }
