@@ -3,6 +3,8 @@ import * as v from "valibot";
 import { appError, isAppError } from "../../lib/app-error.js";
 import { FirestoreUserIdSchema } from "../../schemas/firestore.schema.js";
 
+export type FirestoreDocumentSnapshotLike = Pick<DocumentSnapshot, "exists" | "id" | "data">;
+
 export function validateUserId(id: string): string {
   const parsed = v.safeParse(FirestoreUserIdSchema, id);
 

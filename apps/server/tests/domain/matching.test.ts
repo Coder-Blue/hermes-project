@@ -8,6 +8,8 @@ import {
   createSparkSession,
   endSparkSession,
   isCooldownActive,
+  isLiveSpark,
+  isUserInLiveSpark,
   recordQueueLeave,
   selectCompatibleCandidates,
   toPublicSparkSession,
@@ -249,5 +251,26 @@ describe("matching domain", () => {
     });
     expect("endedBy" in pub).toBe(false);
     expect("endReason" in pub).toBe(false);
+  });
+
+  it("classifies live Spark states and participating users", () => {
+    const matched = createSparkSession({
+      id: "spark-live",
+      userA: "user-a",
+      userB: "user-b",
+      dateMode: false,
+      createdAt: "2026-06-01T00:00:00.000Z",
+    });
+
+    expect(isLiveSpark(matched)).toBe(true);
+    expect(isLiveSpark({ ...matched, state: "active" })).toBe(true);
+    expect(isLiveSpark({ ...matched, state: "ended" })).toBe(false);
+    expect(isLiveSpark({ ...matched, state: "cancelled" })).toBe(false);
+
+    expect(isUserInLiveSpark(matched, "user-a")).toBe(true);
+    expect(isUserInLiveSpark(matched, "user-b")).toBe(true);
+    expect(isUserInLiveSpark(matched, "outsider")).toBe(false);
+    expect(isUserInLiveSpark(null, "user-a")).toBe(false);
+    expect(isUserInLiveSpark({ ...matched, state: "ended" }, "user-a")).toBe(false);
   });
 });

@@ -1,4 +1,3 @@
-import type { DocumentSnapshot } from "firebase-admin/firestore";
 import * as v from "valibot";
 import type { ConnectDecisionRecord } from "../../domain/decision.js";
 import type { SparkSession } from "../../domain/matching.js";
@@ -13,14 +12,12 @@ import {
   FirestoreSparkDocumentSchema,
   FirestoreSparkIdSchema,
 } from "../../schemas/firestore-spark.schema.js";
-import { validateUserId } from "./firestore-boundary.js";
+import { type FirestoreDocumentSnapshotLike, validateUserId } from "./firestore-boundary.js";
 
 export type FirestoreSparkWriteRecord =
   | FirestoreSparkDocument
   | FirestoreActiveSparkPointer
   | FirestoreDecisionDocument;
-
-export type FirestoreDocumentSnapshotLike = Pick<DocumentSnapshot, "exists" | "id" | "data">;
 
 export function validateSparkId(id: string): string {
   const parsed = v.safeParse(FirestoreSparkIdSchema, id);

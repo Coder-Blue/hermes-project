@@ -1,12 +1,20 @@
 import type { DocumentReference } from "firebase-admin/firestore";
 import { DEFAULT_DECISION_WINDOW_SECONDS } from "../../domain/decision.js";
-import { type SparkSession, endSparkSession } from "../../domain/matching.js";
+import {
+  type SparkSession,
+  endSparkSession,
+  isLiveSpark,
+  isUserInLiveSpark,
+} from "../../domain/matching.js";
 import { isSparkBetweenUsers } from "../../domain/social.js";
 import { appError } from "../../lib/app-error.js";
 import type { CreateSparkResult, SparkRepository } from "../spark-repository.js";
-import { validateUserId, withFirestoreBoundary } from "./firestore-boundary.js";
 import {
   type FirestoreDocumentSnapshotLike,
+  validateUserId,
+  withFirestoreBoundary,
+} from "./firestore-boundary.js";
+import {
   type FirestoreSparkWriteRecord,
   decodeActiveSparkPointer,
   decodeSparkSession,
@@ -38,18 +46,6 @@ export type SparkFirestoreClient<TDocRef extends SparkFirestoreDocRefLike = Docu
 export type FirestoreSparkRepositoryOptions = {
   decisionWindowSeconds?: number | undefined;
 };
-
-function isLiveSpark(session: SparkSession): boolean {
-  return session.state === "matched" || session.state === "active";
-}
-
-function isUserInLiveSpark(session: SparkSession | null, userId: string): boolean {
-  return (
-    session !== null &&
-    isLiveSpark(session) &&
-    (session.userA === userId || session.userB === userId)
-  );
-}
 
 export function createFirestoreSparkRepository<TDocRef extends SparkFirestoreDocRefLike>(
   db: SparkFirestoreClient<TDocRef>,

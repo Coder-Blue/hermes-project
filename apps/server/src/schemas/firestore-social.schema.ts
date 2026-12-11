@@ -1,18 +1,7 @@
 import * as v from "valibot";
 import { REPORT_CATEGORIES } from "../domain/social.js";
 import { FirestoreUserIdSchema } from "./firestore.schema.js";
-
-function hasControlCharacter(value: string): boolean {
-  for (const character of value) {
-    const codePoint = character.codePointAt(0);
-
-    if (codePoint !== undefined && (codePoint <= 0x1f || codePoint === 0x7f)) {
-      return true;
-    }
-  }
-
-  return false;
-}
+import { hasControlCharacter } from "./text.js";
 
 export const REPORT_STATUSES = ["open", "reviewing", "resolved", "dismissed"] as const;
 

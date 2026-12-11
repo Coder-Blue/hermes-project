@@ -2,9 +2,12 @@ import type { DocumentReference, Query } from "firebase-admin/firestore";
 import type { ConnectDecisionRecord } from "../../domain/decision.js";
 import type { FirestoreDecisionDocument } from "../../schemas/firestore-spark.schema.js";
 import type { DecisionRepository, SaveDecisionResult } from "../decision-repository.js";
-import { validateUserId, withFirestoreBoundary } from "./firestore-boundary.js";
 import {
   type FirestoreDocumentSnapshotLike,
+  validateUserId,
+  withFirestoreBoundary,
+} from "./firestore-boundary.js";
+import {
   decodeDecision,
   encodeDecision,
   makeDecisionDocumentId,

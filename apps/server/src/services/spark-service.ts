@@ -14,7 +14,7 @@ import {
   toPublicSparkSession,
 } from "../domain/matching.js";
 import type { UserProfile } from "../domain/profile.js";
-import type { DomainEvent } from "../domain/social.js";
+import { type DomainEvent, toCanonicalUserPair } from "../domain/social.js";
 import type { UserRecord } from "../domain/user.js";
 import type { Clock } from "../lib/clock.js";
 import { DEFAULT_DECISION_WINDOW_SECONDS } from "../lib/env.js";
@@ -28,6 +28,7 @@ import type { QueueRepository } from "../repositories/queue-repository.js";
 import type { SparkRepository } from "../repositories/spark-repository.js";
 import type { UserRepository } from "../repositories/user-repository.js";
 import { createSparkDecisionHandler } from "./spark-decision.js";
+import { resolveEligibleUser } from "./eligibility.js";
 
 const PRESENCE_LEASE_MS = 60_000;
 
@@ -109,30 +110,10 @@ export type SparkService = {
   ): Promise<SubmitDecisionResult>;
 };
 
-function makePairKey(userA: string, userB: string): string {
-  return userA < userB ? `${userA}:${userB}` : `${userB}:${userA}`;
-}
-
 export function createSparkService(deps: SparkServiceDependencies): SparkService {
   const decisionWindowSeconds = deps.decisionWindowSeconds ?? DEFAULT_DECISION_WINDOW_SECONDS;
   const cooldowns = new Map<string, LeaveCooldownState>();
   const skippedPairs = new Set<string>();
-
-  async function resolveEligibleUser(
-    uid: string,
-  ): Promise<"ACCOUNT_SUSPENDED" | "AGE_VERIFICATION_REQUIRED" | null> {
-    const user = await deps.users.findById(uid);
-
-    if (user?.isSuspended) {
-      return "ACCOUNT_SUSPENDED";
-    }
-
-    if (user === null || user.birthDate === null) {
-      return "AGE_VERIFICATION_REQUIRED";
-    }
-
-    return null;
-  }
 
   async function isPairBlocked(userA: string, userB: string): Promise<boolean> {
     if (await deps.blocks.isBlocked(userA, userB)) {
@@ -176,7 +157,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
     endReason: "completed" | "skipped",
   ): Promise<EndOrSkipSessionResult> {
     const uid = principal.uid;
-    const failure = await resolveEligibleUser(uid);
+    const failure = await resolveEligibleUser(deps.users, uid);
 
     if (failure !== null) {
       return { ok: false, reason: failure };
@@ -196,7 +177,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
     await deps.sparks.save(ended);
 
     if (endReason === "skipped") {
-      skippedPairs.add(makePairKey(session.userA, session.userB));
+      skippedPairs.add(toCanonicalUserPair(session.userA, session.userB).pairId);
     }
 
     return { ok: true, session: toPublicSparkSession(ended) };
@@ -211,7 +192,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
     clock: deps.clock,
     decisionWindowSeconds,
     onEvent: deps.onEvent,
-    resolveEligibleUser,
+    resolveEligibleUser: (uid) => resolveEligibleUser(deps.users, uid),
     isPairBlocked,
   });
 
@@ -221,7 +202,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
       input: { dateMode?: boolean | undefined },
     ): Promise<JoinQueueResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };
@@ -296,7 +277,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
       const activeUserIds = new Set<string>();
 
       for (const candidateId of candidateIds) {
-        const pairKey = makePairKey(uid, candidateId);
+        const pairKey = toCanonicalUserPair(uid, candidateId).pairId;
 
         if (skippedPairs.has(pairKey) || (await isPairBlocked(uid, candidateId))) {
           excludedPartnerIds.add(candidateId);
@@ -391,7 +372,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
 
     async leaveQueue(principal: AuthPrincipal): Promise<LeaveQueueResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };
@@ -414,7 +395,7 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
 
     async getStatus(principal: AuthPrincipal): Promise<SparkStatusResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };

@@ -19,6 +19,7 @@ import type { ReportRepository } from "../repositories/report-repository.js";
 import type { SparkRepository } from "../repositories/spark-repository.js";
 import type { UserRepository } from "../repositories/user-repository.js";
 import type { DomainEventPublisher } from "./spark-service.js";
+import { resolveEligibleUser } from "./eligibility.js";
 
 export type SocialFailureReason =
   | "ACCOUNT_SUSPENDED"
@@ -106,24 +107,10 @@ export type SocialService = {
 };
 
 export function createSocialService(deps: SocialServiceDependencies): SocialService {
-  async function resolveEligibleUser(uid: string): Promise<SocialFailureReason | null> {
-    const user = await deps.users.findById(uid);
-
-    if (user?.isSuspended) {
-      return "ACCOUNT_SUSPENDED";
-    }
-
-    if (user === null || user.birthDate === null) {
-      return "AGE_VERIFICATION_REQUIRED";
-    }
-
-    return null;
-  }
-
   return {
     async listFriends(principal: AuthPrincipal): Promise<ListFriendsResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };
@@ -180,7 +167,7 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
 
     async removeFriend(principal: AuthPrincipal, friendId: string): Promise<RemoveFriendResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };
@@ -211,7 +198,7 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
 
     async listBlocks(principal: AuthPrincipal): Promise<ListBlocksResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };
@@ -227,7 +214,7 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
       params: { userId: string; idempotencyKey: string },
     ): Promise<BlockUserResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };
@@ -295,7 +282,7 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
 
     async unblockUser(principal: AuthPrincipal, userId: string): Promise<UnblockUserResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };
@@ -320,7 +307,7 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
       },
     ): Promise<CreateReportResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };
@@ -370,7 +357,7 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
 
     async listMyReports(principal: AuthPrincipal): Promise<ListReportsResult> {
       const uid = principal.uid;
-      const failure = await resolveEligibleUser(uid);
+      const failure = await resolveEligibleUser(deps.users, uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };

@@ -9,6 +9,7 @@ import {
 import type { Clock } from "../lib/clock.js";
 import type { ProfileRepository } from "../repositories/profile-repository.js";
 import type { UserRepository } from "../repositories/user-repository.js";
+import { resolveEligibleUser } from "./eligibility.js";
 
 export type ProfileFailureReason =
   | "ACCOUNT_SUSPENDED"
@@ -31,23 +32,9 @@ export type ProfileService = {
 };
 
 export function createProfileService(deps: ProfileServiceDependencies): ProfileService {
-  async function resolveEligibleUser(uid: string): Promise<ProfileFailureReason | null> {
-    const user = await deps.users.findById(uid);
-
-    if (user?.isSuspended) {
-      return "ACCOUNT_SUSPENDED";
-    }
-
-    if (user === null || user.birthDate === null) {
-      return "AGE_VERIFICATION_REQUIRED";
-    }
-
-    return null;
-  }
-
   return {
     async getProfile(principal: AuthPrincipal): Promise<ProfileResult> {
-      const failure = await resolveEligibleUser(principal.uid);
+      const failure = await resolveEligibleUser(deps.users, principal.uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };
@@ -67,7 +54,7 @@ export function createProfileService(deps: ProfileServiceDependencies): ProfileS
     },
 
     async updateProfile(principal: AuthPrincipal, patch: ProfilePatch): Promise<ProfileResult> {
-      const failure = await resolveEligibleUser(principal.uid);
+      const failure = await resolveEligibleUser(deps.users, principal.uid);
 
       if (failure !== null) {
         return { ok: false, reason: failure };

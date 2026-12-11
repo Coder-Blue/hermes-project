@@ -1,16 +1,5 @@
 import * as v from "valibot";
-
-function hasControlCharacter(value: string): boolean {
-  for (const character of value) {
-    const codePoint = character.codePointAt(0);
-
-    if (codePoint !== undefined && (codePoint <= 0x1f || codePoint === 0x7f)) {
-      return true;
-    }
-  }
-
-  return false;
-}
+import { hasControlCharacter } from "./text.js";
 
 export const RealtimeUserIdSchema = v.pipe(
   v.string(),

@@ -1,8 +1,8 @@
-import type { DocumentSnapshot } from "firebase-admin/firestore";
 import * as v from "valibot";
 import type { UserRecord } from "../../domain/user.js";
 import { appError } from "../../lib/app-error.js";
 import { FirestoreUserDocumentSchema } from "../../schemas/firestore.schema.js";
+import type { FirestoreDocumentSnapshotLike } from "./firestore-boundary.js";
 
 export function encodeUser(user: UserRecord) {
   const parsed = v.safeParse(FirestoreUserDocumentSchema, {
@@ -23,9 +23,7 @@ export function encodeUser(user: UserRecord) {
   return parsed.output;
 }
 
-export function decodeUser(
-  snapshot: Pick<DocumentSnapshot, "exists" | "id" | "data">,
-): UserRecord | null {
+export function decodeUser(snapshot: FirestoreDocumentSnapshotLike): UserRecord | null {
   if (!snapshot.exists) {
     return null;
   }

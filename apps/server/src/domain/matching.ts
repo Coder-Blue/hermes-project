@@ -81,6 +81,18 @@ export function createSparkSession(params: {
   };
 }
 
+export function isLiveSpark(session: SparkSession): boolean {
+  return session.state === "matched" || session.state === "active";
+}
+
+export function isUserInLiveSpark(session: SparkSession | null, userId: string): boolean {
+  return (
+    session !== null &&
+    isLiveSpark(session) &&
+    (session.userA === userId || session.userB === userId)
+  );
+}
+
 export function endSparkSession(
   session: SparkSession,
   endedBy: string,

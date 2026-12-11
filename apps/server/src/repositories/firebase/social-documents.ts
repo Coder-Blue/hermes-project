@@ -1,4 +1,3 @@
-import type { DocumentSnapshot } from "firebase-admin/firestore";
 import * as v from "valibot";
 import {
   type BlockRecord,
@@ -21,7 +20,7 @@ import {
   FirestoreReportDocumentSchema,
   FirestoreSocialIdSchema,
 } from "../../schemas/firestore-social.schema.js";
-import { validateUserId } from "./firestore-boundary.js";
+import { type FirestoreDocumentSnapshotLike, validateUserId } from "./firestore-boundary.js";
 
 export type FirestoreSocialWriteRecord =
   | FirestoreFriendshipDocument
@@ -30,7 +29,7 @@ export type FirestoreSocialWriteRecord =
   | FirestoreConversationFriendshipLock
   | FirestoreReportDocument;
 
-export type FirestoreSocialSnapshotLike = Pick<DocumentSnapshot, "exists" | "id" | "data">;
+export type FirestoreSocialSnapshotLike = FirestoreDocumentSnapshotLike;
 
 export function validateConversationId(id: string): string {
   const parsed = v.safeParse(FirestoreSocialIdSchema, id);

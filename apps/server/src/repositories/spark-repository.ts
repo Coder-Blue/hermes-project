@@ -1,4 +1,4 @@
-import { type SparkSession, endSparkSession } from "../domain/matching.js";
+import { type SparkSession, endSparkSession, isLiveSpark } from "../domain/matching.js";
 
 export type CreateSparkResult =
   | { ok: true }
@@ -18,10 +18,6 @@ export type SparkRepository = {
   ): Promise<SparkSession | null>;
 };
 
-function isLiveState(session: SparkSession): boolean {
-  return session.state === "matched" || session.state === "active";
-}
-
 function cloneSparkSession(session: SparkSession): SparkSession {
   return { ...session };
 }
@@ -35,7 +31,7 @@ export function createInMemorySparkRepository(
 
   function findLiveForUser(userId: string): SparkSession | undefined {
     for (const session of store.values()) {
-      if (isLiveState(session) && (session.userA === userId || session.userB === userId)) {
+      if (isLiveSpark(session) && (session.userA === userId || session.userB === userId)) {
         return session;
       }
     }
@@ -61,7 +57,7 @@ export function createInMemorySparkRepository(
         return { ok: false, reason: "ALREADY_EXISTS" };
       }
 
-      if (isLiveState(session)) {
+      if (isLiveSpark(session)) {
         if (
           findLiveForUser(session.userA) !== undefined ||
           findLiveForUser(session.userB) !== undefined
@@ -87,7 +83,7 @@ export function createInMemorySparkRepository(
       endedAt: string,
     ): Promise<SparkSession | null> {
       for (const session of store.values()) {
-        if (!isLiveState(session)) {
+        if (!isLiveSpark(session)) {
           continue;
         }
 
