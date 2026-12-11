@@ -18,6 +18,9 @@ Base: `369dd7e`, after merged M1–M4 and F1–F4.
   - When `state === "ended"`, `decision_deadline_at` is persisted as
     `new Date(Date.parse(ended_at) + decisionWindowSeconds * 1000).toISOString()`
     (default `decisionWindowSeconds = 900`, matching `DECISION_WINDOW_SECONDS`).
+    The default is defined once in `src/domain/decision.ts` and reused by env
+    parsing and the adapter; composition must pass the configured value so the
+    stored deadline and the service window cannot drift.
   - When `state` is `matched`, `active`, or `cancelled`, `decision_deadline_at`
     is `null`.
 - `spark_active_users/<uid>` stores `{ spark_id }` for users currently in a live

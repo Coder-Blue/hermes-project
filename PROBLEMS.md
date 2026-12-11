@@ -315,6 +315,12 @@ Refactor follow-up: Valibot schemas live in `src/schemas` by purpose and the
 typed Hono context lives in `src/context`; routes, services, and lib modules no
 longer define schemas. P-17 remains open for Firestore adapter schema alignment.
 
+F5 follow-up: the Spark and decision physical schemas live in
+`src/schemas/firestore-spark.schema.ts` and map explicitly to the domain records
+in `src/repositories/firebase/spark-documents.ts`. The default decision window is
+defined once in `domain/decision.ts` and reused by env parsing and the adapter.
+P-17 remains open for room and conversation persistence.
+
 ### P-18 File structure
 
 Firebase and in-memory implementations live in the same repository file, so a
