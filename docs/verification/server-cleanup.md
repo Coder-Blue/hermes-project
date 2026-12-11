@@ -43,7 +43,13 @@ After the extraction, the same files pass (20 tests).
 - `firestore-boundary.ts` now owns the shared `FirestoreDocumentSnapshotLike`
   type; Spark, social, user, and profile document decoders reuse it instead of
   repeating the same `Pick<DocumentSnapshot, ...>` shape.
-- `CODEBASE.md` names `eligibility.ts`, `text.ts`, and the new test locations.
+- `src/types/` groups the public contracts into `domain`, `repositories`,
+  `services`, `http`, and `firebase` barrels plus `index.ts`. Declarations stay
+  colocated with their layer because several types are inferred from runtime
+  schemas or constants; moving those would create runtime import cycles.
+  `tests/types/barrel.test.ts` compiles representative imports from the barrel.
+- `CODEBASE.md` names `eligibility.ts`, `text.ts`, `types/`, and the new test
+  locations.
 
 No route, service signature, repository port, schema field, error code, or
 response payload changed.
