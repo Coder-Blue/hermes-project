@@ -115,18 +115,24 @@ date conflict inside its transaction.
 
 ### M2: profile and Date mode settings
 
-- [ ] Add `ProfileRepository` with `findByUserId`, `findByUserIds`, and `save`.
-- [ ] Add `GET /api/v1/profile` and `PATCH /api/v1/profile` with strict Valibot
+- [x] Add `ProfileRepository` with `findByUserId`, `findByUserIds`, and `save`.
+- [x] Add `GET /api/v1/profile` and `PATCH /api/v1/profile` with strict Valibot
       objects; reject unknown fields.
-- [ ] Validate the age range as a pair, not two independent fields.
-- [ ] Accept only explicit Date mode fields: interests, gender, languages, and
+- [x] Validate the age range as a pair, not two independent fields.
+- [x] Accept only explicit Date mode fields: interests, gender, languages, and
       smoking preference.
-- [ ] Never infer a trait or return a compatibility score.
-- [ ] Test partial updates, empty values, invalid ranges, and suspension.
-- [ ] Add profile contract tests for the in-memory adapter.
+- [x] Never infer a trait or return a compatibility score.
+- [x] Test partial updates, empty values, invalid ranges, and suspension.
+- [x] Add profile contract tests for the in-memory adapter.
+
+Evidence: `pnpm quality`, `pnpm --dir apps/server test`,
+`pnpm --dir apps/server test:coverage`, `pnpm --dir apps/server build`.
+Review record: `docs/verification/pr-31-profile.md`.
 
 Handoff: when M2 merges, iamzyzy implements F3 profile persistence. Carliouz
-switches composition behind an environment flag after the adapter passes.
+switches composition behind an environment flag after the adapter passes. F3
+must run the profile contract suite against the Firestore emulator and use a
+transaction for read-modify-write updates.
 
 ### M3: queue, match, Date mode, skip
 
