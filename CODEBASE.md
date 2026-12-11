@@ -155,20 +155,20 @@ apps/
   server/
     src/
       app.ts, dev.ts, index.ts
+      context/       app-context.ts
       domain/        auth.ts, profile.ts, user.ts
-      lib/           app-env.ts, app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
+      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
       repositories/  profile-repository.ts, user-repository.ts
       routes/        auth.ts, profile.ts, protected.ts, v1.ts
+      schemas/       *.schema.ts (auth, profile, env, firebase-env)
       services/      auth-service.ts, profile-service.ts
     tests/
       app/, domain/        app.test.ts, profile.test.ts, user.test.ts
-      firebase/            firebase.emulator.test.ts
-      lib/                 env.test.ts, firebase-env.test.ts
-      middleware/          auth.test.ts, error.test.ts, validate.test.ts
+      firebase/, lib/      firebase.emulator.test.ts, env.test.ts, firebase-env.test.ts
+      middleware/, support/ auth.test.ts, error.test.ts, validate.test.ts, helpers.ts
       repositories/        profile-repository.*, user-repository.*
       routes/, services/   auth.test.ts, profile.test.ts, auth-service.test.ts
-      support/             helpers.ts
     package.json, tsconfig.json, tsconfig.test.json
     vitest.config.ts, vitest.emulator.config.ts
     pnpm-lock.yaml, pnpm-workspace.yaml
@@ -280,10 +280,10 @@ WebSocket connection registry, presence, queue notifications, room membership,
 SFU token issuance, signaling relay, and chat fan-out. Validate every inbound
 frame with Valibot and authorize it against the user, Spark session, or Room.
 
-### `src/lib/`
+### `src/context/`, `src/schemas/`, and `src/lib/`
 
-Configuration parsing, structured logging, error types, request ids, and shared
-validation helpers.
+`context/` owns typed Hono env, context, middleware/router aliases, factory, and
+accessors. `schemas/` owns Valibot schemas; `lib/` owns config, logs, and errors.
 
 ## Client layers
 

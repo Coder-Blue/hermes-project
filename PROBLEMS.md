@@ -274,6 +274,10 @@ boundary.
 
 The baseline uses one type per concept and parses only external input.
 
+Refactor follow-up: Valibot schemas live in `src/schemas` by purpose and the
+typed Hono context lives in `src/context`; routes, services, and lib modules no
+longer define schemas. P-17 remains open for Firestore adapter schema alignment.
+
 ### P-18 File structure
 
 Firebase and in-memory implementations live in the same repository file, so a
