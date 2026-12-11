@@ -3,6 +3,7 @@
 Date: 2026-12-11
 Branch: `feat/issue-2-profile`
 Base: `main` at `dd4c440` (PR 28 squash merge)
+Head reviewed: `baef299` (M2 code; documentation follow-up after)
 Author: Carliouz
 Review follow-up: independent review session
 

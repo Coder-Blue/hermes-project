@@ -3,6 +3,7 @@
 Date: 2026-12-11
 Branch: `feat/issue-1-auth-age-gate`
 Base: `main`
+Head reviewed: `00f4ab4`
 
 This record covers the follow-up review request to move server tests out of
 `apps/server/src` into a dedicated `apps/server/tests` tree and to run the

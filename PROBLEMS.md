@@ -331,6 +331,9 @@ closed for M1; the Firestore adapter remains the open handoff.
 
 - P-22: request ids are sliced to 128 characters but not pattern-checked; the
   error body omits `requestId` when the middleware has not run.
+  P-22 follow-up: the request id is pattern-checked and regenerated when unsafe,
+  and the structured error body carries the middleware id. The app and error
+  tests cover valid, unsafe, and 404 ids.
 - P-23: the welcome text mentions Hono on Vercel.
 - P-24: `.postman/resources.yaml` contains a workspace id and
   `postman/globals/workspace.globals.yaml` is empty.
