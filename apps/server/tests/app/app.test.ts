@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createTestApp } from "./test-support/helpers.js";
+import { createTestApp } from "../support/helpers.js";
 
 describe("hermes server", () => {
   it("reports health", async () => {

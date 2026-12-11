@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { TokenVerifier } from "../domain/auth.js";
-import { authHeaders, createTestApp } from "../test-support/helpers.js";
+import type { TokenVerifier } from "../../src/domain/auth.js";
+import { authHeaders, createTestApp } from "../support/helpers.js";
 
 describe("auth middleware", () => {
   it("returns 503 when no verifier is configured", async () => {
@@ -48,8 +48,34 @@ describe("auth middleware", () => {
         email: null,
         phoneNumber: null,
         signInProvider: "dev",
+        displayName: null,
+        isAgeVerified: false,
+        isSuspended: false,
+        createdAt: expect.any(String),
+        updatedAt: expect.any(String),
       },
+      needsAgeVerification: true,
     });
+  });
+
+  it("rejects a verifier result without a usable uid", async () => {
+    const tokenVerifier: TokenVerifier = {
+      async verifyIdToken() {
+        return {
+          uid: "   ",
+          email: null,
+          phoneNumber: null,
+          signInProvider: "test",
+        };
+      },
+    };
+
+    const response = await createTestApp({ tokenVerifier }).request("/api/v1/auth/session", {
+      headers: authHeaders("issued-token"),
+    });
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ error: { code: "UNAUTHORIZED" } });
   });
 
   it("uses an injected token verifier", async () => {

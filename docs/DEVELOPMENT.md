@@ -58,11 +58,16 @@ dotnet run --project apps/client/client.csproj
 | Check formatting | `pnpm format:check`                                           |
 | Typecheck server | `pnpm typecheck`                                              |
 | Server tests     | `pnpm --dir apps/server test`                                 |
+| Emulator tests   | `pnpm --dir apps/server test:emulator`                        |
 | Server build     | `pnpm --dir apps/server build`                                |
 | Full static gate | `pnpm quality`                                                |
 | C# format        | `dotnet format apps/client/client.csproj`                     |
 | C# format check  | `dotnet format apps/client/client.csproj --verify-no-changes` |
 | C# build         | `dotnet build apps/client/client.csproj -warnaserror`         |
+
+Server tests live in `apps/server/tests` and mirror the source layers. The
+Firebase emulator suite is `apps/server/tests/firebase` and runs in its own
+workflow.
 
 ## Git hooks
 
@@ -182,13 +187,19 @@ and `AGENT_DIRECTORY.md` if the routing changes.
 
 ## Environment variables
 
-The server currently reads only `PORT`. The planned configuration surface is
-documented here so it is not invented ad hoc:
+The server reads `PORT`, `NODE_ENV`, `ALLOW_DEV_AUTH`, `FIREBASE_MODE`,
+`FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_URL`, and the emulator host variables.
+The rest of the planned configuration surface is documented here so it is not
+invented ad hoc:
 
 | Variable                          | Purpose                                                    |
 | --------------------------------- | ---------------------------------------------------------- |
 | `PORT`                            | local HTTP port, default `3000`                            |
+| `NODE_ENV`                        | `development`, `test`, or `production`                     |
+| `ALLOW_DEV_AUTH`                  | accept local `Bearer dev-<uid>` tokens; rejected in production |
+| `FIREBASE_MODE`                   | `disabled`, `emulator`, or `production`                    |
 | `FIREBASE_PROJECT_ID`             | Firebase project id                                        |
+| `FIREBASE_DATABASE_URL`           | Realtime Database URL for production configuration         |
 | `GOOGLE_APPLICATION_CREDENTIALS`  | local path to a service-account JSON file, never committed |
 | `FIREBASE_STORAGE_BUCKET`         | Cloud Storage bucket for avatars                           |
 | `FIREBASE_AUTH_EMULATOR_HOST`     | Auth emulator host when running locally                    |

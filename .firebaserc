@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "demo-hermes",
+    "staging": "hermes-project-209b6"
+  }
+}

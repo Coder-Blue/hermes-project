@@ -9,25 +9,27 @@ the implementation.
 The repository is an initial scaffold:
 
 - `apps/server` is a minimal Hono 5 app factory with request-id, structured
-  errors, an authentication boundary with a development-only token verifier,
-  `/health`, `/api/v1/status`, and `/api/v1/auth/session`. It has 27 Vitest
-  tests covering the app, auth, error, validation, and environment boundaries.
-  Feature routes, persistence, and signaling are intentionally absent until the
-  milestones in `PROBLEMS-TASKS.md` are picked up.
+  errors, session bootstrap, and the M1 18+ age gate. It exposes `/health`,
+  `/api/v1/status`, `/api/v1/auth/session`, and `/api/v1/auth/verify-age`.
+  Vitest covers request, auth, domain, validation, and environment boundaries.
+  Profile, matchmaking, and signaling await their milestone ports.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
   recovery, the main shell, rooms, chats, and friends list and request views,
   with shared components, theme, validation helpers, and 119 xUnit tests under
   `apps/client/Tests`.
   It is formatted with `dotnet format` and built with warnings as errors.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
-  file and emoji checks, and the lint workflows.
+  file and emoji checks, lint workflows, and server/emulator CI tests.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
-There is no Firebase project, real authentication, matchmaking, WebRTC
-signaling, or chat transport yet. The client screens are demo UI over local
+F1 adds Auth, Firestore, and Database emulators, deny-all rules, environment
+validation, and four emulator tests; see `docs/FIREBASE.md`. Staging alias
+`hermes-project-209b6` and both databases are verified. No adapter is wired.
+
+There is no real auth, matchmaking, WebRTC signaling, or chat transport yet.
+The client screens are demo UI over local
 validation; treat every planned path below as a contract, not as code that
-already exists. Firebase adapters are owned by a separate contributor and are
-not part of the server baseline.
+already exists. Firebase adapters are separately owned and pending.
 
 ## Runtime shape
 
@@ -152,35 +154,27 @@ apps/
       *Tests.cs
   server/
     src/
-      app.ts
-      dev.ts
-      index.ts
-      domain/
-        auth.ts
-      lib/
-        app-env.ts
-        app-error.ts
-        env.ts
-        logger.ts
-      middleware/
-        auth.ts
-        error.ts
-        request-id.ts
-        validate.ts
-      routes/
-        auth.ts
-        protected.ts
-        v1.ts
-      test-support/
-        helpers.ts
-      *.test.ts
-    package.json
-    tsconfig.json
-    tsconfig.test.json
-    vitest.config.ts
-    pnpm-lock.yaml
-    pnpm-workspace.yaml
-    .env.example
+      app.ts, dev.ts, index.ts
+      domain/        auth.ts, user.ts
+      lib/           app-env.ts, app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
+      middleware/    auth.ts, error.ts, request-id.ts, validate.ts
+      repositories/  user-repository.ts
+      routes/        auth.ts, protected.ts, v1.ts
+      services/      auth-service.ts
+    tests/
+      app/, domain/        app.test.ts, user.test.ts
+      firebase/            firebase.emulator.test.ts
+      lib/                 env.test.ts, firebase-env.test.ts
+      middleware/          auth.test.ts, error.test.ts, validate.test.ts
+      repositories/        user-repository.test.ts, user-repository.contract.ts
+      routes/, services/   auth.test.ts, auth-service.test.ts
+      support/             helpers.ts
+    package.json, tsconfig.json, tsconfig.test.json
+    vitest.config.ts, vitest.emulator.config.ts
+    pnpm-lock.yaml, pnpm-workspace.yaml
+    .env.example, .env.emulator.example
+.firebaserc, firebase.json, firestore.rules
+firestore.indexes.json, database.rules.json
 docs/
   adr/
     0001-initial-stack.md
@@ -188,9 +182,9 @@ docs/
     0003-firebase-data-platform.md
     0004-group-call-topology.md
     0005-date-mode-matching.md
-  DEVELOPMENT.md
-  GITHUB.md
-  VERIFICATION.md
+  DEVELOPMENT.md, FIREBASE.md, FIREBASE-REVIEW.md
+  GITHUB.md, VERIFICATION.md
+  verification/  firebase-shared-branch.md, pr-28-review.md
 scripts/
   check-emoji.mjs
   check-lines.mjs
@@ -221,11 +215,11 @@ Thin Hono route modules. Each route validates input, resolves the authenticated
 user, calls a service, and maps the result to a response. Route modules do not
 contain business rules.
 
-Planned route groups:
+Planned route groups; `auth` is implemented behind the protected router:
 
 | Group     | Responsibility                                             |
 | --------- | ---------------------------------------------------------- |
-| `auth`    | phone or email challenge, session issue, refresh, revoke   |
+| `auth`    | session bootstrap, 18+ verify-age, refresh, revoke         |
 | `profile` | profile read and update, avatar upload intent, age gate    |
 | `spark`   | join queue, leave queue, current session, date mode, connect decision |
 | `rooms`   | create a room, join, leave, end, participant list          |
@@ -240,6 +234,10 @@ Planned route groups:
 Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
+Implemented: `auth.ts` (principal and verifier port) and `user.ts` (user
+record, calendar age, public DTO); the injected `Clock` lives in
+`src/lib/clock.ts`. Decision windows arrive with M4.
+
 Planned modules:
 
 | Module            | Responsibility                                   |
@@ -252,25 +250,29 @@ Planned modules:
 | `room.ts`         | room state, membership, and the five-person cap  |
 | `moderation.ts`   | report categories, escalation, suspension rules  |
 | `conversation.ts` | message ordering, delivery and read state        |
-| `clock.ts`        | injected clock and decision windows              |
 
 ### `src/services/`
 
 Use cases that combine domain rules with repositories and realtime effects.
-Examples: `joinQueue`, `openSpark`, `endSpark`, `matchDate`, `submitDecision`,
-`sendMessage`, `createRoom`, `joinRoom`, `leaveRoom`, `blockUser`,
-`startDirectCall`.
+Implemented: `auth-service.ts` (session bootstrap, suspended refusal, age gate).
+Planned examples: `joinQueue`, `openSpark`, `endSpark`, `matchDate`,
+`submitDecision`, `sendMessage`, `createRoom`, `joinRoom`, `leaveRoom`,
+`blockUser`, `startDirectCall`.
 
 Services are the only layer that writes to repositories or publishes realtime
 events. They must be idempotent where a retry is possible.
 
 ### `src/repositories/`
 
-Adapters for Firebase. Keep Firestore collection paths, Realtime Database
-paths, security-rule assumptions, and emulator setup here, not in routes or
-domain. Every repository method takes an explicit Firebase client or
-transaction. The Admin SDK is server-only; the Windows client never receives a
-service account.
+Ports and adapters for persistence. Implemented: `user-repository.ts` defines
+the `UserRepository` port and the in-memory adapter; `save` returns
+`BIRTH_DATE_IMMUTABLE` instead of overwriting a verified birth date. The shared
+contract suite lives in `apps/server/tests/repositories`.
+
+Firebase adapters keep Firestore collection paths, Realtime Database paths,
+security-rule assumptions, and emulator setup here, not in routes or domain.
+Every repository method takes an explicit Firebase client or transaction. The
+Admin SDK is server-only; the Windows client never receives a service account.
 
 ### `src/realtime/`
 
@@ -463,9 +465,10 @@ matchable, and never sends a rejection reason to the other person.
 
 ## Testing
 
-Server tests use Vitest and `app.request()` for route behavior. Domain tests are
-pure and table-driven. Add a test for every state transition and every refusal
-path.
+Server tests use Vitest at `apps/server/tests`, grouped by layer. Route tests use
+`app.request()`; domain tests are pure and table-driven. The Firebase emulator
+suite lives in `tests/firebase` and runs in its own workflow. Add a test for
+every state transition and every refusal path.
 
 Client tests use xUnit at `apps/client/Tests`. Pure helpers such as
 `InputValidation`, `AgeGate`, and `RoomJoinSummary` are table-tested. Form tests

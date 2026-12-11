@@ -1,5 +1,99 @@
 # Verification Record
 
+Latest test layout and CI split: `docs/verification/pr-28-test-layout.md`.
+Latest shared-branch review: `docs/verification/pr-28-review.md`.
+F1 integration evidence: `docs/verification/firebase-shared-branch.md`.
+The 2026-12-10 F1 record below predates integration onto the shared M1 branch.
+
+## 2026-12-10: F1 Firebase local foundation
+
+Branch: `codex/firebase-f1`, based on M0 (`42cb403`). M1 exists on a separate
+branch and is not merged into this base. No F2/F3 adapter or client code changed.
+
+Environment: Node.js `v24.22.3`, pnpm `11.25.0`, Firebase CLI `15.37.0`, and a
+local Temurin Java 21 runtime. Java 8 was initially on PATH; the checks set
+`JAVA_HOME` and prepend Java 21's `bin` directory for the emulator process.
+
+Test-first evidence: `pnpm --dir apps/server test -- src/lib/firebase-env.test.ts`
+failed before implementation: 14 failures because invalid Firebase environment
+values were accepted. After validation was implemented, all 17 new cases passed.
+
+```text
+pnpm install --frozen-lockfile
+Done in 13.8s using pnpm v11.25.0
+pnpm --dir apps/server install --frozen-lockfile
+Done in 3.9s using pnpm v11.25.0
+
+pnpm quality
+All matched files use the correct format.
+tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit
+Line budget: OK (132 owned files at or below 500 lines)
+Emoji audit: OK (150 text files scanned)
+EXIT 0
+
+pnpm --dir apps/server test:coverage
+Test Files  6 passed (6)
+Tests       43 passed (43)
+Statements 97.1%; branches 90.47%; functions 97.22%; lines 97.03%
+EXIT 0
+
+pnpm --dir apps/server build
+tsc -p tsconfig.json
+EXIT 0
+
+pnpm --dir apps/server test:emulator
+Test Files  1 passed (1)
+Tests       4 passed (4)
+Script exited successfully (code 0)
+Emulators: auth, firestore, database; project: demo-hermes
+
+pnpm firebase:emulators
+All emulators ready! It is now safe to connect your app.
+Authentication 127.0.0.1:9099; Firestore 127.0.0.1:8080; Database 127.0.0.1:9000
+Emulator UI http://127.0.0.1:4000/
+
+Hono CLI request /health src/index.ts (emulator environment, no credentials)
+status: 200; body: { "status": "ok", "service": "hermes-server" }
+```
+
+The four emulator tests exercise authenticated and unauthenticated reads/writes
+against deny-all baseline rules. They seed only test fixture markers through
+emulator admin access; no real user data or credentials are committed. They do
+not establish F9 completion or production adapter readiness.
+
+Staging checks initially failed because the CLI was not authenticated. After
+the owner authorized login, these read-only commands passed (EXIT 0):
+
+```text
+pnpm exec firebase projects:list --json --non-interactive
+hermes-project-209b6: ACTIVE
+pnpm exec firebase firestore:databases:list --project hermes-project-209b6 --json --non-interactive
+(default): FIRESTORE_NATIVE, STANDARD, asia-southeast1
+pnpm exec firebase database:instances:list --project hermes-project-209b6 --json --non-interactive
+hermes-project-209b6-default-rtdb: ACTIVE, asia-southeast1
+```
+
+No deployment, data read, data write, or remote configuration was performed.
+Credentials remain in the Firebase CLI's local account store, outside Git.
+
+At the owner's request, the existing `.github/workflows/vitest.yml` then ran the
+server and emulator checks on every push and pull request. The emulator checks
+were later split into `.github/workflows/firebase-emulator-tests.yml`; see
+`docs/verification/pr-28-test-layout.md`. Context7 GitHub Actions docs and
+official checkout v7, setup-node v7, setup-java v6, and pnpm action v6 docs were
+checked. `actionlint` v1.7.12 initially failed for the workflow draft and passed
+after it was updated (EXIT 0). No GitHub-hosted run has been triggered for that
+draft.
+
+Both test suites use `.test.ts` filenames. The renamed emulator suite initially
+failed under the regular test runner because no emulators were configured; the
+unit config now excludes it and the emulator config explicitly includes it.
+After this change, `pnpm quality` and server coverage passed again (43 tests).
+Independent review and client gate output are in `docs/FIREBASE-REVIEW.md`.
+
+`graphify update .` could not run because the Graphify CLI is not installed in
+this environment. No graph cache existed before the change.
+
 Date: 2026-12-09
 
 This record lists commands that were actually run in this repository and the

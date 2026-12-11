@@ -3,6 +3,10 @@ packages:
 
 onlyBuiltDependencies:
   - lefthook
+  - protobufjs
+  - re2
 
 allowBuilds:
   lefthook: true
+  protobufjs: true
+  re2: true

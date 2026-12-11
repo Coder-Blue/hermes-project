@@ -2,20 +2,24 @@
 
 ## Current automation
 
-The repository runs three workflows: two lint gates and the Vitest server test
-gate.
+The repository runs four workflows: two lint gates, the Vitest server test
+gate, and the Firebase emulator gate.
 
-| Workflow                            | Runner           | Environment           | Commands                                                                                   |
-| ----------------------------------- | ---------------- | --------------------- | ------------------------------------------------------------------------------------------ |
-| `.github/workflows/ts-lint.yml`     | `ubuntu-latest`  | `TypeScript Lint`     | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm check:lines`, `pnpm check:emoji` |
-| `.github/workflows/csharp-lint.yml` | `windows-latest` | `C# Lint`             | `dotnet format --verify-no-changes`, `dotnet build -warnaserror`                           |
-| `.github/workflows/vitest.yml`      | `ubuntu-latest`  | `Vitest Server Tests` | `pnpm --dir apps/server test:coverage`                                                     |
+| Workflow                                  | Runner           | Environment             | Commands                                                                                   |
+| ----------------------------------------- | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
+| `.github/workflows/ts-lint.yml`           | `ubuntu-latest`  | `TypeScript Lint`       | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm check:lines`, `pnpm check:emoji` |
+| `.github/workflows/csharp-lint.yml`       | `windows-latest` | `C# Lint`               | `dotnet format --verify-no-changes`, `dotnet build -warnaserror`                           |
+| `.github/workflows/vitest.yml`            | `ubuntu-latest`  | `Vitest Server Tests`   | `pnpm --dir apps/server test:coverage`, `pnpm typecheck`, `pnpm --dir apps/server build`   |
+| `.github/workflows/firebase-emulator-tests.yml` | `ubuntu-latest` | `Firebase Emulator Tests` | `pnpm --dir apps/server test:emulator`                                                  |
 
 All workflows run on every pull request, including stacked pull requests, every
 push to `main`, and manual dispatch. The `environment` block makes their status
 visible in the repository Deployments section as well as the Actions tab. The
 Vitest workflow also uploads `coverage-summary.json` as a build artifact.
 
+The Firebase emulator workflow runs the Auth, Firestore, and Database emulators
+against `demo-hermes`, without Firebase credentials or deployment. Keeping it
+separate means the unit and request suite does not pay the emulator startup cost.
 Packaging workflows are added when a release target is chosen.
 
 ## Local gates

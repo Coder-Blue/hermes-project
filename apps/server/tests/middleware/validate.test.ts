@@ -1,10 +1,10 @@
 import { Hono } from "hono";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import type { AppEnv } from "../lib/app-env.js";
-import { errorHandler } from "./error.js";
-import { requestIdMiddleware } from "./request-id.js";
-import { parseJsonBody, parseParams, parseQuery } from "./validate.js";
+import type { AppEnv } from "../../src/lib/app-env.js";
+import { errorHandler } from "../../src/middleware/error.js";
+import { requestIdMiddleware } from "../../src/middleware/request-id.js";
+import { parseJsonBody, parseParams, parseQuery } from "../../src/middleware/validate.js";
 
 const BodySchema = v.strictObject({
   name: v.pipe(v.string(), v.trim(), v.minLength(2, "Tên tối thiểu 2 ký tự.")),

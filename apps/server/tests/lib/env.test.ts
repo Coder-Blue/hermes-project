@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadServerEnv } from "./env.js";
+import { loadServerEnv } from "../../src/lib/env.js";
 
 describe("server environment", () => {
   it("uses safe defaults", () => {

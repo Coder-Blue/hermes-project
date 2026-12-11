@@ -121,6 +121,11 @@ entry:
 Presence leaks online state across all users. The queue path is not covered.
 Rules are production code and need emulator tests before they are merged.
 
+F1 follow-up: the new local baseline denies all Firestore and Database client
+reads and writes, including presence and queue, and has four emulator-backed
+rule tests. Feature-specific read grants and full coverage remain F9; P-03 is
+not closed by this baseline.
+
 ### P-04 Hardcoded age
 
 `apps/server/src/services/spark-service.ts:114` and `:133` set `ageYears: 22`
@@ -131,6 +136,10 @@ always false for a range that excludes 22. Date mode cannot work.
 The fix is to store a private birth date on the user record, calculate the age
 at match time with the injected clock, and never return the birth date to a
 client. The baseline leaves Date mode out until M3.
+
+M1 follow-up: `UserRecord.birthDate` and the injected clock now exist, so M3 can
+calculate age at match time. P-04 remains open until the queue stops using
+`ageYears: 22`.
 
 ### P-05 Date mode fallback
 
@@ -310,6 +319,13 @@ pair.
 immutable record and a retry can supply a different date. The next slice should
 treat the birth date as private server data, reject a second, different value
 with `DATE_OF_BIRTH_IMMUTABLE`, and return a public user DTO without it.
+
+M1 follow-up: the age gate stores the birth date privately, returns a public
+DTO without it, and rejects a different retry with `DATE_OF_BIRTH_IMMUTABLE`.
+The repository `save` returns the same conflict instead of overwriting a
+verified date, which closes the concurrent retry race for the in-memory
+adapter. F3 must enforce the rule inside a Firestore transaction. P-21 is
+closed for M1; the Firestore adapter remains the open handoff.
 
 ### P-22 to P-30 Cleanup items
 
