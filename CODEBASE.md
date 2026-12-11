@@ -22,12 +22,12 @@ The repository is an initial scaffold:
   file and emoji checks, lint workflows, and server/emulator CI tests.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
-F1 provides emulators/rules. F2 Auth and F3 user/profile Firestore adapters are
-prepared behind ports; see `docs/FIREBASE-PERSISTENCE.md`. Staging project access
-is verified; automatic composition and the production smoke run remain pending.
+F1 provides emulators/rules. F2 Auth, F3 Firestore user/profile, and F4 Realtime
+Database queue/presence adapters sit behind ports; see `docs/FIREBASE-QUEUE.md`.
+Staging access is verified; automatic composition and smoke runs remain pending.
 
-F2 Auth, F3 Firestore, and M3 queue/matching are implemented behind ports, not
-default until composition switches. WebRTC signaling and chat transport remain
+F2 Auth, F3 Firestore, F4 Realtime Database, and M3 queue/matching stay behind
+ports until composition switches. WebRTC signaling and chat transport remain
 absent. The client screens are demo UI over local validation; planned paths
 below remain contracts, not existing code.
 
@@ -159,13 +159,13 @@ apps/
       domain/        auth.ts, matching.ts, profile.ts, user.ts
       lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      repositories/  profile-repository.ts, queue-repository.ts, user-repository.ts, firebase/auth-*.ts, firebase/firestore-*.ts
+      repositories/  profile-repository.ts, queue-repository.ts, user-repository.ts, firebase/auth-*.ts, firebase/firestore-*.ts, firebase/queue-repository.ts
       routes/        auth.ts, profile.ts, spark.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, firebase-auth, firestore, profile, spark, env, firebase-env)
+      schemas/       *.schema.ts (auth, firebase-auth, firestore, realtime-database, profile, spark, env, firebase-env)
       services/      auth-service.ts, profile-service.ts, spark-service.ts
     tests/
       app/, domain/        app.test.ts, matching.test.ts, profile.test.ts, user.test.ts
-      firebase/, lib/      auth-*.test.ts, firebase*.emulator.test.ts, firestore-*.test.ts, env.test.ts, firebase-env.test.ts
+      firebase/, lib/      auth-*.test.ts, firebase*.emulator.test.ts, firestore-*.test.ts, realtime-*.test.ts, env.test.ts, firebase-env.test.ts
       middleware/, support/ auth.test.ts, error.test.ts, validate.test.ts, helpers.ts, token-verifier.contract.ts
       repositories/        profile-repository.*, queue-repository.*, user-repository.*
       routes/, services/   auth.test.ts, profile.test.ts, spark.test.ts, auth-service.test.ts, spark-service.test.ts
@@ -182,9 +182,9 @@ docs/
     0003-firebase-data-platform.md
     0004-group-call-topology.md
     0005-date-mode-matching.md
-  DEVELOPMENT.md, FIREBASE.md, FIREBASE-PERSISTENCE.md, FIREBASE-REVIEW.md
+  DEVELOPMENT.md, FIREBASE.md, FIREBASE-PERSISTENCE.md, FIREBASE-QUEUE.md, FIREBASE-REVIEW.md
   GITHUB.md, VERIFICATION.md, reviews/firebase-adapters-current.md
-  verification/ firebase-auth-current.md, firebase-persistence-f3.md, firebase-shared-branch.md, pr-28-review.md, pr-28-test-layout.md, pr-31-profile.md
+  verification/ firebase-auth-current.md, firebase-persistence-f3.md, firebase-queue-f4.md, firebase-shared-branch.md, pr-28-*.md, pr-31-profile.md, pr-36-m3.md
 scripts/
   check-emoji.mjs
   check-lines.mjs

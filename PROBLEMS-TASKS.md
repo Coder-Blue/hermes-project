@@ -320,11 +320,15 @@ Firestore adapters behind `PERSISTENCE=firestore` and reruns M1 and M2.
 
 ### F4: queue and presence in Realtime Database
 
-- [ ] Implement `QueueRepository` with atomic `claim`.
-- [ ] Add `onDisconnect` presence and a lease timestamp.
-- [ ] Expire stale entries on read.
-- [ ] Test a two-client claim race and a dropped connection.
-- [ ] Keep durable history out of the Realtime Database.
+- [x] Implement `QueueRepository` with atomic `claim`.
+- [x] Add `onDisconnect` presence and a lease timestamp.
+- [x] Expire stale entries on read.
+- [x] Test a two-client claim race and a dropped connection.
+- [x] Keep durable history out of the Realtime Database.
+
+Implemented on `feat/firebase-f4` behind the merged M3 `QueueRepository` port.
+See `docs/FIREBASE-QUEUE.md` and `docs/verification/firebase-queue-f4.md`;
+automatic server composition remains Carliouz's handoff.
 
 Handoff: when F4 merges, Carliouz runs M3 against the emulator and removes the
 in-memory queue from staging.
