@@ -27,7 +27,8 @@ apps/server/tests/
 suite. `vitest.emulator.config.ts` discovers only
 `tests/firebase/firebase.emulator.test.ts`. `tsconfig.test.json` includes the
 tests tree; the production `tsconfig.json` includes only `src`, so no test or
-contract file reaches `dist`.
+contract file reaches `dist`. The root `lint` and `lint:fix` scripts include
+`apps/server/tests` so the moved tests stay under the anti-slop gate.
 
 ## CI split
 
