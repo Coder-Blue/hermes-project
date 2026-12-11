@@ -36,16 +36,28 @@ export function runUserRepositoryContractTests(
       expect(await repo.findById(user.id)).toEqual(user);
     });
 
-    it("updates mutable fields while keeping the same birthDate", async () => {
+    it("sets the first birthDate on an unverified user", async () => {
       const repo = await createRepository();
       const initial = sampleUser({ birthDate: null, displayName: null });
 
       await repo.save(initial);
 
-      const updated = { ...initial, birthDate: "2001-01-20", displayName: "Lan" };
+      const verified = { ...initial, birthDate: "2001-01-20", displayName: "Lan" };
+
+      expect(await repo.save(verified)).toEqual({ ok: true });
+      expect(await repo.findById(initial.id)).toEqual(verified);
+    });
+
+    it("updates mutable fields while keeping the same birthDate", async () => {
+      const repo = await createRepository();
+      const verified = sampleUser({ birthDate: "2001-01-20", displayName: "Lan" });
+
+      await repo.save(verified);
+
+      const updated = { ...verified, displayName: "Minh Anh" };
 
       expect(await repo.save(updated)).toEqual({ ok: true });
-      expect(await repo.findById(initial.id)).toEqual(updated);
+      expect(await repo.findById(verified.id)).toEqual(updated);
     });
 
     it("refuses to replace a verified birthDate and keeps the stored record", async () => {
