@@ -3,7 +3,8 @@
 Date: 2026-12-11. Initial base: `f00688b` (PRs 28 and 31 merged), then refreshed
 to `42dc4b8` after the leader's context/schema refactor (PR 33).
 Branch: `feat/firebase-f2`. The previous F2 branch was retained as
-`backup/firebase-f2-before-refresh`. No PR merge, push, or deployment occurred.
+`backup/firebase-f2-before-refresh`. No merge or deployment occurred; the branch
+was pushed for review.
 
 The F2 implementation was restored from the previously reviewed work, then
 adapted to the shared `appError` factory and `schemas/firebase-auth.schema.ts`.
@@ -47,4 +48,43 @@ session requests through injection. No production token or credential was used.
 
 F2's remaining handoff is Carliouz's staging/composition switch. User/profile
 persistence is prepared separately in F3 after the now-merged repository ports.
-Public API hosting is explicitly outside this work. Graphify remains unavailable.
+Public API hosting is explicitly outside this work. Graphify was unavailable
+during the author run.
+
+## 2026-12-11 review follow-up
+
+The branch is based on `42dc4b8` and has no conflicts with current `main`. The
+review found the F2 adapter aligned with the current `src/schemas` and
+`apps/server/tests` layout. No schema definition was added outside `src/schemas`,
+and the adapter introduces no class declaration.
+
+```text
+pnpm quality
+Line budget: OK (170 owned files at or below 500 lines)
+Emoji audit: OK (190 text files scanned)
+EXIT 0
+
+pnpm --dir apps/server test
+Test Files  15 passed (15)
+Tests       142 passed (142)
+
+pnpm --dir apps/server test:coverage
+Statements 96.56%; branches 93.79%; functions 96.59%; lines 96.5%
+
+pnpm --dir apps/server build
+EXIT 0; dist has no *.test.js and no *.contract.js
+
+pnpm --dir apps/server test:emulator
+Test Files  2 passed (2)
+Tests       12 passed (12)
+
+actionlint .github/workflows/vitest.yml .github/workflows/firebase-emulator-tests.yml
+EXIT 0
+
+dotnet test apps/client/client.slnx --no-build
+Passed: 119; Failed: 0; Skipped: 0; Total: 119
+```
+
+The review did not add adapter composition; that remains the F2 handoff.
+Unverified-email and anonymous-token policy should be decided with the account
+and profile slice before the verifier is wired as the production default.

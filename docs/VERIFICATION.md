@@ -1,6 +1,6 @@
 # Verification Record
 
-Latest context/schema extraction: `docs/verification/context-schemas-refactor.md`; M2 profile review: `docs/verification/pr-31-profile.md`.
+Latest F2 Auth review: `docs/verification/firebase-auth-current.md`; context/schema: `docs/verification/context-schemas-refactor.md`; M2: `docs/verification/pr-31-profile.md`.
 Latest test layout and CI split: `docs/verification/pr-28-test-layout.md`.
 Latest shared-branch review: `docs/verification/pr-28-review.md`.
 F1 integration evidence: `docs/verification/firebase-shared-branch.md`.
