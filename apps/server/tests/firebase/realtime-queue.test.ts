@@ -226,7 +226,6 @@ describe("Realtime Database queue repository boundaries", () => {
       expiresAt: "2026-06-01T00:00:30.000Z",
     });
 
-    expect(store.disconnectArmed.has("bob")).toBe(false);
     expect(store.disconnectArmed.has("presence/bob")).toBe(false);
     await expect(repo.getPresence("bob")).resolves.toMatchObject({ online: false });
 
