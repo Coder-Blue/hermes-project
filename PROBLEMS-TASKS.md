@@ -156,8 +156,7 @@ Acceptance: two local users match with one claim; a Date mode mismatch stays
 queued; no queue entry survives a match.
 
 Evidence: `pnpm quality`, `pnpm --dir apps/server test` (21 files, 176 tests),
-`pnpm --dir apps/server test:coverage` (92.66% statements),
-`pnpm --dir apps/server test:emulator` (28 tests), `pnpm --dir apps/server build`.
+`test:coverage` (92.66%), `test:emulator` (28 tests), and `build`.
 
 Handoff: when M3 merges, iamzyzy starts F4 and F5. Carliouz must publish the
 repository contract tests before F4 starts.
@@ -354,22 +353,26 @@ in-memory queue from staging.
 - [x] Add the decision window timestamp to the session.
 - [x] Test two simultaneous accepts and a duplicate decision.
 
-Implemented on `feat/firebase-f5` behind the M3/M4 `SparkRepository` and
-`DecisionRepository` ports; see `docs/FIREBASE-SPARK.md` and
-`docs/verification/firebase-spark-f5.md`. Evidence: `pnpm quality`,
-`test:coverage` (32 files, 231 tests, 93.14% statements), `build`, and
-`test:emulator` (5 files, 44 tests).
+Implemented on `feat/firebase-f5` behind the M3/M4 ports; see
+`docs/FIREBASE-SPARK.md` and `docs/verification/firebase-spark-f5.md`.
+Evidence: `pnpm quality`, `test:coverage` (32 files, 231 tests, 93.14%),
+`build`, and `test:emulator` (5 files, 44 tests).
 
 Handoff: when F5 merges, Carliouz runs M4 contract tests and verifies exactly
 one friendship is created under concurrency.
 
 ### F6: friendship and block transactions
 
-- [ ] Use a canonical user pair id.
-- [ ] Create friendship and conversation in one transaction.
-- [ ] Write the block and remove the friendship in one transaction.
-- [ ] Ensure block reads see both directions.
-- [ ] Test double block, block after friendship, and rollback on failure.
+- [x] Use a canonical user pair id.
+- [x] Create friendship and conversation in one transaction.
+- [x] Write the block and remove the friendship in one transaction.
+- [x] Ensure block reads see both directions.
+- [x] Test double block, block after friendship, and rollback on failure.
+
+Implemented on `feat/firebase-f6` behind the M4 ports plus
+`social-transactions.ts`; see `docs/FIREBASE-SOCIAL.md` and
+`docs/verification/firebase-social-f6.md`. Evidence: `pnpm quality`,
+`test:coverage` (32 files, 228 tests, 91.89%), `build`, and `test:emulator`.
 
 Handoff: when F6 merges, Carliouz runs M4 block and report tests and verifies
 the `friend.removed` event still fires.

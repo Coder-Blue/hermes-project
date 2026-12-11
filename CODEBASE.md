@@ -161,7 +161,7 @@ apps/
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
       repositories/  block-, conversation-, decision-, friendship-, profile-, queue-, report-, spark-, user-repository.ts, firebase/*
       routes/        auth.ts, friends.ts, profile.ts, reports.ts, spark.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, env, firebase-auth, firebase-env, firestore, firestore-spark, idempotency, profile, realtime-database, social, spark)
+      schemas/       *.schema.ts (auth, env, firebase-auth, firebase-env, firestore, firestore-social, firestore-spark, idempotency, profile, realtime-database, social, spark)
       services/      auth-service.ts, profile-service.ts, social-service.ts, spark-decision.ts, spark-service.ts
     tests/
       app/, domain/        app.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, user.test.ts
@@ -182,9 +182,8 @@ docs/
     0003-firebase-data-platform.md
     0004-group-call-topology.md
     0005-date-mode-matching.md
-  DEVELOPMENT.md, FIREBASE.md, FIREBASE-PERSISTENCE.md, FIREBASE-QUEUE.md, FIREBASE-REVIEW.md, FIREBASE-SPARK.md
-  GITHUB.md, VERIFICATION.md, reviews/firebase-adapters-current.md
-  verification/ firebase-auth-current.md, firebase-persistence-f3.md, firebase-queue-f4.md, firebase-shared-branch.md, firebase-spark-f5.md, pr-28-*.md, pr-31-profile.md, pr-36-m3.md, pr-39-m4.md
+  DEVELOPMENT.md, FIREBASE.md, FIREBASE-PERSISTENCE.md, FIREBASE-QUEUE.md, FIREBASE-REVIEW.md, FIREBASE-SOCIAL.md, FIREBASE-SPARK.md, GITHUB.md, VERIFICATION.md, reviews/firebase-adapters-current.md
+  verification/ firebase-auth-current.md, firebase-persistence-f3.md, firebase-queue-f4.md, firebase-shared-branch.md, firebase-social-f6.md, firebase-spark-f5.md, pr-28-*.md, pr-31-profile.md, pr-36-m3.md, pr-39-m4.md
 scripts/
   check-emoji.mjs
   check-lines.mjs
@@ -266,7 +265,9 @@ Ports and adapters for users, profiles, queue, sparks, decisions, friendships,
 blocks, conversations, and reports; every port has an in-memory adapter and a
 contract suite under `apps/server/tests/repositories`. F2 adds `firebase/auth-*`;
 F3 adds `firebase/firestore-*`; F4 adds `firebase/queue-repository.ts`; F5 adds
-`firebase/spark-repository.ts` and `firebase/decision-repository.ts`.
+`firebase/spark-repository.ts` and `firebase/decision-repository.ts`; F6 adds
+`firebase/friendship-`, `block-`, `conversation-`, `report-`, and
+`social-transactions.ts`.
 
 Firebase adapters keep Firestore collection paths, Realtime Database paths,
 security-rule assumptions, and emulator setup here, not in routes or domain.

@@ -321,6 +321,10 @@ in `src/repositories/firebase/spark-documents.ts`. The default decision window i
 defined once in `domain/decision.ts` and reused by env parsing and the adapter.
 P-17 remains open for room and conversation persistence.
 
+F6 follow-up: the friendship, block, conversation, and report physical schemas
+live in `src/schemas/firestore-social.schema.ts` and map explicitly to the domain
+records. P-17 now remains open only for room persistence.
+
 ### P-18 File structure
 
 Firebase and in-memory implementations live in the same repository file, so a
@@ -347,6 +351,10 @@ backed by `src/schemas/realtime-database.schema.ts`.
 F5 follow-up: the Firestore Spark and decision adapters are isolated in
 `src/repositories/firebase/spark-repository.ts`, `decision-repository.ts`, and
 `spark-documents.ts`, backed by `src/schemas/firestore-spark.schema.ts`.
+
+F6 follow-up: the Firestore friendship, block, conversation, report, and
+cross-collection transaction adapters are isolated in `src/repositories/firebase/*`
+backed by `src/schemas/firestore-social.schema.ts`.
 
 ### P-19 Vitest
 
