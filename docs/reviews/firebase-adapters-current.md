@@ -1,9 +1,11 @@
 # Independent review: current Firebase F2 and F3
 
 Date: 2026-12-11. Reviewer: separate instance from the implementation author.
-Merged leader base: `origin/main` at `42dc4b8`.
+Merged leader base at review time: `origin/main` at `42dc4b8`.
 F2 commit: `f8d5a1e` on `feat/firebase-f2`.
 F3 reviewed as the local working diff on `feat/firebase-f3`, stacked on F2.
+F2 later merged as `c246c60`; F3 was rebased onto that main before this PR. See
+`docs/verification/firebase-persistence-f3.md` for the final review follow-up.
 
 ## Result
 

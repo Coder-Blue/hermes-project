@@ -1,8 +1,8 @@
 # F3 verification on the merged server base
 
-Date: 2026-12-11. Branch: `feat/firebase-f3`, parent `feat/firebase-f2`.
-Merged leader base: `42dc4b8` (PRs 28, 31, 33).
-F2's independent slice is prepared on `feat/firebase-f2`; F3 adds storage only.
+Date: 2026-12-11. Branch: `feat/firebase-f3`, rebased onto current `main`.
+Merged leader base: `c246c60` (PRs 28, 31, 33, and 34).
+F2 is merged; F3 adds storage only.
 
 ## Test-first evidence
 

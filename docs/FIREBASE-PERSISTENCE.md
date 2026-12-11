@@ -1,8 +1,8 @@
 # Firestore user and profile adapters (F3)
 
 Owner: iamzyzy (Vy Phan). Composition handoff: Carliouz (Phuc).
-Branch: `feat/firebase-f3`, stacked on `feat/firebase-f2`.
-Base: `42dc4b8`, after merged M1, M2, and context/schema extraction.
+Branch: `feat/firebase-f3`, rebased onto current `main` after F2 merged.
+Base: `c246c60`, after merged M1, M2, context/schema extraction, and F2.
 
 ## Storage contract
 
