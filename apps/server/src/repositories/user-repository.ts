@@ -1,9 +1,11 @@
 import type { UserRecord } from "../domain/user.js";
 
+export type UserSaveResult = { ok: true } | { ok: false; reason: "BIRTH_DATE_IMMUTABLE" };
+
 export type UserRepository = {
   findById(id: string): Promise<UserRecord | null>;
   findByIds(ids: readonly string[]): Promise<UserRecord[]>;
-  save(user: UserRecord): Promise<void>;
+  save(user: UserRecord): Promise<UserSaveResult>;
 };
 
 export function createInMemoryUserRepository(
@@ -28,8 +30,16 @@ export function createInMemoryUserRepository(
       });
     },
 
-    async save(user: UserRecord): Promise<void> {
+    async save(user: UserRecord): Promise<UserSaveResult> {
+      const existing = store.get(user.id);
+
+      if (existing?.birthDate != null && existing.birthDate !== user.birthDate) {
+        return { ok: false, reason: "BIRTH_DATE_IMMUTABLE" };
+      }
+
       store.set(user.id, { ...user });
+
+      return { ok: true };
     },
   };
 }

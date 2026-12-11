@@ -57,7 +57,7 @@ export function createAuthMiddleware(verifier: TokenVerifier | null): AppMiddlew
 
     const principal = await verifier.verifyIdToken(token);
 
-    if (principal === null) {
+    if (principal === null || principal.uid.trim().length === 0) {
       throw new AppError(401, "UNAUTHORIZED", "Phiên đăng nhập không hợp lệ hoặc đã hết hạn.");
     }
 

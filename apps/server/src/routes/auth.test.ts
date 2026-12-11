@@ -1,8 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { createInMemoryUserRepository } from "../repositories/user-repository.js";
+import {
+  createInMemoryUserRepository,
+  type UserRepository,
+} from "../repositories/user-repository.js";
 import { authHeaders, createTestApp } from "../test-support/helpers.js";
 
 const FIXED_NOW = new Date("2026-12-10T00:00:00.000Z");
+
+function createReadBarrierRepository(base: UserRepository): UserRepository {
+  let readCount = 0;
+  let releaseReads: (() => void) | undefined;
+
+  const bothReads = new Promise<void>((resolve) => {
+    releaseReads = resolve;
+  });
+
+  return {
+    findById: async (id) => {
+      const user = await base.findById(id);
+      readCount += 1;
+
+      if (readCount === 2) {
+        releaseReads?.();
+      }
+
+      await bothReads;
+
+      return user;
+    },
+    findByIds: (ids) => base.findByIds(ids),
+    save: (user) => base.save(user),
+  };
+}
 
 describe("auth routes", () => {
   it("rejects unauthenticated requests", async () => {
@@ -129,6 +158,87 @@ describe("auth routes", () => {
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({ error: { code: "UNDERAGE" } });
   });
+
+  it("returns needsAgeVerification false for an existing verified user", async () => {
+    const userRepository = createInMemoryUserRepository([
+      {
+        id: "alice",
+        email: null,
+        phoneNumber: null,
+        signInProvider: "dev",
+        displayName: "Alice",
+        birthDate: "2000-01-01",
+        isSuspended: false,
+        createdAt: "2026-12-01T00:00:00.000Z",
+        updatedAt: "2026-12-01T00:00:00.000Z",
+      },
+    ]);
+
+    const response = await createTestApp({ userRepository, clock: () => FIXED_NOW }).request(
+      "/api/v1/auth/session",
+      { headers: authHeaders("dev-alice") },
+    );
+
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      user: { id: "alice", isAgeVerified: true },
+      needsAgeVerification: false,
+    });
+    expect(JSON.stringify(body)).not.toContain("2000-01-01");
+  });
+
+  it("accepts only one of two concurrent different birthDates", async () => {
+    const base = createInMemoryUserRepository();
+
+    const app = createTestApp({
+      userRepository: createReadBarrierRepository(base),
+      clock: () => FIXED_NOW,
+    });
+
+    const headers = { ...authHeaders("dev-alice"), "Content-Type": "application/json" };
+
+    const first = app.request("/api/v1/auth/verify-age", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ birthDate: "2002-05-14", displayName: "Minh Anh" }),
+    });
+
+    const second = app.request("/api/v1/auth/verify-age", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ birthDate: "2001-05-14", displayName: "Minh Anh" }),
+    });
+
+    const [firstResponse, secondResponse] = await Promise.all([first, second]);
+    const statuses = [firstResponse.status, secondResponse.status].toSorted((a, b) => a - b);
+
+    expect(statuses).toEqual([200, 409]);
+
+    const firstWon = firstResponse.status === 200;
+    const loser = firstWon ? secondResponse : firstResponse;
+    const stored = await base.findById("alice");
+
+    expect(await loser.json()).toMatchObject({ error: { code: "DATE_OF_BIRTH_IMMUTABLE" } });
+    expect(stored?.birthDate).toBe(firstWon ? "2002-05-14" : "2001-05-14");
+  });
+
+  it.each(["Bao\u0000An", "Bao\u202EAn", `Bao${String.fromCharCode(0xd800)}An`])(
+    "rejects unsafe display name %j",
+    async (displayName) => {
+      const app = createTestApp({ clock: () => FIXED_NOW });
+
+      const response = await app.request("/api/v1/auth/verify-age", {
+        method: "POST",
+        headers: { ...authHeaders("dev-bob"), "Content-Type": "application/json" },
+        body: JSON.stringify({ birthDate: "2000-01-01", displayName }),
+      });
+
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+    },
+  );
 
   it("rejects malformed, non-existent, future, and unknown fields", async () => {
     const app = createTestApp({ clock: () => FIXED_NOW });

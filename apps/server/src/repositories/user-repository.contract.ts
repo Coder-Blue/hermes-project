@@ -32,20 +32,47 @@ export function runUserRepositoryContractTests(
       const repo = await createRepository();
       const user = sampleUser();
 
-      await repo.save(user);
-
+      expect(await repo.save(user)).toEqual({ ok: true });
       expect(await repo.findById(user.id)).toEqual(user);
     });
 
-    it("updates an existing user on subsequent save", async () => {
+    it("updates mutable fields while keeping the same birthDate", async () => {
       const repo = await createRepository();
       const initial = sampleUser({ birthDate: null, displayName: null });
 
       await repo.save(initial);
-      const updated = { ...initial, birthDate: "2001-01-20", displayName: "Lan" };
-      await repo.save(updated);
 
+      const updated = { ...initial, birthDate: "2001-01-20", displayName: "Lan" };
+
+      expect(await repo.save(updated)).toEqual({ ok: true });
       expect(await repo.findById(initial.id)).toEqual(updated);
+    });
+
+    it("refuses to replace a verified birthDate and keeps the stored record", async () => {
+      const repo = await createRepository();
+      const verified = sampleUser({ birthDate: "2002-05-14" });
+
+      await repo.save(verified);
+
+      const changed = sampleUser({ birthDate: "2001-05-14", displayName: "Other" });
+
+      expect(await repo.save(changed)).toEqual({
+        ok: false,
+        reason: "BIRTH_DATE_IMMUTABLE",
+      });
+      expect(await repo.findById(verified.id)).toEqual(verified);
+    });
+
+    it("refuses to clear a verified birthDate", async () => {
+      const repo = await createRepository();
+      const verified = sampleUser({ birthDate: "2002-05-14" });
+
+      await repo.save(verified);
+
+      expect(await repo.save(sampleUser({ birthDate: null }))).toEqual({
+        ok: false,
+        reason: "BIRTH_DATE_IMMUTABLE",
+      });
     });
 
     it("finds multiple users by ids and ignores missing or duplicate ids", async () => {

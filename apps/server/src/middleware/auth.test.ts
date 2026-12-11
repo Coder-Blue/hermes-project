@@ -58,6 +58,26 @@ describe("auth middleware", () => {
     });
   });
 
+  it("rejects a verifier result without a usable uid", async () => {
+    const tokenVerifier: TokenVerifier = {
+      async verifyIdToken() {
+        return {
+          uid: "   ",
+          email: null,
+          phoneNumber: null,
+          signInProvider: "test",
+        };
+      },
+    };
+
+    const response = await createTestApp({ tokenVerifier }).request("/api/v1/auth/session", {
+      headers: authHeaders("issued-token"),
+    });
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
+
   it("uses an injected token verifier", async () => {
     const tokenVerifier: TokenVerifier = {
       async verifyIdToken(idToken: string) {

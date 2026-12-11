@@ -52,7 +52,25 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
       if (existing === null) {
         const created = createUserFromPrincipal(principal, deps.clock().toISOString());
-        await deps.users.save(created);
+        const saved = await deps.users.save(created);
+
+        if (!saved.ok) {
+          const current = await deps.users.findById(principal.uid);
+
+          if (current === null) {
+            throw new Error("User disappeared after a birth date conflict.");
+          }
+
+          if (current.isSuspended) {
+            return { ok: false, reason: "ACCOUNT_SUSPENDED" };
+          }
+
+          return {
+            ok: true,
+            user: toPublicUser(current),
+            needsAgeVerification: current.birthDate === null,
+          };
+        }
 
         return {
           ok: true,
@@ -88,7 +106,11 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
             : { ...existing, displayName: input.displayName, updatedAt: nowIso };
 
         if (refreshed !== existing) {
-          await deps.users.save(refreshed);
+          const saved = await deps.users.save(refreshed);
+
+          if (!saved.ok) {
+            return { ok: false, reason: "DATE_OF_BIRTH_IMMUTABLE" };
+          }
         }
 
         return {
@@ -117,7 +139,11 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         updatedAt: nowIso,
       };
 
-      await deps.users.save(verified);
+      const saved = await deps.users.save(verified);
+
+      if (!saved.ok) {
+        return { ok: false, reason: "DATE_OF_BIRTH_IMMUTABLE" };
+      }
 
       return {
         ok: true,
