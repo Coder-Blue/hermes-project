@@ -136,23 +136,27 @@ transaction for read-modify-write updates.
 
 ### M3: queue, match, Date mode, skip
 
-- [ ] Add `QueueRepository` with `enqueue`, `dequeue`, `claim`, `listWaiting`,
+- [x] Add `QueueRepository` with `enqueue`, `dequeue`, `claim`, `listWaiting`,
       `setPresence`, and `getPresence`.
-- [ ] Make `claim` atomic: it returns true only for the caller that removed the
+- [x] Make `claim` atomic: it returns true only for the caller that removed the
       entry.
-- [ ] Add a pure `matching.ts` domain module; pass a `Clock` and an injected id
+- [x] Add a pure `matching.ts` domain module; pass a `Clock` and an injected id
       source.
-- [ ] Store privacy-safe queue entries: user id, joined time, Date mode flag.
-- [ ] Load candidate profiles and users in batches, not one query per row.
-- [ ] Date mode must use both users' explicit preferences and must not fall
+- [x] Store privacy-safe queue entries: user id, joined time, Date mode flag.
+- [x] Load candidate profiles and users in batches, not one query per row.
+- [x] Date mode must use both users' explicit preferences and must not fall
       back to an incompatible candidate.
-- [ ] Keep a skip idempotent and silent; no rejection event.
-- [ ] Test blocked pairs, self, duplicate join, one active Spark, and the
+- [x] Keep a skip idempotent and silent; no rejection event.
+- [x] Test blocked pairs, self, duplicate join, one active Spark, and the
       claim race.
-- [ ] Add a cooldown after repeated immediate leaves.
+- [x] Add a cooldown after repeated immediate leaves.
 
 Acceptance: two local users match with one claim; a Date mode mismatch stays
 queued; no queue entry survives a match.
+
+Evidence: `pnpm quality`, `pnpm --dir apps/server test` (17 files, 131 tests),
+`pnpm --dir apps/server test:coverage` (93.85% statements),
+`pnpm --dir apps/server build`.
 
 Handoff: when M3 merges, iamzyzy starts F4 and F5. Carliouz must publish the
 repository contract tests before F4 starts.

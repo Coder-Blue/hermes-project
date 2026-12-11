@@ -145,6 +145,11 @@ M1 follow-up: `UserRecord.birthDate` and the injected clock now exist, so M3 can
 calculate age at match time. P-04 remains open until the queue stops using
 `ageYears: 22`.
 
+M3 follow-up: `matching.ts` calculates each candidate's age from
+`UserRecord.birthDate` at match time using the injected `Clock`, and
+`spark-service.ts` batches user and profile lookups. P-04 is closed for M3; F4
+and F5 remain the open Firestore/Realtime Database handoff.
+
 ### P-05 Date mode fallback
 
 `selectQueueMatch` falls back to the normal queue when no Date mode candidate
@@ -153,6 +158,11 @@ then be matched with someone outside it. That contradicts `TARGET.md`: Date
 mode uses explicit preferences only, and a skip returns to the queue without a
 rejection signal. The next implementation must stay queued instead of falling
 back.
+
+M3 follow-up: Date mode queries only `listWaiting({ dateMode: true })` and
+requires mutual satisfaction of both users' `matchableFields`; incompatible
+candidates stay queued without falling back to casual matching. P-05 is closed
+for M3.
 
 ### P-06 Decision state and window
 
