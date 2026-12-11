@@ -119,13 +119,12 @@ are ignored by Git.
 
 ## Automatic checks
 
-The existing `.github/workflows/vitest.yml` now runs on every push and PR. It
-typechecks the server and tests, enforces coverage, builds the server, and runs
-the emulator rules suite with Java 21 and no cloud credentials. A failing test
-fails `vitest-server-tests` in GitHub Checks. The unit and emulator suites
-use separate Vitest configs; both test filenames end in `.test.ts`.
-The workflow has been validated locally and passed a GitHub-hosted run on
-2026-12-11; see `docs/verification/pr-28-review.md`.
+The dedicated `.github/workflows/firebase-emulator-tests.yml` runs on every pull
+request and push to main. It starts the Auth, Firestore, and Database emulators
+with Java 21 and no cloud credentials, then runs
+`pnpm --dir apps/server test:emulator`. The unit and request suite stays in
+`.github/workflows/vitest.yml` and does not install Java. Both workflows passed a
+GitHub-hosted run on 2026-12-11; see `docs/verification/pr-28-test-layout.md`.
 
 ## Documentation used
 

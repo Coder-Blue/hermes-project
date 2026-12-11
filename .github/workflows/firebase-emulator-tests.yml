@@ -1,0 +1,54 @@
+name: firebase-emulator-tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-emulator-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    name: firebase-emulator-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: Firebase Emulator Tests
+      url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            apps/server/pnpm-lock.yaml
+
+      - name: Use Java 21 for Firebase emulators
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install root tooling
+        run: pnpm install --frozen-lockfile
+
+      - name: Install server dependencies
+        run: pnpm --dir apps/server install --frozen-lockfile
+
+      - name: Run Firebase emulator tests
+        run: pnpm --dir apps/server test:emulator

@@ -2,6 +2,8 @@ name: vitest-server-tests
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -36,12 +38,6 @@ jobs:
             pnpm-lock.yaml
             apps/server/pnpm-lock.yaml
 
-      - name: Use Java 21 for Firebase emulators
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-
       - name: Install root tooling
         run: pnpm install --frozen-lockfile
 
@@ -56,9 +52,6 @@ jobs:
 
       - name: Build the server
         run: pnpm --dir apps/server build
-
-      - name: Run Firebase emulator tests
-        run: pnpm --dir apps/server test:emulator
 
       - name: Upload coverage summary
         uses: actions/upload-artifact@v7
