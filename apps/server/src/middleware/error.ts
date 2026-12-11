@@ -1,6 +1,6 @@
-import type { Context, ErrorHandler, NotFoundHandler } from "hono";
+import type { ErrorHandler, NotFoundHandler } from "hono";
+import { type AppContext, type AppEnv, getRequestId } from "../context/app-context.js";
 import { type ValidationIssue, isAppError } from "../lib/app-error.js";
-import type { AppEnv } from "../lib/app-env.js";
 import { logger } from "../lib/logger.js";
 
 export type ErrorResponseBody = {
@@ -13,7 +13,7 @@ export type ErrorResponseBody = {
 };
 
 function errorBody(
-  c: Context<AppEnv>,
+  c: AppContext,
   code: string,
   message: string,
   details?: ValidationIssue[],
@@ -22,7 +22,7 @@ function errorBody(
     error: {
       code,
       message,
-      requestId: c.get("requestId"),
+      requestId: getRequestId(c),
     },
   };
 
@@ -34,7 +34,7 @@ function errorBody(
 }
 
 export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
-  const requestId = c.get("requestId");
+  const requestId = getRequestId(c);
 
   if (isAppError(err)) {
     logger.warn("http.request.rejected", {

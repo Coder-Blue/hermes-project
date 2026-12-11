@@ -1,7 +1,6 @@
-import type { Hono } from "hono";
 import { type AppDependencies, createApp } from "../../src/app.js";
+import type { AppRouter } from "../../src/context/app-context.js";
 import type { TokenVerifier } from "../../src/domain/auth.js";
-import type { AppEnv } from "../../src/lib/app-env.js";
 import type { Clock } from "../../src/lib/clock.js";
 import type { UserRepository } from "../../src/repositories/user-repository.js";
 
@@ -12,7 +11,7 @@ export type TestAppOptions = {
   clock?: Clock;
 };
 
-export function createTestApp(options: TestAppOptions = {}): Hono<AppEnv> {
+export function createTestApp(options: TestAppOptions = {}): AppRouter {
   const deps: AppDependencies = {
     envSource: {
       NODE_ENV: "test",

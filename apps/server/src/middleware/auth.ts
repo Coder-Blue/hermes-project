@@ -1,6 +1,6 @@
-import type { AppMiddleware } from "../lib/app-env.js";
+import { type AppMiddleware, appFactory, setAuth } from "../context/app-context.js";
 import type { AuthPrincipal, TokenVerifier } from "../domain/auth.js";
-import { AppError } from "../lib/app-error.js";
+import { appError } from "../lib/app-error.js";
 
 const DEV_TOKEN_PATTERN = /^dev-([a-zA-Z0-9_-]{1,64})$/;
 
@@ -44,24 +44,24 @@ function extractBearerToken(headerValue: string | undefined): string | null {
 }
 
 export function createAuthMiddleware(verifier: TokenVerifier | null): AppMiddleware {
-  return async (c, next) => {
+  return appFactory.defineMiddleware(async (c, next) => {
     if (verifier === null) {
-      throw new AppError(503, "AUTH_NOT_CONFIGURED", "Dịch vụ xác thực chưa được cấu hình.");
+      throw appError(503, "AUTH_NOT_CONFIGURED", "Dịch vụ xác thực chưa được cấu hình.");
     }
 
     const token = extractBearerToken(c.req.header("Authorization"));
 
     if (token === null) {
-      throw new AppError(401, "UNAUTHORIZED", "Thiếu mã xác thực. Vui lòng đăng nhập lại.");
+      throw appError(401, "UNAUTHORIZED", "Thiếu mã xác thực. Vui lòng đăng nhập lại.");
     }
 
     const principal = await verifier.verifyIdToken(token);
 
     if (principal === null || principal.uid.trim().length === 0) {
-      throw new AppError(401, "UNAUTHORIZED", "Phiên đăng nhập không hợp lệ hoặc đã hết hạn.");
+      throw appError(401, "UNAUTHORIZED", "Phiên đăng nhập không hợp lệ hoặc đã hết hạn.");
     }
 
-    c.set("auth", principal);
+    setAuth(c, principal);
     await next();
-  };
+  });
 }

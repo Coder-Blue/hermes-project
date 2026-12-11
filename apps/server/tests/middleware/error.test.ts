@@ -1,19 +1,18 @@
-import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
-import { AppError } from "../../src/lib/app-error.js";
-import type { AppEnv } from "../../src/lib/app-env.js";
+import { type AppRouter, appFactory } from "../../src/context/app-context.js";
+import { appError } from "../../src/lib/app-error.js";
 import { errorHandler, notFoundHandler } from "../../src/middleware/error.js";
 import { requestIdMiddleware } from "../../src/middleware/request-id.js";
 
-function createErrorApp(): Hono<AppEnv> {
-  const app = new Hono<AppEnv>();
+function createErrorApp(): AppRouter {
+  const app = appFactory.createApp();
 
   app.use("*", requestIdMiddleware);
   app.onError(errorHandler);
   app.notFound(notFoundHandler);
 
   app.get("/known", () => {
-    throw new AppError(409, "KNOWN_FAILURE", "Trạng thái không hợp lệ.");
+    throw appError(409, "KNOWN_FAILURE", "Trạng thái không hợp lệ.");
   });
 
   app.get("/unknown", () => {

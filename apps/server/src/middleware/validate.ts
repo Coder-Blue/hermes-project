@@ -1,7 +1,6 @@
-import type { Context } from "hono";
 import * as v from "valibot";
-import type { AppEnv } from "../lib/app-env.js";
-import { AppError, type ValidationIssue } from "../lib/app-error.js";
+import type { AppContext } from "../context/app-context.js";
+import { appError, type ValidationIssue } from "../lib/app-error.js";
 
 type Schema = v.GenericSchema<unknown, unknown>;
 
@@ -80,7 +79,7 @@ function toValidationIssues(issues: v.BaseIssue<unknown>[], root: string): Valid
 }
 
 export async function parseJsonBody<TSchema extends Schema>(
-  c: Context<AppEnv>,
+  c: AppContext,
   schema: TSchema,
 ): Promise<v.InferOutput<TSchema>> {
   let raw: unknown;
@@ -88,13 +87,13 @@ export async function parseJsonBody<TSchema extends Schema>(
   try {
     raw = await c.req.json();
   } catch {
-    throw new AppError(400, "INVALID_JSON", "Dữ liệu JSON không hợp lệ.");
+    throw appError(400, "INVALID_JSON", "Dữ liệu JSON không hợp lệ.");
   }
 
   const result = v.safeParse(schema, raw);
 
   if (!result.success) {
-    throw new AppError(
+    throw appError(
       400,
       "VALIDATION_ERROR",
       "Dữ liệu đầu vào không hợp lệ.",
@@ -106,13 +105,13 @@ export async function parseJsonBody<TSchema extends Schema>(
 }
 
 export function parseParams<TSchema extends Schema>(
-  c: Context<AppEnv>,
+  c: AppContext,
   schema: TSchema,
 ): v.InferOutput<TSchema> {
   const result = v.safeParse(schema, c.req.param());
 
   if (!result.success) {
-    throw new AppError(
+    throw appError(
       400,
       "INVALID_PATH_PARAMETER",
       "Tham số đường dẫn không hợp lệ.",
@@ -124,13 +123,13 @@ export function parseParams<TSchema extends Schema>(
 }
 
 export function parseQuery<TSchema extends Schema>(
-  c: Context<AppEnv>,
+  c: AppContext,
   schema: TSchema,
 ): v.InferOutput<TSchema> {
   const result = v.safeParse(schema, c.req.query());
 
   if (!result.success) {
-    throw new AppError(
+    throw appError(
       400,
       "INVALID_QUERY",
       "Tham số truy vấn không hợp lệ.",

@@ -1,7 +1,6 @@
-import { Hono } from "hono";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import type { AppEnv } from "../../src/lib/app-env.js";
+import { type AppRouter, appFactory } from "../../src/context/app-context.js";
 import { errorHandler } from "../../src/middleware/error.js";
 import { requestIdMiddleware } from "../../src/middleware/request-id.js";
 import { parseJsonBody, parseParams, parseQuery } from "../../src/middleware/validate.js";
@@ -27,8 +26,8 @@ const QuerySchema = v.object({
   ),
 });
 
-function createValidationApp(): Hono<AppEnv> {
-  const app = new Hono<AppEnv>();
+function createValidationApp(): AppRouter {
+  const app = appFactory.createApp();
 
   app.use("*", requestIdMiddleware);
   app.onError(errorHandler);

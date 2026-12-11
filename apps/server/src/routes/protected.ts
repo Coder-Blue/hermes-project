@@ -1,8 +1,7 @@
-import { Hono } from "hono";
-import type { AppEnv, AppMiddleware } from "../lib/app-env.js";
+import { type AppMiddleware, type AppRouter, appFactory } from "../context/app-context.js";
 
-export function createProtectedRouter(authMiddleware: AppMiddleware): Hono<AppEnv> {
-  const router = new Hono<AppEnv>();
+export function createProtectedRouter(authMiddleware: AppMiddleware): AppRouter {
+  const router = appFactory.createApp();
 
   router.use("*", authMiddleware);
 
