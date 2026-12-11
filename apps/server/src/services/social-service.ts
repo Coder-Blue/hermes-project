@@ -1,13 +1,14 @@
 import type { AuthPrincipal } from "../domain/auth.js";
 import type { IdGenerator } from "../domain/matching.js";
-import { type PublicUser, toPublicUser } from "../domain/user.js";
 import {
   type BlockRecord,
+  type FriendUser,
   type ReportCategory,
   type ReportRecord,
   getFriendPartnerId,
   isSparkBetweenUsers,
   toCanonicalUserPair,
+  toFriendUser,
 } from "../domain/social.js";
 import type { Clock } from "../lib/clock.js";
 import type { IdempotencyStore } from "../lib/idempotency.js";
@@ -33,7 +34,7 @@ export type SocialFailureReason =
 
 export type FriendSummary = {
   friendshipId: string;
-  user: PublicUser;
+  user: FriendUser;
   bio: string | null;
   avatarUrl: string | null;
   connectedAt: string;
@@ -167,7 +168,7 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
 
         friends.push({
           friendshipId: item.friendship.id,
-          user: toPublicUser(partner),
+          user: toFriendUser(partner),
           bio: profile?.bio ?? null,
           avatarUrl: profile?.avatarUrl ?? null,
           connectedAt: item.friendship.createdAt,

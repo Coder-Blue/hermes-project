@@ -292,4 +292,41 @@ describe("friendship, block, and reports", () => {
       reports: [{ reportedUserId: "u2", sparkId: "generated-1", status: "open" }],
     });
   });
+
+  it("returns only display fields for friends and never leaks the partner account identity", async () => {
+    const users = createInMemoryUserRepository([makeUser("u1"), makeUser("u2")]);
+
+    const friendships = createInMemoryFriendshipRepository([
+      {
+        id: "u1:u2",
+        userLow: "u1",
+        userHigh: "u2",
+        createdAt: "2026-06-01T00:00:00.000Z",
+        removedAt: null,
+      },
+    ]);
+
+    const app = createTestApp({
+      userRepository: users,
+      friendshipRepository: friendships,
+    });
+
+    const friendsRes = await app.request("/api/v1/friends", {
+      headers: authHeaders("dev-u1"),
+    });
+
+    expect(friendsRes.status).toBe(200);
+
+    expect(await friendsRes.json()).toEqual({
+      friends: [
+        {
+          friendshipId: "u1:u2",
+          user: { id: "u2", displayName: "u2" },
+          bio: null,
+          avatarUrl: null,
+          connectedAt: "2026-06-01T00:00:00.000Z",
+        },
+      ],
+    });
+  });
 });

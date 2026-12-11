@@ -1,4 +1,5 @@
 import type { SparkSession } from "./matching.js";
+import type { UserRecord } from "./user.js";
 
 export const REPORT_CATEGORIES = [
   "harassment",
@@ -40,6 +41,11 @@ export type ConversationRecord = {
   lastMessageAt: string | null;
 };
 
+export type FriendUser = {
+  id: string;
+  displayName: string | null;
+};
+
 export type ReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
 
 export type ReportRecord = {
@@ -77,6 +83,13 @@ export function toCanonicalUserPair(userA: string, userB: string): CanonicalUser
     userLow,
     userHigh,
     pairId: `${userLow}:${userHigh}`,
+  };
+}
+
+export function toFriendUser(user: UserRecord): FriendUser {
+  return {
+    id: user.id,
+    displayName: user.displayName,
   };
 }
 
