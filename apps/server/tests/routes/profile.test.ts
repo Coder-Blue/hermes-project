@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { UserRecord } from "../domain/user.js";
-import { createInMemoryUserRepository } from "../repositories/user-repository.js";
-import { authHeaders, createTestApp } from "../test-support/helpers.js";
+import type { UserRecord } from "../../src/domain/user.js";
+import { createInMemoryUserRepository } from "../../src/repositories/user-repository.js";
+import { authHeaders, createTestApp } from "../support/helpers.js";
 
 function makeUser(overrides: Partial<UserRecord> = {}): UserRecord {
   return {
@@ -60,6 +60,36 @@ describe("profile routes", () => {
     });
 
     expect(patchRes.status).toBe(403);
+  });
+
+  it("persists the default profile so repeated reads are stable", async () => {
+    let now = new Date("2026-01-01T00:00:00.000Z");
+
+    const app = createTestApp({
+      userRepository: createInMemoryUserRepository([makeUser()]),
+      clock: () => now,
+    });
+
+    const headers = authHeaders("dev-user-1");
+
+    const first = await app.request("/api/v1/profile", { headers });
+
+    const firstBody = await readJson<{
+      profile: { createdAt: string; updatedAt: string };
+    }>(first);
+
+    now = new Date("2026-01-02T00:00:00.000Z");
+
+    const second = await app.request("/api/v1/profile", { headers });
+
+    const secondBody = await readJson<{
+      profile: { createdAt: string; updatedAt: string };
+    }>(second);
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(secondBody.profile.createdAt).toBe(firstBody.profile.createdAt);
+    expect(secondBody.profile.updatedAt).toBe(firstBody.profile.updatedAt);
   });
 
   it("returns default profile with Date mode off and supports partial updates and empty values", async () => {

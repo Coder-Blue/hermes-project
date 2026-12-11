@@ -55,7 +55,13 @@ export function createProfileService(deps: ProfileServiceDependencies): ProfileS
 
       const existing = await deps.profiles.findByUserId(principal.uid);
 
-      const profile = existing ?? createDefaultProfile(principal.uid, deps.clock().toISOString());
+      if (existing !== null) {
+        return { ok: true, profile: existing };
+      }
+
+      const profile = createDefaultProfile(principal.uid, deps.clock().toISOString());
+
+      await deps.profiles.save(profile);
 
       return { ok: true, profile };
     },

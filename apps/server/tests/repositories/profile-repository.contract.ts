@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createDefaultProfile } from "../domain/profile.js";
-import type { ProfileRepository } from "./profile-repository.js";
+import { createDefaultProfile } from "../../src/domain/profile.js";
+import type { ProfileRepository } from "../../src/repositories/profile-repository.js";
 
 export function runProfileRepositoryContractTests(
   suiteName: string,

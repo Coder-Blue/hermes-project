@@ -5,7 +5,7 @@ import {
   createDefaultProfile,
   isValidAgeRange,
   normalizeStringList,
-} from "./profile.js";
+} from "../../src/domain/profile.js";
 
 describe("profile domain", () => {
   it.each<{ range: AgeRange; expected: boolean }>([
