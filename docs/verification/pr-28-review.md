@@ -22,7 +22,7 @@ author of these fixes.
 | R-05 | minor    | Display names accepted control, bidi-override, and lone-surrogate characters. | Reject those code points in `DisplayNameSchema`; table-tested.      |
 | R-06 | minor    | No route test for `GET /session` on an already verified user.           | Added a test for `needsAgeVerification: false` and no birth date leak. |
 | R-07 | minor    | The emulator example disabled dev auth, so the M1 routes could not be exercised locally. | Enabled it for the emulator only; validation rejects it with production Firebase or `NODE_ENV=production`. |
-| R-08 | minor    | Docs drifted from the branch: stale tree, unchecked M1 tasks, stale workflow name, no P-21 closure note. | Updated `CODEBASE.md`, `PROBLEMS.md`, `PROBLEMS-TASKS.md`, `docs/FIREBASE.md`, and `docs/VERIFICATION.md`. |
+| R-08 | minor    | Docs drifted from the branch: stale tree, unchecked M1 tasks, stale workflow name, no P-21 closure note. | Updated `CODEBASE.md`, `PROBLEMS.md`, `PROBLEMS-TASKS.md`, `docs/DEVELOPMENT.md`, `docs/FIREBASE.md`, and `docs/VERIFICATION.md`. |
 | R-09 | minor    | The PR body closed an unrelated merged issue and the title did not follow the commit convention. | PR title/body updated separately from the commits.                  |
 
 ## Red phase
@@ -56,8 +56,8 @@ pnpm quality
 oxlint: 0 warnings and 0 errors
 oxfmt: All matched files use the correct format.
 tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit
-Line budget: OK (144 owned files at or below 500 lines)
-Emoji audit: OK (163 text files scanned)
+Line budget: OK (145 owned files at or below 500 lines)
+Emoji audit: OK (164 text files scanned)
 EXIT 0
 
 pnpm --dir apps/server test
@@ -93,6 +93,15 @@ CLIENT_DIFF_EMPTY
 
 git diff --check
 EXIT 0
+
+dotnet format apps/client/client.csproj --verify-no-changes --no-restore
+EXIT 0
+
+dotnet build apps/client/client.csproj -warnaserror
+Build succeeded. 0 Warning(s). 0 Error(s).
+
+dotnet test apps/client/client.slnx --no-build
+Passed: 119; Failed: 0; Skipped: 0; Total: 119
 ```
 
 The emulator command used `JAVA_HOME` and `PATH` pointing at the portable
