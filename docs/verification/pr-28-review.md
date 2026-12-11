@@ -62,13 +62,13 @@ EXIT 0
 
 pnpm --dir apps/server test
 Test Files  10 passed (10)
-Tests       93 passed (93)
+Tests       94 passed (94)
 EXIT 0
 
 pnpm --dir apps/server test:coverage
 Test Files  10 passed (10)
-Tests       93 passed (93)
-Statements 97.73%; branches 94.28%; functions 98.5%; lines 97.68%
+Tests       94 passed (94)
+Statements 97.78%; branches 94.28%; functions 98.52%; lines 97.74%
 EXIT 0
 
 pnpm --dir apps/server build
