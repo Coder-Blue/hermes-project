@@ -22,14 +22,14 @@ The repository is an initial scaffold:
   file and emoji checks, lint workflows, and server/emulator CI tests.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
-F1 adds Auth, Firestore, and Database emulators, deny-all rules, environment
-validation, and four emulator tests; see `docs/FIREBASE.md`. Staging alias
-`hermes-project-209b6` and both databases are verified. No adapter is wired.
+F1 provides emulators/rules. F2 Auth and F3 user/profile Firestore adapters are
+prepared behind ports; see `docs/FIREBASE-PERSISTENCE.md`. Staging project access
+is verified; automatic composition and the production smoke run remain pending.
 
-There is no matchmaking, WebRTC signaling, or chat transport yet. F2 adds a
-server-only Firebase Auth verifier and credential factory, not yet the default
-verifier. The client screens are demo UI over local validation; treat every
-planned path below as a contract, not as code that already exists.
+There is no matchmaking, WebRTC signaling, or chat transport yet. F2 adds the
+Auth verifier and F3 adds Firestore user/profile adapters; neither is the
+default until composition switches. The client screens are demo UI over local
+validation; planned paths below remain contracts, not existing code.
 
 ## Runtime shape
 
@@ -159,13 +159,13 @@ apps/
       domain/        auth.ts, profile.ts, user.ts
       lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      repositories/  profile-repository.ts, user-repository.ts, firebase/auth-app.ts, firebase/auth-verifier.ts
+      repositories/  profile-repository.ts, user-repository.ts, firebase/auth-app.ts, firebase/auth-verifier.ts, firebase/firestore-*.ts
       routes/        auth.ts, profile.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, firebase-auth, profile, env, firebase-env)
+      schemas/       *.schema.ts (auth, firebase-auth, firestore, profile, env, firebase-env)
       services/      auth-service.ts, profile-service.ts
     tests/
       app/, domain/        app.test.ts, profile.test.ts, user.test.ts
-      firebase/, lib/      auth-app.test.ts, auth-verifier.test.ts, firebase.emulator.test.ts, firebase-auth.emulator.test.ts, env.test.ts, firebase-env.test.ts
+      firebase/, lib/      auth-app.test.ts, auth-verifier.test.ts, firebase*.emulator.test.ts, firestore-*.test.ts, env.test.ts, firebase-env.test.ts
       middleware/, support/ auth.test.ts, error.test.ts, validate.test.ts, helpers.ts, token-verifier.contract.ts
       repositories/        profile-repository.*, user-repository.*
       routes/, services/   auth.test.ts, profile.test.ts, auth-service.test.ts
@@ -182,9 +182,9 @@ docs/
     0003-firebase-data-platform.md
     0004-group-call-topology.md
     0005-date-mode-matching.md
-  DEVELOPMENT.md, FIREBASE.md, FIREBASE-REVIEW.md
-  GITHUB.md, VERIFICATION.md
-  verification/  firebase-shared-branch.md, pr-28-review.md
+  DEVELOPMENT.md, FIREBASE.md, FIREBASE-PERSISTENCE.md, FIREBASE-REVIEW.md
+  GITHUB.md, VERIFICATION.md, reviews/firebase-adapters-current.md
+  verification/ firebase-auth-current.md, firebase-persistence-f3.md, firebase-shared-branch.md, pr-28-review.md, pr-28-test-layout.md, pr-31-profile.md
 scripts/
   check-emoji.mjs
   check-lines.mjs
@@ -266,8 +266,8 @@ events. They must be idempotent where a retry is possible.
 
 Ports and adapters. `user-repository.ts` and `profile-repository.ts` define
 their ports and in-memory adapters; both contract suites live in
-`apps/server/tests/repositories`. F2 adds `firebase/auth-verifier.ts` and
-`firebase/auth-app.ts`; the verifier is not the default yet.
+`apps/server/tests/repositories`. F2 adds `firebase/auth-*`; F3 adds
+`firebase/firestore-*`. Neither is the default until composition.
 
 Firebase adapters keep Firestore collection paths, Realtime Database paths,
 security-rule assumptions, and emulator setup here, not in routes or domain.

@@ -298,6 +298,9 @@ F2 follow-up: the Firebase Auth adapter lives under `src/repositories/firebase`,
 with the provider-neutral `TokenVerifier` still in domain and no Hono type in the
 adapter. P-18 remains open for Firestore/data adapters and SFU movement.
 
+F3 follow-up: the user/profile Firestore adapters are isolated in
+`src/repositories/firebase`; P-18 remains open for room/call/SFU files.
+
 ### P-19 Vitest
 
 The branch has 7 test files and 15 tests for twelve product areas. Several
@@ -312,8 +315,9 @@ invisible. There is no Vitest config and no coverage report.
 The baseline adds `vitest.config.ts`, `tsconfig.test.json`, typechecks tests,
 and covers 96.96 percent of statements with 27 tests.
 
-F2 follow-up: tests live under `apps/server/tests`, the test tsconfig typechecks
-them, and 142 unit/request plus 12 emulator tests cover the auth adapter.
+F2/F3 follow-up: tests live under `apps/server/tests`, the test tsconfig
+typechecks them, and 157 unit/request plus 28 emulator tests cover auth, profile,
+and Firestore adapters.
 
 ### P-20 Data and cursor issues
 
