@@ -292,14 +292,18 @@ the auth request tests against the adapter.
 
 ### F3: user and profile Firestore adapters
 
-- [ ] Implement `UserRepository` and `ProfileRepository` against Firestore.
-- [ ] Store `birth_date` in the private user document; never return it.
-- [ ] Enforce birth date immutability inside the `save` transaction and return
+- [x] Implement `UserRepository` and `ProfileRepository` against Firestore.
+- [x] Store `birth_date` in the private user document; never return it.
+- [x] Enforce birth date immutability inside the `save` transaction and return
       `BIRTH_DATE_IMMUTABLE`; run the shared repository contract suite.
-- [ ] Use `snake_case` only inside the adapter; map to domain types.
-- [ ] Use batched reads for `findByIds` and `findByUserIds`.
-- [ ] Add a Firestore emulator contract suite run.
-- [ ] Add the composite indexes the repository queries need.
+- [x] Use `snake_case` only inside the adapter; map to domain types.
+- [x] Use batched reads for `findByIds` and `findByUserIds`.
+- [x] Add a Firestore emulator contract suite run.
+- [x] Add the composite indexes the repository queries need.
+
+No composite index is required for the implemented point/batch reads. Local
+evidence is in `docs/verification/firebase-persistence-f3.md`; adapter selection
+is the remaining handoff in `docs/FIREBASE-PERSISTENCE.md`.
 
 Handoff: when F3 merges, Carliouz switches the in-memory composition to the
 Firestore adapters behind `PERSISTENCE=firestore` and reruns M1 and M2.

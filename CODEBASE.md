@@ -22,14 +22,14 @@ The repository is an initial scaffold:
   file and emoji checks, lint workflows, and server/emulator CI tests.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
-F1 adds Auth, Firestore, and Database emulators, deny-all rules, environment
-validation, and four emulator tests; see `docs/FIREBASE.md`. Staging alias
-`hermes-project-209b6` and both databases are verified. No adapter is wired.
+F1 provides emulators/rules. F2 Auth and F3 user/profile Firestore adapters are
+prepared behind ports; see `docs/FIREBASE-PERSISTENCE.md`. Staging project access
+is verified; automatic composition and the production smoke run remain pending.
 
-There is no matchmaking, WebRTC signaling, or chat transport yet. F2 adds a
-server-only Firebase Auth verifier and credential factory, not yet the default
-verifier. The client screens are demo UI over local validation; treat every
-planned path below as a contract, not as code that already exists.
+There is no matchmaking, WebRTC signaling, or chat transport yet. F2 adds the
+Auth verifier and F3 adds Firestore user/profile adapters; neither is the
+default until composition switches. The client screens are demo UI over local
+validation; planned paths below remain contracts, not existing code.
 
 ## Runtime shape
 
