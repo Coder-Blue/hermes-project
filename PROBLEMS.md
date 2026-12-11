@@ -311,6 +311,10 @@ adapter. P-18 remains open for Firestore/data adapters and SFU movement.
 F3 follow-up: the user/profile Firestore adapters are isolated in
 `src/repositories/firebase`; P-18 remains open for room/call/SFU files.
 
+F4 follow-up: the Realtime Database queue and presence adapter is isolated in
+`src/repositories/firebase/queue-repository.ts` and `realtime-records.ts`,
+backed by `src/schemas/realtime-database.schema.ts`.
+
 ### P-19 Vitest
 
 The branch has 7 test files and 15 tests for twelve product areas. Several
@@ -376,6 +380,11 @@ closed for M1; the Firestore adapter remains the open handoff.
 - P-28: add `secureHeaders`, a body-size limit, and a JSON content-type policy.
 - P-29: presence needs a lease or idle timeout; a disconnect without a close
   frame must expire.
+  F4 follow-up: the Realtime Database presence adapter writes a caller-supplied
+  `expires_at` lease, purges stale presence on read, and registers
+  `onDisconnect().remove()` before writing online state. M7 still owns the
+  heartbeat, WebSocket renewal, and idle timeout that keep a live lease fresh, so
+  P-29 is addressed at the adapter layer but not closed end to end.
 - P-30: batch friend profiles and presence; conversation filtering is the
   separate gap in P-10.
 
