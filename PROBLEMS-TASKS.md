@@ -365,11 +365,17 @@ one friendship is created under concurrency.
 
 ### F6: friendship and block transactions
 
-- [ ] Use a canonical user pair id.
-- [ ] Create friendship and conversation in one transaction.
-- [ ] Write the block and remove the friendship in one transaction.
-- [ ] Ensure block reads see both directions.
-- [ ] Test double block, block after friendship, and rollback on failure.
+- [x] Use a canonical user pair id.
+- [x] Create friendship and conversation in one transaction.
+- [x] Write the block and remove the friendship in one transaction.
+- [x] Ensure block reads see both directions.
+- [x] Test double block, block after friendship, and rollback on failure.
+
+Implemented on `feat/firebase-f6` behind the M4 social ports plus
+`social-transactions.ts`; see `docs/FIREBASE-SOCIAL.md` and
+`docs/verification/firebase-social-f6.md`. Evidence: `pnpm quality`,
+`test:coverage` (32 files, 228 tests, 91.89% statements), `build`, and
+`test:emulator` (5 files, 42 tests).
 
 Handoff: when F6 merges, Carliouz runs M4 block and report tests and verifies
 the `friend.removed` event still fires.

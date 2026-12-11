@@ -348,6 +348,10 @@ F5 follow-up: the Firestore Spark and decision adapters are isolated in
 `src/repositories/firebase/spark-repository.ts`, `decision-repository.ts`, and
 `spark-documents.ts`, backed by `src/schemas/firestore-spark.schema.ts`.
 
+F6 follow-up: the Firestore friendship, block, conversation, report, and
+cross-collection transaction adapters are isolated in `src/repositories/firebase/*`
+backed by `src/schemas/firestore-social.schema.ts`.
+
 ### P-19 Vitest
 
 The branch has 7 test files and 15 tests for twelve product areas. Several
