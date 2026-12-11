@@ -1,7 +1,11 @@
 onlyBuiltDependencies:
   - esbuild
+  - '@firebase/util'
+  - protobufjs
 allowBuilds:
+  '@firebase/util': true
   esbuild: true
+  protobufjs: true
 minimumReleaseAgeExclude:
   - hono@5.0.1
   - '@types/node@24.19.5'
