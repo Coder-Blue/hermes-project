@@ -300,10 +300,15 @@ the auth request tests against the adapter.
 - [x] Use batched reads for `findByIds` and `findByUserIds`.
 - [x] Add a Firestore emulator contract suite run.
 - [x] Add the composite indexes the repository queries need.
+- [ ] Add a transactional profile read-modify-write or field-mask update before
+      `PERSISTENCE=firestore`; the current full-document `save` can lose
+      concurrent patches.
 
-No composite index is required for the implemented point/batch reads. Local
-evidence is in `docs/verification/firebase-persistence-f3.md`; adapter selection
-is the remaining handoff in `docs/FIREBASE-PERSISTENCE.md`.
+No composite index is required for the implemented point/batch reads. The
+adapter implementation is complete; the transactional profile composition gate
+is the remaining unchecked item. Local evidence is in
+`docs/verification/firebase-persistence-f3.md`; adapter selection is the
+remaining handoff in `docs/FIREBASE-PERSISTENCE.md`.
 
 Handoff: when F3 merges, Carliouz switches the in-memory composition to the
 Firestore adapters behind `PERSISTENCE=firestore` and reruns M1 and M2.

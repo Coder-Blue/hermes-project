@@ -126,7 +126,11 @@ Static checks: no test/contract file lives under `apps/server/src`, no
 production Valibot schema lives outside `src/schemas`, and no class declaration
 was added.
 
-Residual handoff: default Auth/Firestore composition remains Carliouz's switch;
-F3's profile save writes a complete document, so concurrent profile patches
-still need a service-level transaction or field mask when composition lands.
-F3 does not change M3 matching or F9 rules.
+F3 is adapter-complete, not composition-complete. Default Auth/Firestore
+composition remains Carliouz's switch; F3's profile save writes a complete
+document, so concurrent profile patches still need a service-level transaction
+or field mask. That gate is recorded as an unchecked item in `PROBLEMS-TASKS.md`
+and must block `PERSISTENCE=firestore`. The user `save` also replaces the full
+record; future suspension/moderation writes must preserve `is_suspended` or use
+field-scoped writes in the same transaction. F3 does not change M3 matching or
+F9 rules.
