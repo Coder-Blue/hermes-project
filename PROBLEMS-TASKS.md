@@ -348,11 +348,17 @@ in-memory queue from staging.
 
 ### F5: Spark and decisions
 
-- [ ] Implement `SparkRepository` and `DecisionRepository`.
-- [ ] Use a transaction for match creation and decision reads.
-- [ ] Store one decision document per `(spark, user)`; reject duplicate writes.
-- [ ] Add the decision window timestamp to the session.
-- [ ] Test two simultaneous accepts and a duplicate decision.
+- [x] Implement `SparkRepository` and `DecisionRepository`.
+- [x] Use a transaction for match creation and decision reads.
+- [x] Store one decision document per `(spark, user)`; reject duplicate writes.
+- [x] Add the decision window timestamp to the session.
+- [x] Test two simultaneous accepts and a duplicate decision.
+
+Implemented on `feat/firebase-f5` behind the M3/M4 `SparkRepository` and
+`DecisionRepository` ports; see `docs/FIREBASE-SPARK.md` and
+`docs/verification/firebase-spark-f5.md`. Evidence: `pnpm quality`,
+`test:coverage` (32 files, 231 tests, 93.14% statements), `build`, and
+`test:emulator` (5 files, 44 tests).
 
 Handoff: when F5 merges, Carliouz runs M4 contract tests and verifies exactly
 one friendship is created under concurrency.

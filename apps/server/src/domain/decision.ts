@@ -1,5 +1,7 @@
 import type { SparkSession } from "./matching.js";
 
+export const DEFAULT_DECISION_WINDOW_SECONDS = 900;
+
 export type DecisionChoice = "accept" | "decline";
 
 export type ConnectDecisionRecord = {
