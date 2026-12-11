@@ -8,11 +8,11 @@ the implementation.
 
 The repository is an initial scaffold:
 
-- `apps/server` is a minimal Hono 5 app factory with request-id, structured
-  errors, session bootstrap, the M1 18+ age gate, and M2 profile and Date mode
-  settings. It exposes `/health`, `/api/v1/status`, auth, and
-  `/api/v1/profile` (GET and PATCH). Vitest covers request, auth, profile,
-  domain, and validation. Matchmaking and signaling await their ports.
+- `apps/server` is a Hono 5 app factory with request-id, structured errors,
+  session bootstrap, M1 age gate, M2 profile/Date mode, and M3 queue/matching.
+  It exposes `/health`, `/api/v1/status`, auth, profile, and spark routes.
+  Vitest covers request, auth, profile, matching, domain, and validation.
+  WebRTC signaling and chat transport await their ports.
 - `apps/client` is the .NET 10 WinForms client: sign-in, sign-up, password
   recovery, the main shell, rooms, chats, and friends list and request views,
   with shared components, theme, validation helpers, and 119 xUnit tests under
@@ -26,10 +26,10 @@ F1 provides emulators/rules. F2 Auth and F3 user/profile Firestore adapters are
 prepared behind ports; see `docs/FIREBASE-PERSISTENCE.md`. Staging project access
 is verified; automatic composition and the production smoke run remain pending.
 
-There is no matchmaking, WebRTC signaling, or chat transport yet. F2 adds the
-Auth verifier and F3 adds Firestore user/profile adapters; neither is the
-default until composition switches. The client screens are demo UI over local
-validation; planned paths below remain contracts, not existing code.
+F2 Auth, F3 Firestore, and M3 queue/matching are implemented behind ports, not
+default until composition switches. WebRTC signaling and chat transport remain
+absent. The client screens are demo UI over local validation; planned paths
+below remain contracts, not existing code.
 
 ## Runtime shape
 
@@ -156,19 +156,19 @@ apps/
     src/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
-      domain/        auth.ts, profile.ts, user.ts
+      domain/        auth.ts, matching.ts, profile.ts, user.ts
       lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      repositories/  profile-repository.ts, user-repository.ts, firebase/auth-app.ts, firebase/auth-verifier.ts, firebase/firestore-*.ts
-      routes/        auth.ts, profile.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, firebase-auth, firestore, profile, env, firebase-env)
-      services/      auth-service.ts, profile-service.ts
+      repositories/  profile-repository.ts, queue-repository.ts, user-repository.ts, firebase/auth-*.ts, firebase/firestore-*.ts
+      routes/        auth.ts, profile.ts, spark.ts, protected.ts, v1.ts
+      schemas/       *.schema.ts (auth, firebase-auth, firestore, profile, spark, env, firebase-env)
+      services/      auth-service.ts, profile-service.ts, spark-service.ts
     tests/
-      app/, domain/        app.test.ts, profile.test.ts, user.test.ts
-      firebase/, lib/      auth-app.test.ts, auth-verifier.test.ts, firebase*.emulator.test.ts, firestore-*.test.ts, env.test.ts, firebase-env.test.ts
+      app/, domain/        app.test.ts, matching.test.ts, profile.test.ts, user.test.ts
+      firebase/, lib/      auth-*.test.ts, firebase*.emulator.test.ts, firestore-*.test.ts, env.test.ts, firebase-env.test.ts
       middleware/, support/ auth.test.ts, error.test.ts, validate.test.ts, helpers.ts, token-verifier.contract.ts
-      repositories/        profile-repository.*, user-repository.*
-      routes/, services/   auth.test.ts, profile.test.ts, auth-service.test.ts
+      repositories/        profile-repository.*, queue-repository.*, user-repository.*
+      routes/, services/   auth.test.ts, profile.test.ts, spark.test.ts, auth-service.test.ts, spark-service.test.ts
     package.json, tsconfig.json, tsconfig.test.json
     vitest.config.ts, vitest.emulator.config.ts
     pnpm-lock.yaml, pnpm-workspace.yaml

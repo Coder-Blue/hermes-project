@@ -144,8 +144,9 @@ transaction for read-modify-write updates.
       source.
 - [x] Store privacy-safe queue entries: user id, joined time, Date mode flag.
 - [x] Load candidate profiles and users in batches, not one query per row.
-- [x] Date mode must use both users' explicit preferences and must not fall
-      back to an incompatible candidate.
+- [x] Date mode must use both users' explicit preferences, apply no filters for
+      fields a user left unmatched, and must not fall back to an incompatible
+      candidate.
 - [x] Keep a skip idempotent and silent; no rejection event.
 - [x] Test blocked pairs, self, duplicate join, one active Spark, and the
       claim race.
@@ -154,9 +155,9 @@ transaction for read-modify-write updates.
 Acceptance: two local users match with one claim; a Date mode mismatch stays
 queued; no queue entry survives a match.
 
-Evidence: `pnpm quality`, `pnpm --dir apps/server test` (17 files, 131 tests),
-`pnpm --dir apps/server test:coverage` (93.85% statements),
-`pnpm --dir apps/server build`.
+Evidence: `pnpm quality`, `pnpm --dir apps/server test` (21 files, 176 tests),
+`pnpm --dir apps/server test:coverage` (92.66% statements),
+`pnpm --dir apps/server test:emulator` (28 tests), `pnpm --dir apps/server build`.
 
 Handoff: when M3 merges, iamzyzy starts F4 and F5. Carliouz must publish the
 repository contract tests before F4 starts.

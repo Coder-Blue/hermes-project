@@ -160,9 +160,9 @@ rejection signal. The next implementation must stay queued instead of falling
 back.
 
 M3 follow-up: Date mode queries only `listWaiting({ dateMode: true })` and
-requires mutual satisfaction of both users' `matchableFields`; incompatible
-candidates stay queued without falling back to casual matching. P-05 is closed
-for M3.
+requires mutual satisfaction of both users' `matchableFields`; an empty
+matchable-field list applies no preference filters. Incompatible candidates stay
+queued without falling back to casual matching. P-05 is closed for M3.
 
 ### P-06 Decision state and window
 
