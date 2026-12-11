@@ -1,12 +1,17 @@
 import { generateKeyPairSync } from "node:crypto";
 import { type App, deleteApp } from "firebase-admin/app";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type FirebaseAuthEnvSource,
   createFirebaseAuthApp,
 } from "../../src/repositories/firebase/auth-app.js";
 
 const apps: App[] = [];
+const ambientAuthEmulatorHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+
+beforeEach(() => {
+  delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
+});
 
 const productionEnv = {
   FIREBASE_MODE: "production",
@@ -32,6 +37,12 @@ function initialize(source: FirebaseAuthEnvSource = productionEnv): App {
 afterEach(async () => {
   await Promise.all(apps.splice(0).map((app) => deleteApp(app)));
   vi.unstubAllEnvs();
+
+  if (ambientAuthEmulatorHost === undefined) {
+    delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  } else {
+    process.env.FIREBASE_AUTH_EMULATOR_HOST = ambientAuthEmulatorHost;
+  }
 });
 
 describe("Firebase Auth app credentials", () => {
