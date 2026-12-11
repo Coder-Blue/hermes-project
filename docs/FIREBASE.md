@@ -67,10 +67,10 @@ FIREBASE_DATABASE_URL=https://hermes-project-209b6-default-rtdb.asia-southeast1.
 ```
 
 It disables dev authentication and contains no user-specific filesystem path.
-F1 validates these values only. It does not initialize the Admin SDK or connect
-auth/data to Firebase. Auth returns `AUTH_NOT_CONFIGURED` without an injected
-verifier. Actual Auth and user/profile adapters remain F2/F3; switching modes
-does not make an unimplemented adapter available.
+F1 validates these values. F2 provides an Admin SDK verifier and credential
+factory; its tests are under `apps/server/tests/firebase`. Auth still returns
+`AUTH_NOT_CONFIGURED` without an injected verifier. Carliouz owns automatic
+adapter selection; changing mode alone does not switch app composition.
 
 For emulator development, copy `apps/server/.env.emulator.example` to
 `apps/server/.env` if no `.env` exists, then start `pnpm server:dev` in another

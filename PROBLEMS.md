@@ -103,6 +103,10 @@ the repository interfaces; iamzyzy implements the adapters and rules.
 The baseline keeps a provider-neutral `TokenVerifier` interface. The Firebase
 adapter is F2 in `PROBLEMS-TASKS.md`.
 
+F2 follow-up: iamzyzy implemented the `TokenVerifier` with
+`firebase-admin/auth` under `src/repositories/firebase`; app composition remains
+the handoff. P-02 ownership is satisfied for F2.
+
 ### P-03 Firebase rules without tests
 
 The rules deny all writes and allow authenticated reads of `users` and
@@ -290,6 +294,10 @@ The next slices should separate ports (`repositories/*-repository.ts`) from
 adapters (`repositories/firebase/*`), move SFU issuance to `realtime/sfu.ts`,
 and keep services independent of Hono types.
 
+F2 follow-up: the Firebase Auth adapter lives under `src/repositories/firebase`,
+with the provider-neutral `TokenVerifier` still in domain and no Hono type in the
+adapter. P-18 remains open for Firestore/data adapters and SFU movement.
+
 ### P-19 Vitest
 
 The branch has 7 test files and 15 tests for twelve product areas. Several
@@ -303,6 +311,9 @@ invisible. There is no Vitest config and no coverage report.
 
 The baseline adds `vitest.config.ts`, `tsconfig.test.json`, typechecks tests,
 and covers 96.96 percent of statements with 27 tests.
+
+F2 follow-up: tests live under `apps/server/tests`, the test tsconfig typechecks
+them, and 142 unit/request plus 12 emulator tests cover the auth adapter.
 
 ### P-20 Data and cursor issues
 
@@ -344,8 +355,8 @@ closed for M1; the Firestore adapter remains the open handoff.
 - P-25: the submitted `RoundedSelect.cs` disposal change had no regression test
   and used the same deferred pattern the finding warned about. This revision
   reverts it; open a focused `fix/...` change with a failing test.
-- P-26: use Hono 5.0.1, remove `firebase-admin`, align `@types/node` with the
-  Node 24 runtime, and keep one lockfile per workspace.
+- P-26: use Hono 5.0.1, keep `firebase-admin` server-only for F2, align
+  `@types/node` with the Node 24 runtime, and keep one lockfile per workspace.
 - P-27: `CODEBASE.md` described a two-test scaffold while the branch had a full
   API; docs must match the branch.
 - P-28: add `secureHeaders`, a body-size limit, and a JSON content-type policy.

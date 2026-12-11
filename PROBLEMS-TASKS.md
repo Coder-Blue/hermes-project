@@ -277,12 +277,15 @@ job with the repository contract suite once the adapters exist.
 
 ### F2: Auth verifier adapter
 
-- [ ] Implement `TokenVerifier` with `firebase-admin/auth` in
+- [x] Implement `TokenVerifier` with `firebase-admin/auth` in
       `src/repositories/firebase/auth-verifier.ts`.
-- [ ] Map uid, email, phone, and sign-in provider.
-- [ ] Reject revoked and expired tokens; test both.
-- [ ] Keep the Admin SDK server-only; never add a service account to the client.
-- [ ] Load credentials from the environment or a secret store.
+- [x] Map uid, email, phone, and sign-in provider.
+- [x] Reject revoked and expired tokens; test both.
+- [x] Keep the Admin SDK server-only; never add a service account to the client.
+- [x] Load credentials from the environment or a secret store.
+
+F2 is prepared on the merged M1/M2 base, with all tests under `apps/server/tests`.
+See `docs/verification/firebase-auth-current.md`; composition remains the handoff.
 
 Handoff: when F2 merges, Carliouz removes the dev verifier from staging and runs
 the auth request tests against the adapter.
