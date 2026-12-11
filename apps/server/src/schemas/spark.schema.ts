@@ -14,3 +14,7 @@ export const SparkSessionIdSchema = v.pipe(
 export const SparkSessionIdParamsSchema = v.object({
   sessionId: SparkSessionIdSchema,
 });
+
+export const SubmitDecisionBodySchema = v.strictObject({
+  decision: v.picklist(["accept", "decline"], "Quyết định kết nối phải là accept hoặc decline."),
+});

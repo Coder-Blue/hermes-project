@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import type { AppContext } from "../context/app-context.js";
-import { appError, type ValidationIssue } from "../lib/app-error.js";
+import { type ValidationIssue, appError } from "../lib/app-error.js";
+import { IdempotencyKeySchema } from "../schemas/idempotency.schema.js";
 
 type Schema = v.GenericSchema<unknown, unknown>;
 
@@ -134,6 +135,31 @@ export function parseQuery<TSchema extends Schema>(
       "INVALID_QUERY",
       "Tham số truy vấn không hợp lệ.",
       toValidationIssues(result.issues, "query"),
+    );
+  }
+
+  return result.output;
+}
+
+export function requireIdempotencyKey(c: AppContext): string {
+  const headerValue = c.req.header("Idempotency-Key");
+
+  if (headerValue === undefined) {
+    throw appError(
+      400,
+      "IDEMPOTENCY_KEY_REQUIRED",
+      "Yêu cầu này bắt buộc có header Idempotency-Key.",
+    );
+  }
+
+  const result = v.safeParse(IdempotencyKeySchema, headerValue);
+
+  if (!result.success) {
+    throw appError(
+      400,
+      "VALIDATION_ERROR",
+      "Header Idempotency-Key không hợp lệ.",
+      toValidationIssues(result.issues, "headers.idempotency-key"),
     );
   }
 

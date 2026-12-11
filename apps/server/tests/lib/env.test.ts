@@ -7,16 +7,22 @@ describe("server environment", () => {
       port: 3000,
       nodeEnv: "production",
       allowDevAuth: false,
+      decisionWindowSeconds: 900,
     });
   });
 
-  it("parses a valid port", () => {
-    expect(loadServerEnv({ PORT: "8080" }).port).toBe(8080);
+  it("parses a valid port and decision window", () => {
+    const env = loadServerEnv({ PORT: "8080", DECISION_WINDOW_SECONDS: "300" });
+
+    expect(env.port).toBe(8080);
+    expect(env.decisionWindowSeconds).toBe(300);
   });
 
-  it("rejects an invalid port", () => {
+  it("rejects an invalid port or decision window", () => {
     expect(() => loadServerEnv({ PORT: "0" })).toThrow();
     expect(() => loadServerEnv({ PORT: "not-a-port" })).toThrow();
+    expect(() => loadServerEnv({ DECISION_WINDOW_SECONDS: "0" })).toThrow();
+    expect(() => loadServerEnv({ DECISION_WINDOW_SECONDS: "100000" })).toThrow();
   });
 
   it("allows dev auth outside production", () => {

@@ -1,7 +1,11 @@
 import { type AppRouter, appFactory, getAuth } from "../context/app-context.js";
 import { type AppError, appError } from "../lib/app-error.js";
-import { parseJsonBody, parseParams } from "../middleware/validate.js";
-import { JoinQueueBodySchema, SparkSessionIdParamsSchema } from "../schemas/spark.schema.js";
+import { parseJsonBody, parseParams, requireIdempotencyKey } from "../middleware/validate.js";
+import {
+  JoinQueueBodySchema,
+  SparkSessionIdParamsSchema,
+  SubmitDecisionBodySchema,
+} from "../schemas/spark.schema.js";
 import type { SparkFailureReason, SparkService } from "../services/spark-service.js";
 
 function toSparkAppError(reason: SparkFailureReason): AppError {
@@ -32,6 +36,30 @@ function toSparkAppError(reason: SparkFailureReason): AppError {
       );
     case "SPARK_NOT_FOUND":
       return appError(404, "SPARK_NOT_FOUND", "Không tìm thấy phiên ghép cặp.");
+    case "SPARK_NOT_ENDED":
+      return appError(
+        409,
+        "SPARK_NOT_ENDED",
+        "Phiên ghép cặp chưa kết thúc nên chưa thể gửi quyết định kết nối.",
+      );
+    case "DECISION_WINDOW_CLOSED":
+      return appError(
+        409,
+        "DECISION_WINDOW_CLOSED",
+        "Đã hết thời gian gửi quyết định kết nối cho phiên này.",
+      );
+    case "DECISION_ALREADY_SUBMITTED":
+      return appError(
+        409,
+        "DECISION_ALREADY_SUBMITTED",
+        "Bạn đã gửi quyết định kết nối khác cho phiên này trước đó.",
+      );
+    case "IDEMPOTENCY_KEY_REUSED":
+      return appError(
+        409,
+        "IDEMPOTENCY_KEY_REUSED",
+        "Khóa chống trùng lặp đã được dùng cho một yêu cầu khác.",
+      );
     default: {
       const exhaustive: never = reason;
       throw new Error(`Unhandled spark failure reason: ${String(exhaustive)}`);
@@ -77,6 +105,17 @@ export function createSparkRoutes(sparkService: SparkService): AppRouter {
     });
   });
 
+  router.post("/sessions/:sessionId/end", async (c) => {
+    const params = parseParams(c, SparkSessionIdParamsSchema);
+    const result = await sparkService.endSession(getAuth(c), params.sessionId);
+
+    if (!result.ok) {
+      throw toSparkAppError(result.reason);
+    }
+
+    return c.json({ session: result.session });
+  });
+
   router.post("/sessions/:sessionId/skip", async (c) => {
     const params = parseParams(c, SparkSessionIdParamsSchema);
     const result = await sparkService.skipSession(getAuth(c), params.sessionId);
@@ -86,6 +125,24 @@ export function createSparkRoutes(sparkService: SparkService): AppRouter {
     }
 
     return c.json({ session: result.session });
+  });
+
+  router.post("/sessions/:sessionId/decision", async (c) => {
+    const idempotencyKey = requireIdempotencyKey(c);
+    const params = parseParams(c, SparkSessionIdParamsSchema);
+    const body = await parseJsonBody(c, SubmitDecisionBodySchema);
+
+    const result = await sparkService.submitDecision(getAuth(c), {
+      sessionId: params.sessionId,
+      decision: body.decision,
+      idempotencyKey,
+    });
+
+    if (!result.ok) {
+      throw toSparkAppError(result.reason);
+    }
+
+    return c.json({ decision: result.receipt });
   });
 
   return router;
