@@ -83,6 +83,10 @@ describe("Firebase emulator environment", () => {
     ).not.toThrow();
   });
 
+  it("allows development authentication with emulators", () => {
+    expect(() => loadServerEnv({ ...emulatorEnv, ALLOW_DEV_AUTH: "true" })).not.toThrow();
+  });
+
   it("does not enable Firebase for a project id alone", () => {
     expect(() => loadServerEnv({ GCLOUD_PROJECT: "hermes-project-209b6" })).not.toThrow();
   });

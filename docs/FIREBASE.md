@@ -75,8 +75,10 @@ does not make an unimplemented adapter available.
 For emulator development, copy `apps/server/.env.emulator.example` to
 `apps/server/.env` if no `.env` exists, then start `pnpm server:dev` in another
 terminal. It sets `FIREBASE_MODE=emulator`, project `demo-hermes`, and all three
-loopback hosts. The emulator CLI also supplies hosts/project for automated tests.
-F1 does not add Firebase authentication to the app in this mode either.
+loopback hosts. It enables `ALLOW_DEV_AUTH` so the M1 auth routes can be
+exercised with `Bearer dev-<uid>`; production Firebase and `NODE_ENV=production`
+reject that flag. The emulator CLI also supplies hosts/project for automated
+tests. F1 does not add Firebase authentication to the app in this mode.
 
 Valibot rejects unknown modes, invalid project ids or Database URLs, partial
 emulator configuration, conflicting project ids, non-loopback emulator hosts,
