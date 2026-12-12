@@ -157,19 +157,19 @@ apps/
     src/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
-      domain/        auth.ts, conversation.ts, decision.ts, matching.ts, profile.ts, social.ts, user.ts
+      domain/        auth.ts, conversation.ts, decision.ts, matching.ts, profile.ts, room.ts, social.ts, user.ts
       lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      repositories/  block-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, spark-, user-repository.ts, firebase/*
-      routes/        auth.ts, chat.ts, friends.ts, profile.ts, reports.ts, spark.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime-database, social, spark), text.ts
-      services/      auth-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ domain.ts, firebase.ts, http.ts, repositories.ts, runtime.ts, services.ts, index.ts
+      repositories/  block-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/*
+      routes/        auth.ts, chat.ts, friends.ts, profile.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
+      schemas/       *.schema.ts (auth, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime-database, room, social, spark), text.ts
+      services/      auth-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ domain.ts, firebase.ts, http.ts, repositories.ts, runtime.ts, services.ts, index.ts
     tests/
-      app/, domain/        app.test.ts, conversation.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, user.test.ts
+      app/, domain/        app.test.ts, conversation.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, room.test.ts, user.test.ts
       firebase/, lib/      auth-*.test.ts, env.test.ts, firebase*.emulator.test.ts, firebase-env.test.ts, firestore-*.test.ts, idempotency.test.ts, realtime-*.test.ts
       middleware/, schemas/, support/, types/ auth.test.ts, error.test.ts, validate.test.ts, text.test.ts, barrel.test.ts, helpers.ts, token-verifier.contract.ts
-      repositories/        decision-, message-, profile-, queue-, social-, spark-, user-repository.*
-      routes/, services/   auth, chat, decisions, profile, social, and spark routes; auth-, chat-, eligibility-, and spark-service tests
+      repositories/        decision-, message-, profile-, queue-, room-, social-, spark-, user-repository.*
+      routes/, services/   auth, chat, decisions, profile, rooms, social, and spark routes; auth-, chat-, eligibility-, room-, social-, and spark-service tests
     package.json, tsconfig.json, tsconfig.test.json
     vitest.config.ts, vitest.emulator.config.ts
     pnpm-lock.yaml, pnpm-workspace.yaml
