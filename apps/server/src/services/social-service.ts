@@ -161,6 +161,10 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
       const nowIso = deps.clock().toISOString();
       const removed = await deps.friendships.removeBetweenUsers(uid, friendId, nowIso);
 
+      if (removed !== null && deps.endCallsBetweenUsers !== undefined) {
+        await deps.endCallsBetweenUsers(uid, friendId, uid, "unfriended");
+      }
+
       if (removed !== null && deps.onEvent !== undefined) {
         const pair = toCanonicalUserPair(uid, friendId);
 
@@ -232,6 +236,10 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
           );
 
           await deps.sparks.endActiveBetweenUsers(uid, params.userId, uid, "blocked", nowIso);
+
+          if (deps.endCallsBetweenUsers !== undefined) {
+            await deps.endCallsBetweenUsers(uid, params.userId, uid, "blocked");
+          }
 
           if (deps.evictFromRooms !== undefined) {
             await deps.evictFromRooms(uid, params.userId);

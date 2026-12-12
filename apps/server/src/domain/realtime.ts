@@ -1,6 +1,6 @@
 import { isLiveSpark } from "./matching.js";
 import { isActiveRoomParticipant } from "./room.js";
-import type { DomainEvent, SparkSession, UserPresence } from "../types/domain.js";
+import type { DirectCallRecord, DomainEvent, SparkSession, UserPresence } from "../types/domain.js";
 import type { RoomWithParticipants } from "../types/repositories.js";
 
 export const DEFAULT_PRESENCE_LEASE_MS = 30_000;
@@ -32,6 +32,12 @@ export type RoomPeerSignalAuthInput = {
   toUserId: string;
 };
 
+export type CallSignalAuthInput = {
+  call: DirectCallRecord | null;
+  senderId: string;
+  toUserId: string;
+};
+
 export type RoomBroadcastSignalAuthInput = {
   room: RoomWithParticipants | null;
   senderId: string;
@@ -48,7 +54,10 @@ export type SignalAuthorizationResult =
         | "NOT_SPARK_PARTICIPANT"
         | "ROOM_NOT_FOUND"
         | "ROOM_ENDED"
-        | "NOT_ROOM_PARTICIPANT";
+        | "NOT_ROOM_PARTICIPANT"
+        | "CALL_NOT_FOUND"
+        | "CALL_NOT_ACTIVE"
+        | "NOT_CALL_PARTICIPANT";
     };
 
 export type RoomBroadcastAuthorizationResult =
@@ -111,6 +120,28 @@ export function authorizeSparkSignal(input: SparkSignalAuthInput): SignalAuthori
 
   if (!isMatchedPair) {
     return { ok: false, code: "NOT_SPARK_PARTICIPANT" };
+  }
+
+  return { ok: true };
+}
+
+export function authorizeCallSignal(input: CallSignalAuthInput): SignalAuthorizationResult {
+  const { call, senderId, toUserId } = input;
+
+  if (call === null) {
+    return { ok: false, code: "CALL_NOT_FOUND" };
+  }
+
+  if (call.state !== "accepted") {
+    return { ok: false, code: "CALL_NOT_ACTIVE" };
+  }
+
+  const isCallPair =
+    (call.callerId === senderId && call.calleeId === toUserId) ||
+    (call.callerId === toUserId && call.calleeId === senderId);
+
+  if (!isCallPair) {
+    return { ok: false, code: "NOT_CALL_PARTICIPANT" };
   }
 
   return { ok: true };
@@ -217,6 +248,16 @@ export function resolveDomainEventRecipients(event: DomainEvent): string[] {
     case "room.participant.left":
       return [...event.recipientIds];
     case "room.ended":
+      return [...event.recipientIds];
+    case "call.invited":
+      return [...event.recipientIds];
+    case "call.accepted":
+      return [...event.recipientIds];
+    case "call.declined":
+      return [...event.recipientIds];
+    case "call.missed":
+      return [...event.recipientIds];
+    case "call.ended":
       return [...event.recipientIds];
     default: {
       const exhaustive: never = event;

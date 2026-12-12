@@ -1,5 +1,6 @@
 import type {
   AuthPrincipal,
+  CallEndReason,
   BlockRecord,
   DecisionChoice,
   DomainEvent,
@@ -143,6 +144,13 @@ export type ListReportsResult =
 
 export type RoomBlockEvictor = (userA: string, userB: string) => Promise<void> | void;
 
+export type CallPairTerminator = (
+  userA: string,
+  userB: string,
+  endedBy: string,
+  reason: Extract<CallEndReason, "blocked" | "unfriended">,
+) => Promise<void> | void;
+
 export type SocialServiceDependencies = {
   users: UserRepository;
   profiles: ProfileRepository;
@@ -154,6 +162,7 @@ export type SocialServiceDependencies = {
   clock: Clock;
   idGenerator: IdGenerator;
   evictFromRooms?: RoomBlockEvictor | undefined;
+  endCallsBetweenUsers?: CallPairTerminator | undefined;
   resolvePresences?: BatchPresenceResolver | undefined;
   onEvent?: DomainEventPublisher | undefined;
 };
@@ -359,6 +368,27 @@ export type ChatService = {
   ): Promise<MarkMessagesReadResult>;
 };
 
+export type SfuTokenIssueInput = {
+  roomId: string;
+  userId: string;
+  role: RoomParticipantRole;
+  ttlSeconds?: number | undefined;
+};
+
+export type SfuTokenGrant = {
+  token: string;
+  expiresAt: string;
+  ttlSeconds: number;
+  provider: string;
+  verifiable: boolean;
+};
+
+export type SfuTokenIssuer = {
+  readonly provider: string;
+  readonly verifiable: boolean;
+  issueRoomToken(input: SfuTokenIssueInput): Promise<SfuTokenGrant>;
+};
+
 export type RoomFailureReason =
   | "ACCOUNT_SUSPENDED"
   | "AGE_VERIFICATION_REQUIRED"
@@ -367,7 +397,8 @@ export type RoomFailureReason =
   | "ROOM_FULL"
   | "NOT_ROOM_PARTICIPANT"
   | "NOT_ROOM_OWNER"
-  | "ROOM_BLOCKED_CONFLICT";
+  | "ROOM_BLOCKED_CONFLICT"
+  | "SFU_NOT_CONFIGURED";
 
 export type RoomParticipantView = {
   userId: string;
@@ -413,6 +444,10 @@ export type EndRoomResult =
   | { ok: true; room: RoomDetails }
   | { ok: false; reason: RoomFailureReason };
 
+export type IssueRoomSfuTokenResult =
+  | { ok: true; grant: SfuTokenGrant }
+  | { ok: false; reason: RoomFailureReason };
+
 export type RoomServiceDependencies = {
   users: UserRepository;
   profiles: ProfileRepository;
@@ -420,6 +455,7 @@ export type RoomServiceDependencies = {
   rooms: RoomRepository;
   clock: Clock;
   idGenerator: IdGenerator;
+  sfuTokenIssuer?: SfuTokenIssuer | null | undefined;
   onEvent?: DomainEventPublisher | undefined;
 };
 
@@ -433,5 +469,6 @@ export type RoomService = {
   joinRoom(principal: AuthPrincipal, roomId: string): Promise<JoinRoomResult>;
   leaveRoom(principal: AuthPrincipal, roomId: string): Promise<LeaveRoomResult>;
   endRoom(principal: AuthPrincipal, roomId: string): Promise<EndRoomResult>;
+  issueSfuToken(principal: AuthPrincipal, roomId: string): Promise<IssueRoomSfuTokenResult>;
   evictBlockedPair(blockerId: string, blockedUserId: string): Promise<void>;
 };

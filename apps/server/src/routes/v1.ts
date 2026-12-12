@@ -1,6 +1,7 @@
 import { type AppMiddleware, type AppRouter, appFactory } from "../context/app-context.js";
 import type { V1RouterServices } from "../types/http.js";
 import { createAuthRoutes } from "./auth.js";
+import { createCallRoutes } from "./calls.js";
 import { createChatRoutes } from "./chat.js";
 import { createFriendsRoutes } from "./friends.js";
 import { createProfileRoutes } from "./profile.js";
@@ -30,6 +31,10 @@ export function createV1Router(
   api.route("/reports", createReportRoutes(services.social));
   api.route("/conversations", createChatRoutes(services.chat));
   api.route("/rooms", createRoomRoutes(services.rooms));
+
+  if (services.calls !== undefined) {
+    api.route("/calls", createCallRoutes(services.calls));
+  }
 
   v1.route("/", api);
 

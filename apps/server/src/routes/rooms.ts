@@ -38,6 +38,12 @@ export function toRoomAppError(reason: RoomFailureReason): AppError {
         "ROOM_BLOCKED_CONFLICT",
         "Không thể tham gia phòng vì có xung đột chặn với một thành viên trong phòng.",
       );
+    case "SFU_NOT_CONFIGURED":
+      return appError(
+        503,
+        "SFU_NOT_CONFIGURED",
+        "Dịch vụ truyền phát âm thanh và video nhóm chưa được cấu hình.",
+      );
     default: {
       const exhaustive: never = reason;
       throw new Error(`Unhandled room failure reason: ${String(exhaustive)}`);
@@ -115,6 +121,17 @@ export function createRoomRoutes(roomService: RoomService): AppRouter {
     }
 
     return c.json({ room: result.room });
+  });
+
+  router.post("/:roomId/sfu-token", async (c) => {
+    const params = parseParams(c, RoomIdParamsSchema);
+    const result = await roomService.issueSfuToken(getAuth(c), params.roomId);
+
+    if (!result.ok) {
+      throw toRoomAppError(result.reason);
+    }
+
+    return c.json({ grant: result.grant });
   });
 
   return router;

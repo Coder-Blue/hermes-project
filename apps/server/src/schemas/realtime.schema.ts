@@ -6,7 +6,7 @@ export const MAX_WS_FRAME_BYTES = 32_768;
 export const MAX_SDP_LENGTH = 16_384;
 export const MAX_ICE_CANDIDATE_LENGTH = 2_048;
 
-export const SIGNAL_TARGET_TYPES = ["spark", "room"] as const;
+export const SIGNAL_TARGET_TYPES = ["spark", "room", "call"] as const;
 
 export const ROOM_SIGNAL_KINDS = [
   "mute",

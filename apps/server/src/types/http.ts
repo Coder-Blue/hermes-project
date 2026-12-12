@@ -1,8 +1,10 @@
 import type { Context, Hono, MiddlewareHandler } from "hono";
+import type { CallService } from "./call-services.js";
 import type { AuthPrincipal, IdGenerator, TokenVerifier } from "./domain.js";
 import type { RealtimeHub } from "./realtime.js";
 import type {
   BlockRepository,
+  CallRepository,
   ConversationRepository,
   DecisionRepository,
   FriendshipRepository,
@@ -14,18 +16,20 @@ import type {
   SparkRepository,
   UserRepository,
 } from "./repositories.js";
+import type { Clock, EnvSource, IdempotencyStore } from "./runtime.js";
 import type {
   AuthService,
   BlockChecker,
+  CallPairTerminator,
   ChatService,
   DomainEventPublisher,
   ProfileService,
   RoomBlockEvictor,
   RoomService,
+  SfuTokenIssuer,
   SocialService,
   SparkService,
 } from "./services.js";
-import type { Clock, EnvSource, IdempotencyStore } from "./runtime.js";
 
 export type AppVariables = {
   requestId: string;
@@ -59,14 +63,18 @@ export type AppDependencies = {
   messageRepository?: MessageRepository;
   reportRepository?: ReportRepository;
   roomRepository?: RoomRepository;
+  callRepository?: CallRepository;
+  sfuTokenIssuer?: SfuTokenIssuer | null;
   realtimeHub?: RealtimeHub;
   presenceLeaseMs?: number;
   idleTimeoutMs?: number;
+  callRingTimeoutSeconds?: number;
   idempotencyStore?: IdempotencyStore;
   clock?: Clock;
   idGenerator?: IdGenerator;
   isBlocked?: BlockChecker;
   evictFromRooms?: RoomBlockEvictor;
+  endCallsBetweenUsers?: CallPairTerminator;
   onEvent?: DomainEventPublisher;
 };
 
@@ -77,4 +85,5 @@ export type V1RouterServices = {
   social: SocialService;
   chat: ChatService;
   rooms: RoomService;
+  calls?: CallService | undefined;
 };

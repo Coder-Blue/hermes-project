@@ -7,7 +7,9 @@ import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { requestIdMiddleware } from "./middleware/request-id.js";
 import { createRealtimeHub } from "./realtime/hub.js";
+import { createDevSfuTokenIssuer } from "./realtime/sfu.js";
 import { createInMemoryBlockRepository } from "./repositories/block-repository.js";
+import { createInMemoryCallRepository } from "./repositories/call-repository.js";
 import { createInMemoryConversationRepository } from "./repositories/conversation-repository.js";
 import { createInMemoryDecisionRepository } from "./repositories/decision-repository.js";
 import { createInMemoryFriendshipRepository } from "./repositories/friendship-repository.js";
@@ -21,6 +23,7 @@ import { createInMemoryUserRepository } from "./repositories/user-repository.js"
 import { createRealtimeRoutes } from "./routes/realtime.js";
 import { createV1Router } from "./routes/v1.js";
 import { createAuthService } from "./services/auth-service.js";
+import { createCallService } from "./services/call-service.js";
 import { createChatService } from "./services/chat-service.js";
 import { createProfileService } from "./services/profile-service.js";
 import { createRoomService } from "./services/room-service.js";
@@ -55,9 +58,17 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   const messageRepository = deps.messageRepository ?? createInMemoryMessageRepository();
   const reportRepository = deps.reportRepository ?? createInMemoryReportRepository();
   const roomRepository = deps.roomRepository ?? createInMemoryRoomRepository();
+  const callRepository = deps.callRepository ?? createInMemoryCallRepository();
   const clock = deps.clock ?? systemClock;
   const idGenerator = deps.idGenerator ?? (() => randomUUID());
   const idempotencyStore = deps.idempotencyStore ?? createIdempotencyStore({ clock });
+
+  const sfuTokenIssuer =
+    deps.sfuTokenIssuer !== undefined
+      ? deps.sfuTokenIssuer
+      : env.allowDevAuth
+        ? createDevSfuTokenIssuer({ clock })
+        : null;
 
   const realtimeHub =
     deps.realtimeHub ??
@@ -66,6 +77,7 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
       queue: queueRepository,
       sparks: sparkRepository,
       rooms: roomRepository,
+      calls: callRepository,
       friendships: friendshipRepository,
       blocks: blockRepository,
       clock,
@@ -114,6 +126,19 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
     rooms: roomRepository,
     clock,
     idGenerator,
+    sfuTokenIssuer,
+    onEvent: publishDomainEvent,
+  });
+
+  const callService = createCallService({
+    users: userRepository,
+    friendships: friendshipRepository,
+    blocks: blockRepository,
+    calls: callRepository,
+    idempotency: idempotencyStore,
+    clock,
+    idGenerator,
+    ringTimeoutSeconds: deps.callRingTimeoutSeconds ?? env.callRingTimeoutSeconds,
     onEvent: publishDomainEvent,
   });
 
@@ -132,6 +157,13 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
 
       if (deps.evictFromRooms !== undefined) {
         await deps.evictFromRooms(userA, userB);
+      }
+    },
+    async endCallsBetweenUsers(userA, userB, endedBy, reason) {
+      await callService.endActiveBetweenUsers(userA, userB, endedBy, reason);
+
+      if (deps.endCallsBetweenUsers !== undefined) {
+        await deps.endCallsBetweenUsers(userA, userB, endedBy, reason);
       }
     },
     resolvePresences(userIds) {
@@ -184,6 +216,7 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
       social: socialService,
       chat: chatService,
       rooms: roomService,
+      calls: callService,
     }),
   );
 

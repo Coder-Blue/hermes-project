@@ -1,7 +1,10 @@
 import type {
   BlockRecord,
+  CallEndReason,
+  CallState,
   ConnectDecisionRecord,
   ConversationRecord,
+  DirectCallRecord,
   FriendshipRecord,
   MessageCursor,
   MessageRecord,
@@ -206,4 +209,37 @@ export type RoomRepository = {
     reason?: Extract<RoomLeaveReason, "left" | "blocked">,
   ): Promise<LeaveRoomRepoResult>;
   endRoom(roomId: string, actorId: string, endedAt: string): Promise<EndRoomRepoResult>;
+};
+
+export type CreateCallRepoResult =
+  | { ok: true; call: DirectCallRecord }
+  | { ok: false; reason: "CALLER_BUSY" | "CALLEE_BUSY" | "ALREADY_EXISTS" };
+
+export type TransitionCallRepoParams = {
+  callId: string;
+  expectedStates: readonly CallState[];
+  nextState: CallState;
+  acceptedAt?: string | null | undefined;
+  endedAt?: string | null | undefined;
+  endedBy?: string | null | undefined;
+  endReason?: CallEndReason | null | undefined;
+};
+
+export type TransitionCallRepoResult =
+  | { ok: true; call: DirectCallRecord }
+  | { ok: false; reason: "CALL_NOT_FOUND" | "INVALID_STATE" };
+
+export type CallRepository = {
+  findById(callId: string): Promise<DirectCallRecord | null>;
+  findActiveByUserId(userId: string): Promise<DirectCallRecord | null>;
+  listRingingExpiredBefore(nowIso: string): Promise<DirectCallRecord[]>;
+  create(call: DirectCallRecord): Promise<CreateCallRepoResult>;
+  transitionState(params: TransitionCallRepoParams): Promise<TransitionCallRepoResult>;
+  endActiveBetweenUsers(
+    userA: string,
+    userB: string,
+    endedBy: string,
+    endReason: Extract<CallEndReason, "blocked" | "unfriended">,
+    endedAt: string,
+  ): Promise<DirectCallRecord | null>;
 };

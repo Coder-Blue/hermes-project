@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { DEFAULT_CALL_RING_TIMEOUT_SECONDS } from "../domain/call.js";
 import { DEFAULT_DECISION_WINDOW_SECONDS } from "../domain/decision.js";
 import { ServerEnvSchema } from "../schemas/env.schema.js";
 import type { EnvSource, ServerEnv } from "../types/runtime.js";
@@ -6,7 +7,7 @@ import { validateFirebaseEnv } from "./firebase-env.js";
 
 export type { EnvSource, ServerEnv };
 
-export { DEFAULT_DECISION_WINDOW_SECONDS };
+export { DEFAULT_CALL_RING_TIMEOUT_SECONDS, DEFAULT_DECISION_WINDOW_SECONDS };
 
 export function loadServerEnv(source: EnvSource): ServerEnv {
   const parsed = v.parse(ServerEnvSchema, source);
@@ -22,5 +23,6 @@ export function loadServerEnv(source: EnvSource): ServerEnv {
     nodeEnv: parsed.NODE_ENV,
     allowDevAuth,
     decisionWindowSeconds: parsed.DECISION_WINDOW_SECONDS ?? DEFAULT_DECISION_WINDOW_SECONDS,
+    callRingTimeoutSeconds: parsed.CALL_RING_TIMEOUT_SECONDS ?? DEFAULT_CALL_RING_TIMEOUT_SECONDS,
   };
 }
