@@ -329,6 +329,7 @@ P-17 remains open for room and conversation persistence.
 F6 follow-up: the friendship, block, conversation, and report physical schemas
 live in `src/schemas/firestore-social.schema.ts` and map explicitly to the domain
 records. F7 adds shared message storage schemas; P-17 remains open for room persistence.
+F7 review follow-up: the message SDK types and `FirestoreMessageDocument` surface through `src/types/firebase.ts` and the barrel, and the Firestore query reuses `MessageCursorSchema`.
 
 ### P-18 File structure
 

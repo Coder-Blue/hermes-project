@@ -21,14 +21,15 @@ The repository is an initial scaffold:
   file and emoji checks, lint workflows, and server/emulator CI tests.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
-F1 provides emulators/rules. F2 Auth, F3 Firestore user/profile, and F4 Realtime
-Database queue/presence and F5-F7 Firestore adapters sit behind ports; see `docs/FIREBASE-CHAT.md`.
-Staging access is verified; automatic composition and smoke runs remain pending.
+F1 provides emulators/rules. F2 Auth, F3 Firestore user/profile, F4 Realtime
+Database queue/presence, and F5-F7 Firestore adapters sit behind ports; see
+`docs/FIREBASE-CHAT.md`. Staging access is verified; automatic composition and
+smoke runs remain pending.
 
-F2 Auth, F3 Firestore, F4 Realtime Database, M3 queue/matching, M4 social rules,
-and M5 chat stay behind ports until composition switches. WebRTC signaling and
-realtime chat transport remain absent. The client screens are demo UI over local
-validation; planned paths below remain contracts, not existing code.
+F2-F7 Firebase adapters, M3 queue/matching, M4 social rules, and M5 chat stay
+behind ports until composition switches. WebRTC signaling and realtime chat
+transport remain absent. The client screens are demo UI over local validation;
+planned paths below remain contracts, not existing code.
 
 ## Runtime shape
 
@@ -160,7 +161,7 @@ apps/
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
       repositories/  block-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, spark-, user-repository.ts, firebase/*
       routes/        auth.ts, chat.ts, friends.ts, profile.ts, reports.ts, spark.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, chat, env, firebase-auth, firebase-env, firestore, firestore-social, firestore-spark, idempotency, profile, realtime-database, social, spark), text.ts
+      schemas/       *.schema.ts (auth, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime-database, social, spark), text.ts
       services/      auth-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ domain.ts, firebase.ts, http.ts, repositories.ts, runtime.ts, services.ts, index.ts
     tests/
       app/, domain/        app.test.ts, conversation.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, user.test.ts
@@ -281,7 +282,7 @@ frame with Valibot and authorize it against the user, Spark session, or Room.
 ### `src/context/`, `src/schemas/`, and `src/lib/`
 
 `context/` owns typed Hono env, context, middleware/router aliases, factory, and
-accessors. `schemas/` owns Valibot schemas and shared text validation; `lib/` owns config, logs, and errors; `types/` re-exports the public server contracts while declarations stay colocated by layer.
+accessors. `schemas/` owns Valibot schemas and shared text validation; `lib/` owns config, logs, and errors; `types/` owns the public server contracts except Valibot-inferred document types, which stay with their schemas.
 
 ## Client layers
 

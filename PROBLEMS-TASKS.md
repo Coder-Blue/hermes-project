@@ -386,7 +386,7 @@ the `friend.removed` event still fires.
 - [x] Test equal timestamps and page boundaries.
 
 Handoff: Carliouz wires F7 and reruns M5; P-30 batching needs a shared port.
-Evidence and limits: `docs/verification/firebase-chat-f7.md`, `docs/FIREBASE-CHAT.md`.
+Evidence and limits: `docs/verification/firebase-chat-f7.md`, `docs/verification/pr-44-f7.md`, `docs/FIREBASE-CHAT.md`.
 
 ### F8: rooms, participants, calls
 

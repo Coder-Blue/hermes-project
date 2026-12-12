@@ -22,10 +22,12 @@ and the invariant that a read receipt implies a delivery receipt. Mapping
 projects only public message fields; corrupt records return a safe
 `INVALID_STORED_DATA` error without including message contents.
 
-`src/types/firebase-chat.ts` describes the small SDK surface used by the
-adapter, following the F5/F6 adapter pattern. Actual SDK clients and unit
+`src/types/firebase.ts` describes the small SDK surface used by the
+adapter, following the F5/F6 pattern. Actual SDK clients and unit
 fixtures both satisfy it without casts. Reference types are inferred from
 `doc`; `NoInfer` prevents SDK overloads for reads from widening that type.
+The chat surface is re-exported from the adapter and from the public types
+barrel, like the Spark, decision, and social adapters.
 
 ## Atomic writes and receipts
 
@@ -81,6 +83,10 @@ Carliouz owns the remaining server integration:
    if closing P-30. Its current per-conversation `blocks.isBlocked` calls cannot
    be eliminated inside the message adapter. Firestore does not join the
    conversations and blocks collections. This optimization remains open.
+4. The M5 service still calls `conversations.touchLastMessage` after
+   `messages.create`. The F7 adapter already advances `last_message_at` in the
+   message transaction, so that second transaction is a no-op; composition may
+   drop it later without changing behavior.
 
 F8 requires the M6 room and M8 call ports/contracts, which are not yet merged
 at this base. F7 adds no public API hosting, media behavior, production writes,
