@@ -4,7 +4,9 @@ import type {
   ApplyDeliveryOutcome,
   ApplyReadOutcome,
   AuthPrincipal,
+  FirestoreMessageDocument,
   FirestoreSparkDocument,
+  MessageFirestoreClient,
   QueueRepository,
   SparkService,
   UserRecord,
@@ -17,6 +19,8 @@ export type ServerTypeSurface = [
   SparkService,
   UserRecord,
   FirestoreSparkDocument,
+  FirestoreMessageDocument,
+  MessageFirestoreClient,
   ApplyDeliveryOutcome,
   ApplyReadOutcome,
 ];

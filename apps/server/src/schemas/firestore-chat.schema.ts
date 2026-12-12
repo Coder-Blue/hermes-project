@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { MAX_MESSAGE_PAGE_LIMIT } from "../domain/conversation.js";
+import { MAX_MESSAGE_PAGE_LIMIT, MessageCursorSchema } from "../domain/conversation.js";
 import { SendMessageBodySchema } from "./chat.schema.js";
 import { FirestoreSocialIdSchema } from "./firestore-social.schema.js";
 import { FirestoreUserIdSchema } from "./firestore.schema.js";
@@ -20,7 +20,7 @@ export const FirestoreMessageDocumentSchema = v.pipe(
 
 export const FirestoreMessageQuerySchema = v.object({
   limit: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_MESSAGE_PAGE_LIMIT)),
-  cursor: v.optional(v.object({ sentAt: TimestampSchema, messageId: FirestoreSocialIdSchema })),
+  cursor: v.optional(MessageCursorSchema),
 });
 
 export const FirestoreMessageReceiptSchema = v.object({

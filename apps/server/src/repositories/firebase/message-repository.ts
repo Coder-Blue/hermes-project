@@ -12,14 +12,17 @@ import {
   FirestoreMessageReceiptSchema,
 } from "../../schemas/firestore-chat.schema.js";
 import type { MessageRecord } from "../../types/domain.js";
-import type {
-  MessageFirestoreClient,
-  MessageFirestoreDocRefLike,
-} from "../../types/firebase-chat.js";
+import type { MessageFirestoreClient, MessageFirestoreDocRefLike } from "../../types/firebase.js";
 import type { MarkMessagesReceiptResult, MessageRepository } from "../message-repository.js";
 import { withFirestoreBoundary } from "./firestore-boundary.js";
 import { decodeMessage, encodeMessage, validateMessageId } from "./message-documents.js";
 import { decodeConversation, validateConversationId } from "./social-documents.js";
+
+export type {
+  MessageFirestoreClient,
+  MessageFirestoreDocRefLike,
+  MessageFirestoreQueryLike,
+} from "../../types/firebase.js";
 
 function collectionPath(rawConversationId: string): string {
   return `conversations/${validateConversationId(rawConversationId)}/messages`;

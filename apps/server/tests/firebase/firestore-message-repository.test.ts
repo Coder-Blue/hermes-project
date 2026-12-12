@@ -1,15 +1,15 @@
 import { FieldPath } from "firebase-admin/firestore";
 import { describe, expect, it, vi } from "vitest";
 import { decodeMessageCursor } from "../../src/domain/conversation.js";
-import { createFirestoreMessageRepository } from "../../src/repositories/firebase/message-repository.js";
+import {
+  createFirestoreMessageRepository,
+  type MessageFirestoreClient,
+  type MessageFirestoreQueryLike,
+} from "../../src/repositories/firebase/message-repository.js";
 import { encodeConversation } from "../../src/repositories/firebase/social-documents.js";
 import type { FirestoreMessageDocument } from "../../src/schemas/firestore-chat.schema.js";
 import type { FirestoreConversationDocument } from "../../src/schemas/firestore-social.schema.js";
 import type { MessageRecord } from "../../src/types/domain.js";
-import type {
-  MessageFirestoreClient,
-  MessageFirestoreQueryLike,
-} from "../../src/types/firebase-chat.js";
 
 const at = "2026-06-01T10:00:00.000Z";
 const later = "2026-06-01T10:01:00.000Z";
@@ -250,5 +250,20 @@ describe("Firestore message repository requests and transactions", () => {
       items: [],
       nextCursor: null,
     });
+  });
+
+  it("accepts any cursor value the shared message contract allows", async () => {
+    const f = fixture();
+    f.seedParent();
+    f.setPage();
+
+    const page = await f.repo.listByConversation({
+      conversationId,
+      limit: 2,
+      cursor: { sentAt: at, messageId: "boundary/older" },
+    });
+
+    expect(page).toEqual({ items: [], nextCursor: null });
+    expect(f.query.startAfter).toHaveBeenCalledWith(at, "boundary/older");
   });
 });
