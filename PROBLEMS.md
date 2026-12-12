@@ -390,10 +390,16 @@ M5 follow-up: `domain/conversation.ts` and `message-repository.ts` use a
 strictly validated base64url cursor over `(sentAt, messageId)` ordered
 descending without skipping equal timestamps. F7 owns the Firestore index.
 
-M6 follow-up: `domain/room.ts` and `room-repository.ts` clamp room capacity
-with `Math.min(room.maxParticipants, MAX_ROOM_PARTICIPANTS)` and reject the 6th
-participant with `ROOM_FULL`. P-20 is closed for M6; F8 owns the Firestore
-transaction.
+M6 follow-up: `domain/room.ts` and `room-repository.ts` clamp positive room
+capacity between `MIN_ROOM_PARTICIPANTS` (3) and `MAX_ROOM_PARTICIPANTS` (5) and
+reject the 6th participant with `ROOM_FULL`. Non-positive or non-finite stored
+values resolve to `0` and accept no joins. P-20 is closed for M6; F8 owns the
+Firestore transaction.
+
+M6 review follow-up: the in-memory adapter demotes an `active` room to `created`
+when fewer than three active participants remain, and `getRoom` authorizes only
+active participants, so a blocked or departed member cannot keep reading the
+participant list.
 
 ### P-21 Age data
 
@@ -455,8 +461,8 @@ closed for M1; the Firestore adapter remains the open handoff.
 | 8   | Friend message and direct call                              | Partial, in-memory          | Carliouz M5, M8          |
 | 9   | Block prevents matching and messaging immediately           | Partial, in-memory          | Carliouz M4 + iamzyzy F6 |
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
-| 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | Partial, in-memory          | Carliouz M6 + iamzyzy F8 |
-| 12  | Block removes the blocked person from a Room immediately    | Partial, one direction only | Carliouz M4, M6          |
+| 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8         |
+| 12  | Block removes the blocked person from a Room immediately    | M6 in-memory, F8 storage pending | iamzyzy F8         |
 | 13  | Request-level tests for every transition                    | 15 tests for twelve areas   | All slices               |
 
 Rows 2 and 4 require the Windows client, WebView2, WebRTC, and SFU/TURN tracks,

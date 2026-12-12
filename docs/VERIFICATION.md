@@ -1,6 +1,6 @@
 # Verification Record
 
-Latest server cleanup: `docs/verification/server-cleanup.md`; M5: `docs/verification/pr-43-m5.md`; F7: `docs/verification/firebase-chat-f7.md`; F6: `docs/verification/firebase-social-f6.md`; F5: `docs/verification/firebase-spark-f5.md`; M4: `docs/verification/pr-39-m4.md`; F4: `docs/verification/firebase-queue-f4.md`; F3: `docs/verification/firebase-persistence-f3.md`; F2 Auth: `docs/verification/firebase-auth-current.md`; M3: `docs/verification/pr-36-m3.md`; context/schema: `docs/verification/context-schemas-refactor.md`; M2: `docs/verification/pr-31-profile.md`.
+Latest server cleanup: `docs/verification/server-cleanup.md`; M6: `docs/verification/pr-45-m6.md`; F7: `docs/verification/firebase-chat-f7.md`; M5: `docs/verification/pr-43-m5.md`; F6: `docs/verification/firebase-social-f6.md`; F5: `docs/verification/firebase-spark-f5.md`; M4: `docs/verification/pr-39-m4.md`; F4: `docs/verification/firebase-queue-f4.md`; F3: `docs/verification/firebase-persistence-f3.md`; F2 Auth: `docs/verification/firebase-auth-current.md`; M3: `docs/verification/pr-36-m3.md`; context/schema: `docs/verification/context-schemas-refactor.md`; M2: `docs/verification/pr-31-profile.md`.
 Latest test layout and CI split: `docs/verification/pr-28-test-layout.md`.
 Latest shared-branch review: `docs/verification/pr-28-review.md`.
 F1 integration evidence: `docs/verification/firebase-shared-branch.md`.
