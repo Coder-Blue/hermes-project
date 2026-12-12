@@ -204,4 +204,179 @@ describe("rooms routes lifecycle and capacity", () => {
 
     expect(joinEndedBody.error.code).toBe("ROOM_ENDED");
   });
+
+  it("keeps a two-person room created, activates at three, and demotes after a leave", async () => {
+    const users = createInMemoryUserRepository([
+      makeVerifiedUser("u1", "Owner"),
+      makeVerifiedUser("u2", "Second"),
+      makeVerifiedUser("u3", "Third"),
+    ]);
+
+    const app = createTestApp({
+      userRepository: users,
+      roomRepository: createInMemoryRoomRepository(),
+      clock: () => new Date("2026-12-12T10:00:00.000Z"),
+      idGenerator: () => "room-three",
+    });
+
+    await app.request("/api/v1/rooms", {
+      method: "POST",
+      headers: {
+        ...authHeaders("dev-u1"),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({}),
+    });
+
+    await app.request("/api/v1/rooms/room-three/join", {
+      method: "POST",
+      headers: authHeaders("dev-u2"),
+    });
+
+    const twoPeople = await app.request("/api/v1/rooms/room-three", {
+      headers: authHeaders("dev-u1"),
+    });
+
+    // SAFETY: 200 response returns the current room details payload.
+    const twoPeopleBody = (await twoPeople.json()) as {
+      room: { state: string; participantCount: number };
+    };
+
+    expect(twoPeopleBody.room.state).toBe("created");
+    expect(twoPeopleBody.room.participantCount).toBe(2);
+
+    await app.request("/api/v1/rooms/room-three/join", {
+      method: "POST",
+      headers: authHeaders("dev-u3"),
+    });
+
+    const threePeople = await app.request("/api/v1/rooms/room-three", {
+      headers: authHeaders("dev-u1"),
+    });
+
+    // SAFETY: 200 response returns the current room details payload.
+    const threePeopleBody = (await threePeople.json()) as { room: { state: string } };
+
+    expect(threePeopleBody.room.state).toBe("active");
+
+    const leaveRes = await app.request("/api/v1/rooms/room-three/leave", {
+      method: "POST",
+      headers: authHeaders("dev-u3"),
+    });
+
+    expect(leaveRes.status).toBe(200);
+
+    const backToCreated = await app.request("/api/v1/rooms/room-three", {
+      headers: authHeaders("dev-u1"),
+    });
+
+    // SAFETY: 200 response returns the current room details payload.
+    const backToCreatedBody = (await backToCreated.json()) as {
+      room: { state: string; participantCount: number };
+    };
+
+    expect(backToCreatedBody.room.state).toBe("created");
+    expect(backToCreatedBody.room.participantCount).toBe(2);
+
+    const leftMemberRead = await app.request("/api/v1/rooms/room-three", {
+      headers: authHeaders("dev-u3"),
+    });
+
+    expect(leftMemberRead.status).toBe(403);
+
+    // SAFETY: 403 response returns the standard error envelope.
+    const leftMemberBody = (await leftMemberRead.json()) as { error: { code: string } };
+
+    expect(leftMemberBody.error.code).toBe("NOT_ROOM_PARTICIPANT");
+  });
+
+  it("rejects a two-person capacity and maps missing or non-member refusals", async () => {
+    const users = createInMemoryUserRepository([
+      makeVerifiedUser("u1", "Owner"),
+      makeVerifiedUser("u-outsider", "Outsider"),
+      {
+        ...makeVerifiedUser("u-unverified", "New"),
+        birthDate: null,
+      },
+    ]);
+
+    const app = createTestApp({
+      userRepository: users,
+      roomRepository: createInMemoryRoomRepository(),
+      clock: () => new Date("2026-12-12T10:00:00.000Z"),
+      idGenerator: () => "room-refusals",
+    });
+
+    const tooSmall = await app.request("/api/v1/rooms", {
+      method: "POST",
+      headers: {
+        ...authHeaders("dev-u1"),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ maxParticipants: 2 }),
+    });
+
+    expect(tooSmall.status).toBe(400);
+
+    // SAFETY: 400 response returns the standard error envelope.
+    const tooSmallBody = (await tooSmall.json()) as { error: { code: string } };
+
+    expect(tooSmallBody.error.code).toBe("VALIDATION_ERROR");
+
+    const unverifiedCreate = await app.request("/api/v1/rooms", {
+      method: "POST",
+      headers: {
+        ...authHeaders("dev-u-unverified"),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({}),
+    });
+
+    expect(unverifiedCreate.status).toBe(403);
+
+    // SAFETY: 403 response returns the standard error envelope.
+    const unverifiedBody = (await unverifiedCreate.json()) as { error: { code: string } };
+
+    expect(unverifiedBody.error.code).toBe("AGE_VERIFICATION_REQUIRED");
+
+    await app.request("/api/v1/rooms", {
+      method: "POST",
+      headers: {
+        ...authHeaders("dev-u1"),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({}),
+    });
+
+    for (const [method, path] of [
+      ["GET", "/api/v1/rooms/missing"],
+      ["POST", "/api/v1/rooms/missing/join"],
+      ["POST", "/api/v1/rooms/missing/leave"],
+      ["POST", "/api/v1/rooms/missing/end"],
+    ] as const) {
+      const response = await app.request(path, {
+        method,
+        headers: authHeaders("dev-u1"),
+      });
+
+      expect(response.status).toBe(404);
+
+      // SAFETY: 404 response returns the standard error envelope.
+      const body = (await response.json()) as { error: { code: string } };
+
+      expect(body.error.code).toBe("ROOM_NOT_FOUND");
+    }
+
+    const outsiderLeave = await app.request("/api/v1/rooms/room-refusals/leave", {
+      method: "POST",
+      headers: authHeaders("dev-u-outsider"),
+    });
+
+    expect(outsiderLeave.status).toBe(403);
+
+    // SAFETY: 403 response returns the standard error envelope.
+    const outsiderLeaveBody = (await outsiderLeave.json()) as { error: { code: string } };
+
+    expect(outsiderLeaveBody.error.code).toBe("NOT_ROOM_PARTICIPANT");
+  });
 });

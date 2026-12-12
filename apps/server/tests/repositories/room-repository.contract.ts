@@ -32,7 +32,7 @@ export function defineRoomRepositoryContractTests(
   createRepo: () => RoomRepository | Promise<RoomRepository>,
 ): void {
   describe(`${label} RoomRepository contract`, () => {
-    it("creates a room, transitions to active at 2 participants, and rejects the 6th", async () => {
+    it("creates a room, transitions to active at 3 participants, and rejects the 6th", async () => {
       const repo = await createRepo();
 
       const created = await repo.create(
@@ -48,11 +48,17 @@ export function defineRoomRepositoryContractTests(
       expect(second.ok).toBe(true);
 
       if (second.ok) {
-        expect(second.room.state).toBe("active");
+        expect(second.room.state).toBe("created");
         expect(second.alreadyJoined).toBe(false);
       }
 
-      await repo.joinParticipant("r-1", "u-3", "2026-12-12T10:02:00.000Z");
+      const third = await repo.joinParticipant("r-1", "u-3", "2026-12-12T10:02:00.000Z");
+      expect(third.ok).toBe(true);
+
+      if (third.ok) {
+        expect(third.room.state).toBe("active");
+      }
+
       await repo.joinParticipant("r-1", "u-4", "2026-12-12T10:03:00.000Z");
       const fifth = await repo.joinParticipant("r-1", "u-5", "2026-12-12T10:04:00.000Z");
       expect(fifth.ok).toBe(true);
@@ -73,10 +79,17 @@ export function defineRoomRepositoryContractTests(
       if (ownerLeaves.ok) {
         expect(ownerLeaves.nextOwnerId).toBe("u-2");
         expect(ownerLeaves.room.ownerId).toBe("u-2");
+        expect(ownerLeaves.room.state).toBe("created");
         expect(ownerLeaves.participants.find((p) => p.userId === "u-2")?.role).toBe("owner");
       }
 
-      await repo.leaveParticipant("r-2", "u-2", "2026-12-12T10:04:00.000Z");
+      const memberLeaves = await repo.leaveParticipant("r-2", "u-2", "2026-12-12T10:04:00.000Z");
+      expect(memberLeaves.ok).toBe(true);
+
+      if (memberLeaves.ok) {
+        expect(memberLeaves.room.state).toBe("created");
+      }
+
       const lastLeaves = await repo.leaveParticipant("r-2", "u-3", "2026-12-12T10:05:00.000Z");
       expect(lastLeaves.ok).toBe(true);
 

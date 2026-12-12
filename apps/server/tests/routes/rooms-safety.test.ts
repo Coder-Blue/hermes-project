@@ -94,6 +94,17 @@ describe("rooms safety, block eviction, and access control", () => {
     expect(roomBody.room.participantCount).toBe(2);
     expect(roomBody.room.participants.map((p) => p.userId)).toEqual(["u1", "u3"]);
 
+    const blockedRead = await app.request("/api/v1/rooms/room-safety-1", {
+      headers: authHeaders("dev-u2"),
+    });
+
+    expect(blockedRead.status).toBe(403);
+
+    // SAFETY: 403 response returns the standard error envelope.
+    const blockedReadBody = (await blockedRead.json()) as { error: { code: string } };
+
+    expect(blockedReadBody.error.code).toBe("NOT_ROOM_PARTICIPANT");
+
     const evictionEvent = events.find(
       (event) => event.type === "room.participant.left" && event.reason === "blocked",
     );

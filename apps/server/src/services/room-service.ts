@@ -169,7 +169,9 @@ export function createRoomService(deps: RoomServiceDependencies): RoomService {
         return { ok: false, reason: "ROOM_NOT_FOUND" };
       }
 
-      const isParticipant = found.participants.some((participant) => participant.userId === uid);
+      const isParticipant = found.participants.some(
+        (participant) => isActiveRoomParticipant(participant) && participant.userId === uid,
+      );
 
       if (!isParticipant) {
         return { ok: false, reason: "NOT_ROOM_PARTICIPANT" };

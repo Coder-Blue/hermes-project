@@ -25,8 +25,14 @@ export const RoomTitleSchema = v.pipe(
 export const RoomMaxParticipantsSchema = v.pipe(
   v.number("Số lượng thành viên tối đa phải là số."),
   v.integer("Số lượng thành viên tối đa phải là số nguyên."),
-  v.minValue(MIN_ROOM_PARTICIPANTS, "Phòng phải cho phép ít nhất 2 thành viên."),
-  v.maxValue(MAX_ROOM_PARTICIPANTS, "Phòng chỉ cho phép tối đa 5 thành viên."),
+  v.minValue(
+    MIN_ROOM_PARTICIPANTS,
+    `Phòng phải cho phép ít nhất ${MIN_ROOM_PARTICIPANTS} thành viên.`,
+  ),
+  v.maxValue(
+    MAX_ROOM_PARTICIPANTS,
+    `Phòng chỉ cho phép tối đa ${MAX_ROOM_PARTICIPANTS} thành viên.`,
+  ),
 );
 
 export const CreateRoomBodySchema = v.strictObject({

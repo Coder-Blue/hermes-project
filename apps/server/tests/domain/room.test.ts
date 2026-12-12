@@ -44,6 +44,8 @@ describe("room domain", () => {
   it.each([
     { raw: 5, expected: 5 },
     { raw: 3, expected: 3 },
+    { raw: 2, expected: MIN_ROOM_PARTICIPANTS },
+    { raw: 1, expected: MIN_ROOM_PARTICIPANTS },
     { raw: 12, expected: MAX_ROOM_PARTICIPANTS },
     { raw: 999, expected: MAX_ROOM_PARTICIPANTS },
     { raw: 4.9, expected: 4 },
@@ -56,9 +58,12 @@ describe("room domain", () => {
 
   it.each([
     { state: "created" as const, count: 1, expected: "created" },
+    { state: "created" as const, count: 2, expected: "created" },
     { state: "created" as const, count: MIN_ROOM_PARTICIPANTS, expected: "active" },
     { state: "active" as const, count: 5, expected: "active" },
     { state: "active" as const, count: 1, expected: "created" },
+    { state: "active" as const, count: 2, expected: "created" },
+    { state: "active" as const, count: 3, expected: "active" },
     { state: "ended" as const, count: 4, expected: "ended" },
   ])("resolves room state ($state, count=$count) -> $expected", ({ state, count, expected }) => {
     expect(resolveRoomStateForParticipantCount(state, count)).toBe(expected);

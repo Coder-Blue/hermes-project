@@ -17,7 +17,7 @@ export type {
 };
 
 export const MAX_ROOM_PARTICIPANTS = 5;
-export const MIN_ROOM_PARTICIPANTS = 2;
+export const MIN_ROOM_PARTICIPANTS = 3;
 export const DEFAULT_ROOM_MAX_PARTICIPANTS = 5;
 
 export const ROOM_STATES = ["created", "active", "ended"] as const;
@@ -29,7 +29,9 @@ export function resolveEffectiveRoomCap(maxParticipants: number): number {
     return 0;
   }
 
-  return Math.min(Math.trunc(maxParticipants), MAX_ROOM_PARTICIPANTS);
+  const truncated = Math.trunc(maxParticipants);
+
+  return Math.min(Math.max(truncated, MIN_ROOM_PARTICIPANTS), MAX_ROOM_PARTICIPANTS);
 }
 
 export function isActiveRoomParticipant(participant: RoomParticipantRecord): boolean {

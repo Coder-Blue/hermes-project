@@ -221,6 +221,11 @@ export function createInMemoryRoomRepository(
         };
       }
 
+      entry.room = {
+        ...entry.room,
+        state: resolveRoomStateForParticipantCount(entry.room.state, remainingActive.length),
+      };
+
       let nextOwnerId = entry.room.ownerId;
 
       if (entry.room.ownerId === userId) {
