@@ -14,7 +14,35 @@ type LogFields = {
   error?: unknown;
 };
 
-function write(level: LogLevel, message: string, fields: LogFields): void {
+type WriteFields = Omit<LogFields, "error"> & {
+  errorName?: string | undefined;
+  errorMessage?: string | undefined;
+  stack?: string | undefined;
+};
+
+function sanitizeErrorText(text: string): string {
+  return text
+    .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [REDACTED]")
+    .replace(/\bsfu_[A-Za-z0-9_-]+/g, "[REDACTED_SFU_TOKEN]");
+}
+
+function withErrorFields(fields: LogFields): WriteFields {
+  const { error, ...rest } = fields;
+  const payload: WriteFields = { ...rest };
+
+  if (error instanceof Error) {
+    payload.errorName = error.name;
+    payload.errorMessage = sanitizeErrorText(error.message);
+
+    if (error.stack !== undefined) {
+      payload.stack = sanitizeErrorText(error.stack);
+    }
+  }
+
+  return payload;
+}
+
+function write(level: LogLevel, message: string, fields: WriteFields): void {
   const entry = {
     level,
     message,
@@ -41,19 +69,12 @@ function write(level: LogLevel, message: string, fields: LogFields): void {
 
 export const logger = {
   info(message: string, fields: LogFields = {}): void {
-    write("info", message, fields);
+    write("info", message, withErrorFields(fields));
   },
   warn(message: string, fields: LogFields = {}): void {
-    write("warn", message, fields);
+    write("warn", message, withErrorFields(fields));
   },
   error(message: string, fields: LogFields = {}): void {
-    const { error, ...rest } = fields;
-
-    const errorFields =
-      error instanceof Error
-        ? { errorName: error.name, errorMessage: error.message, stack: error.stack }
-        : {};
-
-    write("error", message, { ...rest, ...errorFields });
+    write("error", message, withErrorFields(fields));
   },
 };

@@ -30,16 +30,8 @@ were removed. They return as small slices in `PROBLEMS-TASKS.md`. The WinForms
 
 ## Verification of the submitted commit
 
-The submitted commit was checked before rewriting it:
-
-- `pnpm --dir apps/server test`: 7 files, 15 tests passed.
-- `pnpm --dir apps/server typecheck`: passed.
-- `pnpm lint`, `pnpm format:check`, `pnpm check:lines`, `pnpm check:emoji`: passed.
-- The tests are small relative to the implementation: 15 `it()` cases cover
-  roughly 4,000 lines of server code.
-
-Passing lint and tests does not mean the behavior matches the product brief.
-The findings below are about behavior, ownership, and design.
+The commit passed lint, typecheck, and 15 tests across 7 files, a fraction of
+roughly 4,000 server lines; the findings below are about behavior and design.
 
 ## Findings
 
@@ -248,6 +240,11 @@ be accepted after a block. The `missed` state is declared but never used.
 The next slice needs one active call per user, a ringing timeout, and a block
 check on every transition.
 
+M8 follow-up: `CallRepository` enforces one active call per user, `acceptCall`
+rechecks block and friendship, a scheduled sweep marks expired ringing calls
+`missed`, and block or unfriend ends a live call. P-11 is closed; F8 owns
+Firestore call persistence.
+
 ### P-12 SFU token
 
 `room-service.ts:290` returns:
@@ -260,6 +257,10 @@ The token is not signed by an SFU provider and carries the room and user ids in
 plain text. It cannot be verified, and any client can mint the same shape. This
 must be an opaque, short-lived token issued by the real SFU adapter, with the
 provider secret outside the repository.
+
+M8 follow-up: `SfuTokenIssuer` in `src/realtime/sfu.ts` returns opaque 32-byte
+tokens with a 30-900s TTL, no embedded ids, and `verifiable: false`; an
+unconfigured issuer fails closed with `503 SFU_NOT_CONFIGURED`. P-12 is closed.
 
 ### P-13 WebSocket promises
 
@@ -351,12 +352,16 @@ The next slices should separate ports (`repositories/*-repository.ts`) from
 adapters (`repositories/firebase/*`), move SFU issuance to `realtime/sfu.ts`,
 and keep services independent of Hono types.
 
+M8 follow-up: `CallRepository` and `src/realtime/sfu.ts` are isolated without
+Hono imports in services. P-18 is closed; F8 owns the Firestore room and call
+adapters.
+
 F2 follow-up: the Firebase Auth adapter lives under `src/repositories/firebase`,
 with the provider-neutral `TokenVerifier` still in domain and no Hono type in the
-adapter. P-18 remains open for Firestore/data adapters and SFU movement.
+adapter.
 
 F3 follow-up: the user/profile Firestore adapters are isolated in
-`src/repositories/firebase`; P-18 remains open for room/call/SFU files.
+`src/repositories/firebase`.
 
 F4 follow-up: the Realtime Database queue and presence adapter is isolated in
 `src/repositories/firebase/queue-repository.ts` and `realtime-records.ts`,
@@ -369,6 +374,9 @@ F5 follow-up: the Firestore Spark and decision adapters are isolated in
 F6 follow-up: the Firestore friendship, block, conversation, report, and
 cross-collection transaction adapters are isolated in `src/repositories/firebase/*`
 backed by `src/schemas/firestore-social.schema.ts`.
+
+M8 follow-up: `CallRepository` and `src/realtime/sfu.ts` complete the split, and
+services import no Hono types. P-18 is closed; F8 owns Firestore persistence.
 
 ### P-19 Vitest
 
@@ -473,27 +481,19 @@ closed for M1; the Firestore adapter remains the open handoff.
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
 | 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8         |
 | 12  | Block removes the blocked person from a Room immediately    | M6 in-memory, F8 storage pending | iamzyzy F8         |
-| 13  | Request-level tests for every transition                    | 364 server tests, 61 emulator | All slices               |
+| 13  | Request-level tests for every transition                    | 389 server tests, 61 emulator | All slices               |
 
-Rows 2 and 4 require the Windows client, WebView2, WebRTC, and SFU/TURN tracks,
-which are outside this server and Firebase plan. The plan in
-`PROBLEMS-TASKS.md` covers the server and Firebase contracts those tracks will
-consume; it does not claim end-to-end media coverage.
+Rows 2 and 4 need the Windows client, WebView2, WebRTC, and SFU/TURN tracks,
+which this server and Firebase plan does not cover; `PROBLEMS-TASKS.md` covers
+the contracts those tracks consume, not end-to-end media.
 
 ## What changed in this revision
 
-- Removed Firebase adapters, Auth verification, environment variables, rules,
-  indexes, Postman artifacts, and the `firebase-admin` dependency; upgraded
-  Hono to 5.0.1 and kept the Node adapter current.
+- Removed Firebase adapters, rules, indexes, Postman artifacts, and the
+  `firebase-admin` dependency; upgraded Hono to 5.0.1.
 - Added the typed `AppEnv` context, `AppError`, a bounded logger, a validated
-  request id, a structured 404, and one protected-router boundary.
-- Added Valibot body, path, and query parsing with Vietnamese issue messages.
-- Added a development-only token verifier gated by `ALLOW_DEV_AUTH`.
-- Added the test tsconfig, Vitest config, and coverage thresholds.
-- Reverted the unrelated `RoundedSelect` change and updated `CODEBASE.md` to
-  the baseline that actually exists.
-
-## Next work
-
-The contributor split, milestone order, handoff points, and per-task
-acceptance criteria are in `PROBLEMS-TASKS.md`.
+  request id, a structured 404, one protected-router boundary, and Valibot body,
+  path, and query parsing with Vietnamese issue messages.
+- Added a development-only token verifier gated by `ALLOW_DEV_AUTH` and the test
+  tsconfig, Vitest config, and coverage thresholds.
+- Reverted the unrelated `RoundedSelect` change and updated `CODEBASE.md`.

@@ -240,6 +240,29 @@ export type ReportRecord = {
   createdAt: string;
 };
 
+export type CallState = "ringing" | "accepted" | "declined" | "missed" | "ended";
+
+export type CallEndReason =
+  | "completed"
+  | "cancelled"
+  | "declined"
+  | "missed"
+  | "blocked"
+  | "unfriended";
+
+export type DirectCallRecord = {
+  id: string;
+  callerId: string;
+  calleeId: string;
+  state: CallState;
+  createdAt: string;
+  ringExpiresAt: string;
+  acceptedAt: string | null;
+  endedAt: string | null;
+  endedBy: string | null;
+  endReason: CallEndReason | null;
+};
+
 export type DomainEvent =
   | {
       type: "friendship.created";
@@ -299,6 +322,36 @@ export type DomainEvent =
       roomId: string;
       endedBy: string;
       recipientIds: string[];
+      occurredAt: string;
+    }
+  | {
+      type: "call.invited";
+      call: DirectCallRecord;
+      recipientIds: [string, string];
+      occurredAt: string;
+    }
+  | {
+      type: "call.accepted";
+      call: DirectCallRecord;
+      recipientIds: [string, string];
+      occurredAt: string;
+    }
+  | {
+      type: "call.declined";
+      call: DirectCallRecord;
+      recipientIds: [string, string];
+      occurredAt: string;
+    }
+  | {
+      type: "call.missed";
+      call: DirectCallRecord;
+      recipientIds: [string, string];
+      occurredAt: string;
+    }
+  | {
+      type: "call.ended";
+      call: DirectCallRecord;
+      recipientIds: [string, string];
       occurredAt: string;
     };
 

@@ -9,9 +9,10 @@ the implementation.
 The repository is an initial scaffold:
 
 - `apps/server` is a Hono 5 app factory with request-id, structured errors,
-  session bootstrap, and the M1-M7 slices: age gate, profile/Date mode,
-  queue/matching, decisions/friendship/block/reports, chat, group rooms, and the
-  WebSocket presence and signaling relay. Vitest covers every layer.
+  session bootstrap, and the M1-M8 slices: age gate, profile/Date mode,
+  queue/matching, decisions/friendship/block/reports, chat, group rooms,
+  WebSocket presence and signaling relay, direct calls, and SFU token boundary.
+  Vitest covers every layer.
 - `apps/client` is the .NET 10 WinForms client: auth flows, the main shell,
   rooms, chats, and friends views, with shared components, theme, validation
   helpers, and 119 xUnit tests under `apps/client/Tests`; `dotnet format` and a
@@ -25,10 +26,11 @@ Database queue/presence, and F5-F7 Firestore adapters sit behind ports; see
 `docs/FIREBASE-CHAT.md`. Staging access is verified; automatic composition and
 smoke runs remain pending.
 
-M3 queue/matching, M4 social rules, M5 chat, and M6 room lifecycle are
-implemented in memory behind their ports. F8 owns Firestore room persistence;
-M8 owns direct calls and SFU tokens. The client screens are demo UI over local
-validation; planned paths below remain contracts, not existing code.
+M3 queue/matching, M4 social rules, M5 chat, M6 room lifecycle, and M8 direct
+calls/SFU boundary are implemented in memory behind their ports. F8 owns
+Firestore room and call persistence plus the production SFU signer. The client
+screens are demo UI over local validation; planned paths below remain contracts,
+not existing code.
 
 ## Runtime shape
 
@@ -155,21 +157,16 @@ apps/
     src/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
-      domain/        auth.ts, conversation.ts, decision.ts, matching.ts, profile.ts, realtime.ts, room.ts, social.ts, user.ts
+      domain/        auth.ts, call.ts, conversation.ts, decision.ts, matching.ts, profile.ts, realtime.ts, room.ts, social.ts, user.ts
       lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      realtime/      hub.ts, node-websocket.ts, signaling.ts
-      repositories/  block-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/*
-      routes/        auth.ts, chat.ts, friends.ts, profile.ts, realtime.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime, realtime-database, room, social, spark), text.ts
-      services/      auth-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ domain.ts, firebase.ts, http.ts, realtime.ts, repositories.ts, runtime.ts, services.ts, index.ts
+      realtime/      hub.ts, node-websocket.ts, sfu.ts, signaling.ts
+      repositories/  block-, call-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/*
+      routes/        auth.ts, calls.ts, chat.ts, friends.ts, profile.ts, realtime.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
+      schemas/       *.schema.ts (auth, call, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime, realtime-database, room, social, spark), text.ts
+      services/      auth-service.ts, call-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ call-services.ts, domain.ts, firebase.ts, http.ts, realtime.ts, repositories.ts, runtime.ts, services.ts, index.ts
     tests/
-      app/, domain/        app.test.ts, conversation.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, realtime.test.ts, room.test.ts, user.test.ts
-      firebase/, lib/      auth-*.test.ts, env.test.ts, firebase*.emulator.test.ts, firebase-env.test.ts, firestore-*.test.ts, idempotency.test.ts, realtime-*.test.ts
-      middleware/, schemas/, support/, types/ auth.test.ts, error.test.ts, validate.test.ts, text.test.ts, barrel.test.ts, helpers.ts, token-verifier.contract.ts
-      realtime/            hub-fixtures.ts, hub-limits.test.ts, hub.test.ts
-      repositories/        decision-, message-, profile-, queue-, room-, social-, spark-, user-repository.*
-      routes/, services/   auth, chat, decisions, profile, realtime, rooms, social, and spark routes; auth-, chat-, eligibility-, room-, social-, and spark-service tests
+      app/, domain/, firebase/, lib/, middleware/, realtime/, repositories/, routes/, schemas/, services/, support/, types/
     package.json, tsconfig.json, tsconfig.test.json
     vitest.config.ts, vitest.emulator.config.ts
     pnpm-lock.yaml, pnpm-workspace.yaml
@@ -183,28 +180,13 @@ docs/
     0003-firebase-data-platform.md
     0004-group-call-topology.md
     0005-date-mode-matching.md
-  DEVELOPMENT.md, FIREBASE.md, FIREBASE-PERSISTENCE.md, FIREBASE-QUEUE.md, FIREBASE-REVIEW.md, FIREBASE-SOCIAL.md, FIREBASE-SPARK.md, GITHUB.md, VERIFICATION.md, reviews/firebase-adapters-current.md
-  verification/ firebase-auth-current.md, firebase-persistence-f3.md, firebase-queue-f4.md, firebase-shared-branch.md, firebase-social-f6.md, firebase-spark-f5.md, pr-28-*.md, pr-31-profile.md, pr-36-m3.md, pr-39-m4.md, pr-43-m5.md
+  *.md, reviews/*.md, verification/*.md
 scripts/
   check-emoji.mjs
   check-lines.mjs
 tools/
   oxlint/anti-slop/
-.agents/
-  agents/
-  rules/
-  skills/
-  workflows/
-  mcp_config.json
-.codex/
-  agents/
-  hooks.json
-  skills/graphify/
-.opencode/
-  agents/
-  plugins/graphify.js
-  skills/graphify/
-  opencode.json
+.agents/, .codex/, .opencode/   agent definitions, skills, hooks, plugins
 ```
 
 ## Server layers
@@ -216,20 +198,21 @@ user, calls a service, and maps the result to a response. Route modules do not
 contain business rules.
 
 Implemented protected route groups: `auth`, `profile`, `spark`, `friends`,
-`reports`, `chat`, `rooms`, and `realtime`:
+`reports`, `chat`, `rooms`, `calls`, and `realtime`:
 
 | Group      | Responsibility                                             |
 | ---------- | ---------------------------------------------------------- |
 | `auth`     | session bootstrap, 18+ verify-age, refresh, revoke         |
 | `profile`  | profile read and update, avatar upload intent, age gate    |
 | `spark`    | join queue, leave queue, current session, date mode, connect decision |
-| `rooms`    | create a room, join, leave, end, participant list          |
+| `rooms`    | create a room, join, leave, end, participant list, SFU token |
+| `calls`    | direct call invite, accept, decline, end, active lookup    |
 | `friends`  | list, remove, block, unblock, batched friend presence      |
 | `chat`     | conversation list, message page, send, read receipt        |
 | `reports`  | create report, list own reports                            |
 | `realtime` | authenticated WebSocket handshake, presence, signaling relay |
 
-`health` lives on the root app, and direct calls await M8.
+`health` lives on the root app.
 
 ### `src/domain/`
 
@@ -237,7 +220,7 @@ Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
 Implemented: `auth.ts`, `user.ts`, `profile.ts`, `matching.ts`, `decision.ts`,
-`conversation.ts`, `social.ts`, `room.ts`, and `realtime.ts` (Date mode, queue,
+`conversation.ts`, `social.ts`, `room.ts`, `call.ts`, and `realtime.ts` (Date mode, queue,
 Spark, room, and presence transitions, decisions, message ordering, receipts,
 block, report categories, 3-to-5 room capacity and ownership, and signal
 authorization). The injected `Clock` lives in `src/lib/clock.ts`.
@@ -254,9 +237,9 @@ Planned modules:
 
 Use cases that combine domain rules with repositories and realtime effects.
 Implemented: `auth-service.ts`, `profile-service.ts`, `spark-service.ts`,
-`spark-decision.ts`, `social-service.ts`, `chat-service.ts`, and
-`room-service.ts` (session, profile, matching, social, chat, and room lifecycle).
-Planned: `startDirectCall`.
+`spark-decision.ts`, `social-service.ts`, `chat-service.ts`,
+`room-service.ts`, and `call-service.ts` (session, profile, matching, social,
+chat, room lifecycle, direct calls, and SFU token issuance).
 
 Services are the only layer that writes to repositories or publishes realtime
 events. They must be idempotent where a retry is possible.
@@ -276,16 +259,17 @@ an explicit client or transaction. The Admin SDK is server-only.
 ### `src/realtime/`
 
 Implemented in `src/realtime/hub.ts`, `src/realtime/signaling.ts`,
-`src/realtime/node-websocket.ts`, and `src/routes/realtime.ts`
-(`/api/v1/realtime/ws`). The transport is the `@hono/node-server` built-in
-`upgradeWebSocket` with a `ws` server passed to `serve({ websocket })`;
-`@hono/node-ws` is deprecated and absent. The hub manages authenticated
-connections, presence leases, heartbeat renewal, idle sweeps, a per-user socket
-cap, authorized WebRTC and group relay, and `DomainEvent` fan-out. Frames use
+`src/realtime/node-websocket.ts`, `src/realtime/sfu.ts`, and
+`src/routes/realtime.ts` (`/api/v1/realtime/ws`). The transport is the
+`@hono/node-server` built-in `upgradeWebSocket` with a `ws` server passed to
+`serve({ websocket })`; `@hono/node-ws` is deprecated and absent. The hub
+manages authenticated connections, presence leases, heartbeat renewal, idle
+sweeps, a per-user socket cap, authorized WebRTC, call, and group relay, and
+`DomainEvent` fan-out. `sfu.ts` owns the `SfuTokenIssuer` boundary. Frames use
 protocol version `1` and are validated with Valibot
 (`src/schemas/realtime.schema.ts`); SDP, ICE candidates, and tokens never reach
 logs. `src/index.ts` stays fetch-only; upgrades require `src/dev.ts`, which
-starts the sweep timer and passes the `ws` server to `serve`.
+starts the presence and call sweep timers and passes the `ws` server to `serve`.
 
 ### `src/context/`, `src/schemas/`, and `src/lib/`
 
@@ -320,16 +304,12 @@ brand column lives in `Components/Auth/AuthPreviewPane`.
 ### `Main/`
 
 The signed-in shell. `MainForm` owns tab visibility, theme changes, and the
-profile and notification menus. The navbar is `Components/Navigation/MainNavBar`.
-`Views/Rooms` keeps its pure `RoomJoinSummary`; `Views/Chats` splits the view
-entry point, message actions, conversation feed, in-chat search, info sidebar,
-sample data, and themed dialogs across partial files; `Views/Friends` splits the
-entry point, friend list, requests, navigation, sample data, and dialogs across
-partial files, and uses the shared `RoundedSelect` for its sort and filter
-pills. Chats support reply, reaction, recall, forward, pin, voice notes,
-profile dialogs, and a searchable settings sidebar. Friends support search,
-sort, filter, alphabetical grouping, request acceptance and recall, and themed
-profile and confirmation dialogs.
+profile and notification menus. `Views/Rooms` keeps its pure
+`RoomJoinSummary`; `Views/Chats` and `Views/Friends` split their entry point,
+feed or list, actions, search, sample data, and dialogs across partial files.
+Chats support reply, reaction, recall, forward, pin, voice notes, and a
+searchable settings sidebar. Friends support search, sort, filter, grouping,
+request acceptance and recall, and themed profile dialogs.
 
 ### `Tests/`
 
@@ -348,9 +328,9 @@ ship together. The main project excludes `Tests/**`. Tests run through the
 
 The media surface is a WebView2 control. The native client owns navigation,
 chat, friendship, and settings; the embedded page owns camera and microphone
-capture and both media paths: peer-to-peer for one-to-one Sparks and SFU for
-group Rooms. The bridge between them is a narrow, documented message contract.
-See `docs/adr/0002-media-surface.md` and `docs/adr/0004-group-call-topology.md`.
+capture for peer-to-peer Sparks and SFU Rooms through a narrow message
+contract. See `docs/adr/0002-media-surface.md` and
+`docs/adr/0004-group-call-topology.md`.
 
 ## Data model
 
@@ -370,6 +350,7 @@ Planned Firestore collections:
 | `spark_decisions` | spark_id, user_id, decision, decided_at                               |
 | `rooms`           | id, owner_id, state, max_participants, created_at, ended_at           |
 | `room_participants` | room_id, user_id, joined_at, left_at, role                          |
+| `calls`           | id, caller_id, callee_id, state, created_at, ring_expires_at, accepted_at, ended_at, ended_by, end_reason |
 | `friendships`     | id, user_low, user_high, created_at, removed_at                       |
 | `blocks`          | blocker_id, blocked_id, created_at                                    |
 | `conversations`   | id, friendship_id, last_message_at                                    |
@@ -450,6 +431,26 @@ A date match is still a one-to-one Spark. The server filters the queue by the
 user's explicit preferences, scores only the fields the user marked as
 matchable, and never sends a rejection reason to the other person.
 
+### Direct call
+
+```text
+ringing -> accepted -> ended
+        -> declined
+        -> missed
+ringing -> ended (caller cancels)
+active  -> ended (block or unfriend)
+```
+
+Rules:
+
+- One ringing or accepted call per user; another invite is `CALLER_BUSY` or
+  `CALLEE_BUSY`.
+- `acceptCall` rechecks block and friendship; an expired invite is `CALL_MISSED`.
+- A scheduled sweep moves an expired ring to `missed` and publishes
+  `call.missed`.
+- A block, unfriend, or either participant ends it with a recorded reason.
+- A media signal is authorized only while the call is `accepted`.
+
 ## API conventions
 
 - JSON over HTTPS.
@@ -480,20 +481,18 @@ future view models free of WinForms types.
 
 ## Known risks
 
-- Group rooms need an SFU. Mesh works for a local three-person demo but not for
-  a reliable five-person call on typical home upload bandwidth.
-- Date mode can encode bias if it is allowed to infer traits. Restrict it to
-  explicit, user-editable fields and explicit preferences.
-- Firestore document design is the main data risk. Avoid unbounded arrays,
-  hot single documents, and collection scans; model messages as a subcollection
-  and queue state in Realtime Database.
-- Security rules are production code. Deny direct client writes by default and
+- Group rooms need an SFU; mesh does not hold a five-person call on home
+  upload bandwidth.
+- Date mode can encode bias if it infers traits. Restrict it to explicit,
+  user-editable fields and preferences.
+- Firestore document design is the main data risk: avoid unbounded arrays, hot
+  documents, and collection scans; keep messages in a subcollection.
+- Security rules are production code; deny direct client writes by default and
   cover them with emulator tests before launch.
-- WebRTC in a WinForms host is the highest technical risk. The WebView2 media
-  surface is the mitigation; validate it in the first vertical slice.
-- Serverless platforms may not support long-lived WebSocket signaling. Choose a
-  runtime that does, or move signaling to a dedicated service. See
+- WebRTC in a WinForms host is the highest technical risk; WebView2 is the
+  mitigation.
+- Serverless platforms may not support long-lived WebSocket signaling; see
   `docs/adr/0001-initial-stack.md`.
 - Moderation of live media is expensive and privacy-sensitive. Start with
-  report-and-block, clear camera and microphone controls, and human review; do
-  not promise automatic detection before it exists.
+  report-and-block, clear media controls, and human review; do not promise
+  automatic detection before it exists.

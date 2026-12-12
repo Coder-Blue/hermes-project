@@ -2,6 +2,7 @@ import type { RoomSignalKind, SignalTargetType } from "../schemas/realtime.schem
 import type { DomainEvent, IdGenerator, UserPresence } from "./domain.js";
 import type {
   BlockRepository,
+  CallRepository,
   FriendshipRepository,
   QueueRepository,
   RoomRepository,
@@ -111,6 +112,7 @@ export type RealtimeHubDependencies = {
   queue: QueueRepository;
   sparks: SparkRepository;
   rooms: RoomRepository;
+  calls?: CallRepository | undefined;
   friendships: FriendshipRepository;
   blocks: BlockRepository;
   clock: Clock;

@@ -11,6 +11,7 @@ import type {
   CreateRoomResult,
   EndRoomResult,
   GetRoomResult,
+  IssueRoomSfuTokenResult,
   JoinRoomResult,
   LeaveRoomResult,
   ListRoomsResult,
@@ -25,6 +26,7 @@ export type {
   CreateRoomResult,
   EndRoomResult,
   GetRoomResult,
+  IssueRoomSfuTokenResult,
   JoinRoomResult,
   LeaveRoomResult,
   ListRoomsResult,
@@ -321,6 +323,52 @@ export function createRoomService(deps: RoomServiceDependencies): RoomService {
       const details = await buildRoomDetails(deps, ended.room, ended.participants);
 
       return { ok: true, room: details };
+    },
+
+    async issueSfuToken(
+      principal: AuthPrincipal,
+      roomId: string,
+    ): Promise<IssueRoomSfuTokenResult> {
+      const uid = principal.uid;
+      const failure = await resolveEligibleUser(deps.users, uid);
+
+      if (failure !== null) {
+        return { ok: false, reason: failure };
+      }
+
+      if (deps.sfuTokenIssuer === undefined || deps.sfuTokenIssuer === null) {
+        return { ok: false, reason: "SFU_NOT_CONFIGURED" };
+      }
+
+      const found = await deps.rooms.findById(roomId);
+
+      if (found === null) {
+        return { ok: false, reason: "ROOM_NOT_FOUND" };
+      }
+
+      if (found.room.state === "ended") {
+        return { ok: false, reason: "ROOM_ENDED" };
+      }
+
+      const activeParticipant = found.participants.find(
+        (participant) => isActiveRoomParticipant(participant) && participant.userId === uid,
+      );
+
+      if (activeParticipant === undefined) {
+        return { ok: false, reason: "NOT_ROOM_PARTICIPANT" };
+      }
+
+      if (await hasBlockedConflictWithActiveParticipants(deps, uid, found.participants)) {
+        return { ok: false, reason: "ROOM_BLOCKED_CONFLICT" };
+      }
+
+      const grant = await deps.sfuTokenIssuer.issueRoomToken({
+        roomId: found.room.id,
+        userId: uid,
+        role: activeParticipant.role,
+      });
+
+      return { ok: true, grant };
     },
 
     async evictBlockedPair(blockerId: string, blockedUserId: string): Promise<void> {

@@ -8,6 +8,7 @@ describe("server environment", () => {
       nodeEnv: "production",
       allowDevAuth: false,
       decisionWindowSeconds: 900,
+      callRingTimeoutSeconds: 30,
     });
   });
 
