@@ -328,7 +328,8 @@ P-17 remains open for room and conversation persistence.
 
 F6 follow-up: the friendship, block, conversation, and report physical schemas
 live in `src/schemas/firestore-social.schema.ts` and map explicitly to the domain
-records. P-17 remains open for message and room persistence; F7 adds the message schema.
+records. F7 adds shared message storage schemas; P-17 remains open for room persistence.
+F7 review follow-up: the message SDK types and `FirestoreMessageDocument` surface through `src/types/firebase.ts` and the barrel, and the Firestore query reuses `MessageCursorSchema`.
 
 ### P-18 File structure
 
@@ -442,7 +443,7 @@ closed for M1; the Firestore adapter remains the open handoff.
   P-30 follow-up: `listFriends` batches user and profile lookups with
   `findByIds` and `findByUserIds`; presence batching remains M7. M5
   `listConversations` still calls `blocks.isBlocked` once per conversation;
-  F7 batches it into the conversation query.
+  P-30 stays open: Carliouz must publish a batch block-check port and update M5.
 
 ## Target comparison
 

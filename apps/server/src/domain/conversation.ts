@@ -20,7 +20,7 @@ export const MAX_MESSAGE_PAGE_LIMIT = 100;
 
 const BASE64URL_PATTERN = /^[A-Za-z0-9_-]+$/;
 
-const MessageCursorPayloadSchema = v.strictObject({
+export const MessageCursorSchema = v.strictObject({
   sentAt: v.pipe(v.string(), v.isoTimestamp()),
   messageId: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(128)),
 });
@@ -48,7 +48,7 @@ export function decodeMessageCursor(rawCursor: string): MessageCursor | null {
     return null;
   }
 
-  const parsed = v.safeParse(MessageCursorPayloadSchema, parsedJson);
+  const parsed = v.safeParse(MessageCursorSchema, parsedJson);
 
   if (!parsed.success) {
     return null;
