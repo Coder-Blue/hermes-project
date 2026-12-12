@@ -233,9 +233,10 @@ M4 follow-up: `social-service.ts` emits a `friend.removed` domain event on both
 unfriend and block; conversation list filtering and WebSocket frame delivery
 remain open for M5 and M7. P-10 is closed for M4.
 
-M5 follow-up: `chat-service.ts` filters `listConversations` by active
-friendship and bidirectional block state and refuses all reads/writes after
-unfriend or block. WebSocket frame delivery remains open for M7.
+M5 follow-up: `chat-service.ts` hides conversations whose friendship is removed
+or whose pair is blocked, and refuses every read, send, delivery, and read
+receipt after unfriend or block. P-10 is closed for M5; WebSocket delivery of
+`friend.removed` remains open for M7.
 
 ### P-11 Direct calls
 
@@ -327,7 +328,7 @@ P-17 remains open for room and conversation persistence.
 
 F6 follow-up: the friendship, block, conversation, and report physical schemas
 live in `src/schemas/firestore-social.schema.ts` and map explicitly to the domain
-records. P-17 now remains open only for room persistence.
+records. P-17 remains open for message and room persistence; F7 adds the message schema.
 
 ### P-18 File structure
 
@@ -393,8 +394,9 @@ pair.
 M5 follow-up: `domain/conversation.ts` and `message-repository.ts` encode and
 decode an opaque base64url cursor over `(sentAt, messageId)` with strict
 Valibot validation, ordering messages descending by `(sentAt, id)` without
-skipping or repeating equal timestamps. P-20 is closed for M5; F7 remains the
-Firestore composite index handoff.
+skipping or repeating equal timestamps. The message-cursor half of P-20 is
+closed for M5; the room-cap half remains M6, and F7 owns the Firestore
+composite index.
 
 ### P-21 Age data
 
