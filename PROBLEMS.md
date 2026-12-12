@@ -30,16 +30,9 @@ were removed. They return as small slices in `PROBLEMS-TASKS.md`. The WinForms
 
 ## Verification of the submitted commit
 
-The submitted commit was checked before rewriting it:
-
-- `pnpm --dir apps/server test`: 7 files, 15 tests passed.
-- `pnpm --dir apps/server typecheck`: passed.
-- `pnpm lint`, `pnpm format:check`, `pnpm check:lines`, `pnpm check:emoji`: passed.
-- The tests are small relative to the implementation: 15 `it()` cases cover
-  roughly 4,000 lines of server code.
-
-Passing lint and tests does not mean the behavior matches the product brief.
-The findings below are about behavior, ownership, and design.
+The commit passed lint, typecheck, and 15 tests across 7 files, but that covers
+only a fraction of roughly 4,000 server lines. Passing checks do not mean the
+behavior matches the brief; the findings below are about behavior and design.
 
 ## Findings
 
@@ -103,7 +96,9 @@ the repository interfaces; iamzyzy implements the adapters and rules.
 The baseline keeps a provider-neutral `TokenVerifier` interface. The Firebase
 adapter is F2 in `PROBLEMS-TASKS.md`.
 
-F2 follow-up: `TokenVerifier` implemented in `src/repositories/firebase`; app composition remains the handoff.
+F2 follow-up: iamzyzy implemented the `TokenVerifier` with
+`firebase-admin/auth` under `src/repositories/firebase`; app composition remains
+the handoff. P-02 ownership is satisfied for F2.
 
 ### P-03 Firebase rules without tests
 
@@ -123,7 +118,10 @@ entry:
 Presence leaks online state across all users. The queue path is not covered.
 Rules are production code and need emulator tests before they are merged.
 
-F1 follow-up: baseline denies all client reads/writes with 4 emulator rule tests; feature read grants remain F9.
+F1 follow-up: the new local baseline denies all Firestore and Database client
+reads and writes, including presence and queue, and has four emulator-backed
+rule tests. Feature-specific read grants and full coverage remain F9; P-03 is
+not closed by this baseline.
 
 ### P-04 Hardcoded age
 
@@ -136,7 +134,14 @@ The fix is to store a private birth date on the user record, calculate the age
 at match time with the injected clock, and never return the birth date to a
 client. The baseline leaves Date mode out until M3.
 
-M1/M3 follow-up: `matching.ts` computes candidate age from `UserRecord.birthDate` via `Clock` and batches lookups. P-04 is closed.
+M1 follow-up: `UserRecord.birthDate` and the injected clock now exist, so M3 can
+calculate age at match time. P-04 remains open until the queue stops using
+`ageYears: 22`.
+
+M3 follow-up: `matching.ts` calculates each candidate's age from
+`UserRecord.birthDate` at match time using the injected `Clock`, and
+`spark-service.ts` batches user and profile lookups. P-04 is closed for M3; F4
+and F5 remain the open Firestore/Realtime Database handoff.
 
 ### P-05 Date mode fallback
 
@@ -147,7 +152,10 @@ mode uses explicit preferences only, and a skip returns to the queue without a
 rejection signal. The next implementation must stay queued instead of falling
 back.
 
-M3 follow-up: Date mode queries `dateMode: true` only, enforces mutual `matchableFields`, and keeps mismatches queued without fallback. P-05 is closed.
+M3 follow-up: Date mode queries only `listWaiting({ dateMode: true })` and
+requires mutual satisfaction of both users' `matchableFields`; an empty
+matchable-field list applies no preference filters. Incompatible candidates stay
+queued without falling back to casual matching. P-05 is closed for M3.
 
 ### P-06 Decision state and window
 
@@ -160,7 +168,14 @@ The next slice must define the window duration as a product decision, enforce
 it with the injected clock, and return a stable `DECISION_WINDOW_CLOSED` error.
 It must still return no partner decision and no rejection reason.
 
-M4/F5 follow-up: `decision.ts` and `spark_sessions` enforce `state === "ended"` and `DECISION_WINDOW_SECONDS` (900s) via `Clock`. P-06 is closed.
+M4 follow-up: `decision.ts` and `spark-service.ts` require `state === "ended"`
+and enforce `DECISION_WINDOW_SECONDS` (default 900s) with the injected `Clock`,
+returning `SPARK_NOT_ENDED` or `DECISION_WINDOW_CLOSED` without exposing the
+partner's decision. P-06 is closed for M4; F5 remains the Firestore handoff.
+
+F5 follow-up: `spark_sessions/<id>` persists `decision_deadline_at` when ended,
+`spark_active_users/<uid>` serializes live Spark creation in transactions, and
+`spark_decisions/<spark>:<user>` enforces one transactional decision per user.
 
 ### P-07 and P-08 Idempotency
 
@@ -175,7 +190,10 @@ receive the first result, which hides the second action. The next baseline must
 store a request fingerprint next to the result and return
 `IDEMPOTENCY_KEY_REUSED` on a mismatch.
 
-M4 follow-up: `lib/idempotency.ts` enforces TTL, bounded capacity, safe JSON recovery, and SHA-256 payload fingerprints (`IDEMPOTENCY_KEY_REUSED`). P-07/P-08 closed.
+M4 follow-up: `lib/idempotency.ts` enforces TTL, bounded capacity, safe JSON
+recovery without 500s, and canonical SHA-256 request payload fingerprints that
+reject mismatched reuse with `IDEMPOTENCY_KEY_REUSED`. P-07 and P-08 are closed
+for M4.
 
 ### P-09 Report authorization
 
@@ -188,7 +206,10 @@ Reports are safety evidence. The next slice must validate the target and the
 session, keep only metadata the reporter can see, and never upload media by
 default.
 
-M4 follow-up: `social-service.ts` verifies target user existence and exact pair membership on any attached `sparkId`. P-09 is closed.
+M4 follow-up: `social-service.ts` rejects self-reports, verifies that the
+reported user exists, and confirms that any attached `sparkId` belongs to the
+exact reporter/reported pair before saving metadata-only reports. P-09 is
+closed for M4.
 
 ### P-10 Friendship removal
 
@@ -201,7 +222,14 @@ longer treats as a friendship.
 Removal must notify both sides immediately and hide or close the conversation.
 The realtime frame contract needs a `friend.removed` event.
 
-M4/M5/M7 follow-up: `social-service.ts` emits `friend.removed` over WebSocket and `chat-service.ts` hides/locks inactive or blocked conversations. P-10 is closed.
+M4 follow-up: `social-service.ts` emits a `friend.removed` domain event on both
+unfriend and block; conversation list filtering and WebSocket frame delivery
+remain open for M5 and M7. P-10 is closed for M4.
+
+M5 follow-up: `chat-service.ts` hides conversations whose friendship is removed
+or whose pair is blocked, and refuses every read, send, delivery, and read
+receipt after unfriend or block. P-10 is closed for M5; WebSocket delivery of
+`friend.removed` remains open for M7.
 
 ### P-11 Direct calls
 
@@ -213,11 +241,10 @@ be accepted after a block. The `missed` state is declared but never used.
 The next slice needs one active call per user, a ringing timeout, and a block
 check on every transition.
 
-M8 follow-up: `CallRepository` enforces one active ringing or active call per
-user (`CALLER_BUSY` / `CALLEE_BUSY`), `acceptCall` rechecks block and
-friendship state, ringing timeouts transition to `missed`, and block or
-unfriend auto-ends live calls. P-11 is closed for M8; F8 owns Firestore call
-persistence.
+M8 follow-up: `CallRepository` enforces one active call per user, `acceptCall`
+rechecks block and friendship, a scheduled sweep marks expired ringing calls
+`missed`, and block or unfriend ends a live call. P-11 is closed; F8 owns
+Firestore call persistence.
 
 ### P-12 SFU token
 
@@ -232,11 +259,9 @@ plain text. It cannot be verified, and any client can mint the same shape. This
 must be an opaque, short-lived token issued by the real SFU adapter, with the
 provider secret outside the repository.
 
-M8 follow-up: `SfuTokenIssuer` lives in `src/realtime/sfu.ts`; the development
-issuer returns 32-byte random base64url tokens with bounded TTL (30-900s), no
-embedded room/user ids, and `verifiable: false`, while unconfigured issuers
-fail closed with `503 SFU_NOT_CONFIGURED`. P-12 is closed for M8; F8 replaces
-the dev issuer with the production SFU adapter.
+M8 follow-up: `SfuTokenIssuer` in `src/realtime/sfu.ts` returns opaque 32-byte
+tokens with a 30-900s TTL, no embedded ids, and `verifiable: false`; an
+unconfigured issuer fails closed with `503 SFU_NOT_CONFIGURED`. P-12 is closed.
 
 ### P-13 WebSocket promises
 
@@ -328,6 +353,10 @@ The next slices should separate ports (`repositories/*-repository.ts`) from
 adapters (`repositories/firebase/*`), move SFU issuance to `realtime/sfu.ts`,
 and keep services independent of Hono types.
 
+M8 follow-up: `CallRepository` and `src/realtime/sfu.ts` are isolated without
+Hono imports in services. P-18 is closed; F8 owns the Firestore room and call
+adapters.
+
 F2 follow-up: the Firebase Auth adapter lives under `src/repositories/firebase`,
 with the provider-neutral `TokenVerifier` still in domain and no Hono type in the
 adapter. P-18 remains open for Firestore/data adapters and SFU movement.
@@ -346,10 +375,6 @@ F5 follow-up: the Firestore Spark and decision adapters are isolated in
 F6 follow-up: the Firestore friendship, block, conversation, report, and
 cross-collection transaction adapters are isolated in `src/repositories/firebase/*`
 backed by `src/schemas/firestore-social.schema.ts`.
-
-M8 follow-up: `CallRepository` is isolated in `src/repositories/call-repository.ts`
-and SFU token issuance lives in `src/realtime/sfu.ts` without Hono imports in
-services. P-18 is closed for M8; F8 owns Firestore room/call adapters.
 
 ### P-19 Vitest
 
@@ -449,7 +474,7 @@ closed for M1; the Firestore adapter remains the open handoff.
 | 5   | Private connect decision                                    | M4 in-memory                | Carliouz M8              |
 | 6   | Mutual yes creates exactly one friendship                   | M4 in-memory, F6 adapter    | Carliouz M8              |
 | 7   | One-sided yes creates no friendship and no event            | M4 in-memory                | Carliouz M8              |
-| 8   | Friend message and direct call                              | M5 chat, M7 signaling, M8 calls | iamzyzy F8              |
+| 8   | Friend message and direct call                              | M5 chat, M7 signaling/presence | Carliouz M8              |
 | 9   | Block prevents matching and messaging immediately           | M4/M5 in-memory, F6 adapter | Carliouz M8              |
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
 | 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8         |
@@ -467,14 +492,8 @@ consume; it does not claim end-to-end media coverage.
   indexes, Postman artifacts, and the `firebase-admin` dependency; upgraded
   Hono to 5.0.1 and kept the Node adapter current.
 - Added the typed `AppEnv` context, `AppError`, a bounded logger, a validated
-  request id, a structured 404, and one protected-router boundary.
-- Added Valibot body, path, and query parsing with Vietnamese issue messages.
-- Added a development-only token verifier gated by `ALLOW_DEV_AUTH`.
-- Added the test tsconfig, Vitest config, and coverage thresholds.
-- Reverted the unrelated `RoundedSelect` change and updated `CODEBASE.md` to
-  the baseline that actually exists.
-
-## Next work
-
-The contributor split, milestone order, handoff points, and per-task
-acceptance criteria are in `PROBLEMS-TASKS.md`.
+  request id, a structured 404, one protected-router boundary, and Valibot body,
+  path, and query parsing with Vietnamese issue messages.
+- Added a development-only token verifier gated by `ALLOW_DEV_AUTH` and the test
+  tsconfig, Vitest config, and coverage thresholds.
+- Reverted the unrelated `RoundedSelect` change and updated `CODEBASE.md`.

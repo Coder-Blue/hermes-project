@@ -186,21 +186,7 @@ scripts/
   check-lines.mjs
 tools/
   oxlint/anti-slop/
-.agents/
-  agents/
-  rules/
-  skills/
-  workflows/
-  mcp_config.json
-.codex/
-  agents/
-  hooks.json
-  skills/graphify/
-.opencode/
-  agents/
-  plugins/graphify.js
-  skills/graphify/
-  opencode.json
+.agents/, .codex/, .opencode/   agent definitions, skills, hooks, plugins
 ```
 
 ## Server layers
@@ -273,16 +259,17 @@ an explicit client or transaction. The Admin SDK is server-only.
 ### `src/realtime/`
 
 Implemented in `src/realtime/hub.ts`, `src/realtime/signaling.ts`,
-`src/realtime/node-websocket.ts`, and `src/routes/realtime.ts`
-(`/api/v1/realtime/ws`). The transport is the `@hono/node-server` built-in
-`upgradeWebSocket` with a `ws` server passed to `serve({ websocket })`;
-`@hono/node-ws` is deprecated and absent. The hub manages authenticated
-connections, presence leases, heartbeat renewal, idle sweeps, a per-user socket
-cap, authorized WebRTC and group relay, and `DomainEvent` fan-out. Frames use
+`src/realtime/node-websocket.ts`, `src/realtime/sfu.ts`, and
+`src/routes/realtime.ts` (`/api/v1/realtime/ws`). The transport is the
+`@hono/node-server` built-in `upgradeWebSocket` with a `ws` server passed to
+`serve({ websocket })`; `@hono/node-ws` is deprecated and absent. The hub
+manages authenticated connections, presence leases, heartbeat renewal, idle
+sweeps, a per-user socket cap, authorized WebRTC, call, and group relay, and
+`DomainEvent` fan-out. `sfu.ts` owns the `SfuTokenIssuer` boundary. Frames use
 protocol version `1` and are validated with Valibot
 (`src/schemas/realtime.schema.ts`); SDP, ICE candidates, and tokens never reach
 logs. `src/index.ts` stays fetch-only; upgrades require `src/dev.ts`, which
-starts the sweep timer and passes the `ws` server to `serve`.
+starts the presence and call sweep timers and passes the `ws` server to `serve`.
 
 ### `src/context/`, `src/schemas/`, and `src/lib/`
 
@@ -317,16 +304,12 @@ brand column lives in `Components/Auth/AuthPreviewPane`.
 ### `Main/`
 
 The signed-in shell. `MainForm` owns tab visibility, theme changes, and the
-profile and notification menus. The navbar is `Components/Navigation/MainNavBar`.
-`Views/Rooms` keeps its pure `RoomJoinSummary`; `Views/Chats` splits the view
-entry point, message actions, conversation feed, in-chat search, info sidebar,
-sample data, and themed dialogs across partial files; `Views/Friends` splits the
-entry point, friend list, requests, navigation, sample data, and dialogs across
-partial files, and uses the shared `RoundedSelect` for its sort and filter
-pills. Chats support reply, reaction, recall, forward, pin, voice notes,
-profile dialogs, and a searchable settings sidebar. Friends support search,
-sort, filter, alphabetical grouping, request acceptance and recall, and themed
-profile and confirmation dialogs.
+profile and notification menus. `Views/Rooms` keeps its pure
+`RoomJoinSummary`; `Views/Chats` and `Views/Friends` split their entry point,
+feed or list, actions, search, sample data, and dialogs across partial files.
+Chats support reply, reaction, recall, forward, pin, voice notes, and a
+searchable settings sidebar. Friends support search, sort, filter, grouping,
+request acceptance and recall, and themed profile dialogs.
 
 ### `Tests/`
 
@@ -345,9 +328,9 @@ ship together. The main project excludes `Tests/**`. Tests run through the
 
 The media surface is a WebView2 control. The native client owns navigation,
 chat, friendship, and settings; the embedded page owns camera and microphone
-capture and both media paths: peer-to-peer for one-to-one Sparks and SFU for
-group Rooms. The bridge between them is a narrow, documented message contract.
-See `docs/adr/0002-media-surface.md` and `docs/adr/0004-group-call-topology.md`.
+capture for peer-to-peer Sparks and SFU Rooms through a narrow message
+contract. See `docs/adr/0002-media-surface.md` and
+`docs/adr/0004-group-call-topology.md`.
 
 ## Data model
 
@@ -367,6 +350,7 @@ Planned Firestore collections:
 | `spark_decisions` | spark_id, user_id, decision, decided_at                               |
 | `rooms`           | id, owner_id, state, max_participants, created_at, ended_at           |
 | `room_participants` | room_id, user_id, joined_at, left_at, role                          |
+| `calls`           | id, caller_id, callee_id, state, created_at, ring_expires_at, accepted_at, ended_at, ended_by, end_reason |
 | `friendships`     | id, user_low, user_high, created_at, removed_at                       |
 | `blocks`          | blocker_id, blocked_id, created_at                                    |
 | `conversations`   | id, friendship_id, last_message_at                                    |
@@ -447,6 +431,26 @@ A date match is still a one-to-one Spark. The server filters the queue by the
 user's explicit preferences, scores only the fields the user marked as
 matchable, and never sends a rejection reason to the other person.
 
+### Direct call
+
+```text
+ringing -> accepted -> ended
+        -> declined
+        -> missed
+ringing -> ended (caller cancels)
+active  -> ended (block or unfriend)
+```
+
+Rules:
+
+- One ringing or accepted call per user; another invite is `CALLER_BUSY` or
+  `CALLEE_BUSY`.
+- `acceptCall` rechecks block and friendship; an expired invite is `CALL_MISSED`.
+- A scheduled sweep moves an expired ring to `missed` and publishes
+  `call.missed`.
+- A block, unfriend, or either participant ends it with a recorded reason.
+- A media signal is authorized only while the call is `accepted`.
+
 ## API conventions
 
 - JSON over HTTPS.
@@ -477,20 +481,18 @@ future view models free of WinForms types.
 
 ## Known risks
 
-- Group rooms need an SFU. Mesh works for a local three-person demo but not for
-  a reliable five-person call on typical home upload bandwidth.
-- Date mode can encode bias if it is allowed to infer traits. Restrict it to
-  explicit, user-editable fields and explicit preferences.
-- Firestore document design is the main data risk. Avoid unbounded arrays,
-  hot single documents, and collection scans; model messages as a subcollection
-  and queue state in Realtime Database.
-- Security rules are production code. Deny direct client writes by default and
+- Group rooms need an SFU; mesh does not hold a five-person call on home
+  upload bandwidth.
+- Date mode can encode bias if it infers traits. Restrict it to explicit,
+  user-editable fields and preferences.
+- Firestore document design is the main data risk: avoid unbounded arrays, hot
+  documents, and collection scans; keep messages in a subcollection.
+- Security rules are production code; deny direct client writes by default and
   cover them with emulator tests before launch.
-- WebRTC in a WinForms host is the highest technical risk. The WebView2 media
-  surface is the mitigation; validate it in the first vertical slice.
-- Serverless platforms may not support long-lived WebSocket signaling. Choose a
-  runtime that does, or move signaling to a dedicated service. See
+- WebRTC in a WinForms host is the highest technical risk; WebView2 is the
+  mitigation.
+- Serverless platforms may not support long-lived WebSocket signaling; see
   `docs/adr/0001-initial-stack.md`.
 - Moderation of live media is expensive and privacy-sensitive. Start with
-  report-and-block, clear camera and microphone controls, and human review; do
-  not promise automatic detection before it exists.
+  report-and-block, clear media controls, and human review; do not promise
+  automatic detection before it exists.

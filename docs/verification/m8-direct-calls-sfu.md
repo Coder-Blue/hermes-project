@@ -2,7 +2,7 @@
 
 ## Scope
 
-- `apps/server/src/domain/call.ts`: pure direct call state transitions (`ringing -> active -> ended`, `declined`, `cancelled`, `missed`) and timeout checks.
+- `apps/server/src/domain/call.ts`: pure direct call state transitions (`ringing -> accepted -> ended`, `declined`, `cancelled`, `missed`) and timeout checks.
 - `apps/server/src/repositories/call-repository.ts`: `CallRepository` port and in-memory adapter enforcing one active call per user.
 - `apps/server/src/realtime/sfu.ts`: `SfuTokenIssuer` boundary and opaque, non-verifiable development token issuer (`30s`–`900s` bounded TTL, no embedded room/user ids).
 - `apps/server/src/services/call-service.ts`: idempotent invite, friendship/block/suspension rechecks on accept, ringing timeout sweep, auto-end on block/unfriend, and room-scoped SFU token issuance.

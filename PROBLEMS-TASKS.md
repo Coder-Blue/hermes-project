@@ -238,7 +238,8 @@ adds staging connection limits. Evidence: `docs/verification/pr-47-m7.md`.
       launch.
 
 Handoff: when M8 merges, iamzyzy implements F8 call persistence and the real SFU
-token signer if the provider is selected.
+token signer if the provider is selected. Evidence:
+`docs/verification/pr-48-m8.md`.
 
 ### M9: hardening
 
