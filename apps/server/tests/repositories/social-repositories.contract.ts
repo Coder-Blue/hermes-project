@@ -71,6 +71,12 @@ export function runSocialRepositoriesContractTests(
         id: "conv_u1:u2",
       });
       await expect(conversations.listByUserId("u2")).resolves.toHaveLength(1);
+
+      await conversations.touchLastMessage("conv_u1:u2", "2026-06-01T00:05:00.000Z");
+      await conversations.touchLastMessage("conv_u1:u2", "2026-06-01T00:03:00.000Z");
+      await expect(conversations.findById("conv_u1:u2")).resolves.toMatchObject({
+        lastMessageAt: "2026-06-01T00:05:00.000Z",
+      });
     });
 
     it("enforces bidirectional block checks, supports unblock, and stores reports", async () => {

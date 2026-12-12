@@ -129,5 +129,27 @@ export function createFirestoreConversationRepository<
         });
       });
     },
+
+    async touchLastMessage(rawId: string, lastMessageAt: string): Promise<void> {
+      const conversationId = validateConversationId(rawId);
+
+      return withFirestoreBoundary(() => {
+        const convRef = db.collection(CONVERSATIONS_COLLECTION).doc(conversationId);
+
+        return db.runTransaction(async (transaction): Promise<void> => {
+          const existing = decodeConversation(await transaction.get(convRef));
+
+          if (existing === null) {
+            return;
+          }
+
+          if (existing.lastMessageAt !== null && existing.lastMessageAt >= lastMessageAt) {
+            return;
+          }
+
+          transaction.set(convRef, encodeConversation({ ...existing, lastMessageAt }));
+        });
+      });
+    },
   };
 }

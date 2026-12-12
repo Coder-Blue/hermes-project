@@ -49,5 +49,22 @@ export function createInMemoryConversationRepository(
 
       return { created: true, conversation: cloneConversation(conversation) };
     },
+
+    async touchLastMessage(id: string, lastMessageAt: string): Promise<void> {
+      const existing = store.get(id);
+
+      if (existing === undefined) {
+        return;
+      }
+
+      if (existing.lastMessageAt !== null && existing.lastMessageAt >= lastMessageAt) {
+        return;
+      }
+
+      store.set(id, {
+        ...existing,
+        lastMessageAt,
+      });
+    },
   };
 }

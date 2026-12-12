@@ -233,6 +233,10 @@ M4 follow-up: `social-service.ts` emits a `friend.removed` domain event on both
 unfriend and block; conversation list filtering and WebSocket frame delivery
 remain open for M5 and M7. P-10 is closed for M4.
 
+M5 follow-up: `chat-service.ts` filters `listConversations` by active
+friendship and bidirectional block state and refuses all reads/writes after
+unfriend or block. WebSocket frame delivery remains open for M7.
+
 ### P-11 Direct calls
 
 `inviteCall` does not check whether either user already has a ringing or
@@ -385,6 +389,12 @@ The in-memory message cursor encodes a message id, while the Firestore adapter
 encodes `sent_at` and calls `startAfter(sentAt)`. Two messages with the same
 timestamp can skip or repeat. A cursor must identify a stable `(sentAt, id)`
 pair.
+
+M5 follow-up: `domain/conversation.ts` and `message-repository.ts` encode and
+decode an opaque base64url cursor over `(sentAt, messageId)` with strict
+Valibot validation, ordering messages descending by `(sentAt, id)` without
+skipping or repeating equal timestamps. P-20 is closed for M5; F7 remains the
+Firestore composite index handoff.
 
 ### P-21 Age data
 

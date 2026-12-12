@@ -5,6 +5,7 @@ import type {
   ConversationRepository,
   DecisionRepository,
   FriendshipRepository,
+  MessageRepository,
   ProfileRepository,
   QueueRepository,
   ReportRepository,
@@ -14,6 +15,7 @@ import type {
 import type {
   AuthService,
   BlockChecker,
+  ChatService,
   DomainEventPublisher,
   ProfileService,
   RoomBlockEvictor,
@@ -46,6 +48,7 @@ export type AppDependencies = {
   friendshipRepository?: FriendshipRepository;
   blockRepository?: BlockRepository;
   conversationRepository?: ConversationRepository;
+  messageRepository?: MessageRepository;
   reportRepository?: ReportRepository;
   idempotencyStore?: IdempotencyStore;
   clock?: Clock;
@@ -60,4 +63,5 @@ export type V1RouterServices = {
   profile: ProfileService;
   spark: SparkService;
   social: SocialService;
+  chat: ChatService;
 };

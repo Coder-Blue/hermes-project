@@ -9,6 +9,7 @@ import type { BlockRepository } from "../../src/repositories/block-repository.js
 import type { ConversationRepository } from "../../src/repositories/conversation-repository.js";
 import type { DecisionRepository } from "../../src/repositories/decision-repository.js";
 import type { FriendshipRepository } from "../../src/repositories/friendship-repository.js";
+import type { MessageRepository } from "../../src/repositories/message-repository.js";
 import type { ProfileRepository } from "../../src/repositories/profile-repository.js";
 import type { QueueRepository } from "../../src/repositories/queue-repository.js";
 import type { ReportRepository } from "../../src/repositories/report-repository.js";
@@ -29,6 +30,7 @@ export type TestAppOptions = {
   friendshipRepository?: FriendshipRepository;
   blockRepository?: BlockRepository;
   conversationRepository?: ConversationRepository;
+  messageRepository?: MessageRepository;
   reportRepository?: ReportRepository;
   idempotencyStore?: IdempotencyStore;
   clock?: Clock;
@@ -86,6 +88,10 @@ export function createTestApp(options: TestAppOptions = {}): AppRouter {
 
   if (options.conversationRepository !== undefined) {
     deps.conversationRepository = options.conversationRepository;
+  }
+
+  if (options.messageRepository !== undefined) {
+    deps.messageRepository = options.messageRepository;
   }
 
   if (options.reportRepository !== undefined) {

@@ -3,6 +3,8 @@ import type {
   ConnectDecisionRecord,
   ConversationRecord,
   FriendshipRecord,
+  MessageCursor,
+  MessageRecord,
   QueueEntry,
   ReportRecord,
   SparkSession,
@@ -104,6 +106,42 @@ export type ConversationRepository = {
   findByFriendshipId(friendshipId: string): Promise<ConversationRecord | null>;
   listByUserId(userId: string): Promise<ConversationRecord[]>;
   createIfAbsent(conversation: ConversationRecord): Promise<CreateConversationResult>;
+  touchLastMessage(id: string, lastMessageAt: string): Promise<void>;
+};
+
+export type MessagePage = {
+  items: MessageRecord[];
+  nextCursor: string | null;
+};
+
+export type ListMessagesQuery = {
+  conversationId: string;
+  limit: number;
+  cursor?: MessageCursor | undefined;
+};
+
+export type MarkMessagesReceiptResult = {
+  messages: MessageRecord[];
+  changedIds: string[];
+};
+
+export type MessageRepository = {
+  create(message: MessageRecord): Promise<void>;
+  findById(conversationId: string, messageId: string): Promise<MessageRecord | null>;
+  findByIds(conversationId: string, messageIds: readonly string[]): Promise<MessageRecord[]>;
+  listByConversation(query: ListMessagesQuery): Promise<MessagePage>;
+  markDelivered(
+    conversationId: string,
+    messageIds: readonly string[],
+    recipientId: string,
+    deliveredAt: string,
+  ): Promise<MarkMessagesReceiptResult>;
+  markRead(
+    conversationId: string,
+    messageIds: readonly string[],
+    recipientId: string,
+    readAt: string,
+  ): Promise<MarkMessagesReceiptResult>;
 };
 
 export type ReportRepository = {
