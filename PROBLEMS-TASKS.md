@@ -379,14 +379,14 @@ the `friend.removed` event still fires.
 
 ### F7: chat and messages
 
-- [ ] Store conversations and messages in Firestore subcollections.
-- [ ] Implement a stable cursor over `(sent_at, id)`.
-- [ ] Add the composite index for the message query.
-- [ ] Update `last_message_at` in the same write as the message.
-- [ ] Test equal timestamps and page boundaries.
+- [x] Store conversations and messages in Firestore subcollections.
+- [x] Implement a stable cursor over `(sent_at, id)`.
+- [x] Add the composite index for the message query.
+- [x] Update `last_message_at` in the same write as the message.
+- [x] Test equal timestamps and page boundaries.
 
-Handoff: when F7 merges, Carliouz runs M5 against the emulator and verifies
-cursor stability.
+Handoff: Carliouz wires F7 and reruns M5; P-30 batching needs a shared port.
+Evidence and limits: `docs/verification/firebase-chat-f7.md`, `docs/FIREBASE-CHAT.md`.
 
 ### F8: rooms, participants, calls
 

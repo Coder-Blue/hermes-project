@@ -22,7 +22,7 @@ The repository is an initial scaffold:
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
 F1 provides emulators/rules. F2 Auth, F3 Firestore user/profile, and F4 Realtime
-Database queue/presence adapters sit behind ports; see `docs/FIREBASE-QUEUE.md`.
+Database queue/presence and F5-F7 Firestore adapters sit behind ports; see `docs/FIREBASE-CHAT.md`.
 Staging access is verified; automatic composition and smoke runs remain pending.
 
 F2 Auth, F3 Firestore, F4 Realtime Database, M3 queue/matching, M4 social rules,
@@ -263,9 +263,9 @@ events. They must be idempotent where a retry is possible.
 
 Ports and adapters for users, profiles, queue, sparks, decisions, friendships,
 blocks, conversations, messages, and reports; every port has an in-memory
-adapter and a contract suite under `apps/server/tests/repositories`. F2-F6 add
+adapter and a contract suite under `apps/server/tests/repositories`. F2-F7 add
 the Firebase auth, Firestore, queue, Spark, decision, friendship, block,
-conversation, report, and transaction adapters.
+conversation, message, report, and transaction adapters.
 
 Firebase adapters keep Firestore collection paths, Realtime Database paths,
 security-rule assumptions, and emulator setup here, not in routes or domain.
