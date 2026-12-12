@@ -5,6 +5,8 @@ export type * from "./firebase.js";
 
 export type * from "./http.js";
 
+export type * from "./realtime.js";
+
 export type * from "./repositories.js";
 
 export type * from "./runtime.js";

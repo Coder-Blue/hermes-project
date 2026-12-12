@@ -15,6 +15,7 @@ import type {
   ReportRecord,
   RoomParticipantRole,
   RoomState,
+  UserPresence,
   UserProfile,
 } from "./domain.js";
 import type {
@@ -110,6 +111,12 @@ export type ListFriendsResult =
   | { ok: true; friends: FriendSummary[] }
   | { ok: false; reason: SocialFailureReason };
 
+export type ListFriendsPresenceResult =
+  | { ok: true; presences: UserPresence[] }
+  | { ok: false; reason: SocialFailureReason };
+
+export type BatchPresenceResolver = (userIds: readonly string[]) => Promise<UserPresence[]>;
+
 export type RemoveFriendResult =
   | { ok: true; removed: boolean }
   | { ok: false; reason: SocialFailureReason };
@@ -147,11 +154,13 @@ export type SocialServiceDependencies = {
   clock: Clock;
   idGenerator: IdGenerator;
   evictFromRooms?: RoomBlockEvictor | undefined;
+  resolvePresences?: BatchPresenceResolver | undefined;
   onEvent?: DomainEventPublisher | undefined;
 };
 
 export type SocialService = {
   listFriends(principal: AuthPrincipal): Promise<ListFriendsResult>;
+  listFriendsPresence(principal: AuthPrincipal): Promise<ListFriendsPresenceResult>;
   removeFriend(principal: AuthPrincipal, friendId: string): Promise<RemoveFriendResult>;
   listBlocks(principal: AuthPrincipal): Promise<ListBlocksResult>;
   blockUser(

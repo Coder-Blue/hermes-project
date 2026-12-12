@@ -9,10 +9,9 @@ the implementation.
 The repository is an initial scaffold:
 
 - `apps/server` is a Hono 5 app factory with request-id, structured errors,
-  session bootstrap, and the M1-M5 slices: age gate, profile/Date mode,
-  queue/matching, decisions/friendship/block/reports, and chat. It exposes auth,
-  profile, spark, friends, report, and conversation routes. Vitest covers every
-  layer; WebRTC signaling and realtime chat transport await their ports.
+  session bootstrap, and the M1-M7 slices: age gate, profile/Date mode,
+  queue/matching, decisions/friendship/block/reports, chat, group rooms, and the
+  WebSocket presence and signaling relay. Vitest covers every layer.
 - `apps/client` is the .NET 10 WinForms client: auth flows, the main shell,
   rooms, chats, and friends views, with shared components, theme, validation
   helpers, and 119 xUnit tests under `apps/client/Tests`; `dotnet format` and a
@@ -26,11 +25,10 @@ Database queue/presence, and F5-F7 Firestore adapters sit behind ports; see
 `docs/FIREBASE-CHAT.md`. Staging access is verified; automatic composition and
 smoke runs remain pending.
 
-F2-F7 Firebase adapters, M3 queue/matching, M4 social rules, M5 chat, and M6
-room lifecycle (in-memory) stay behind ports until composition switches. F8
-owns Firestore room persistence. WebRTC signaling and realtime chat transport
-remain absent. The client screens are demo UI over local validation; planned
-paths below remain contracts, not existing code.
+M3 queue/matching, M4 social rules, M5 chat, and M6 room lifecycle are
+implemented in memory behind their ports. F8 owns Firestore room persistence;
+M8 owns direct calls and SFU tokens. The client screens are demo UI over local
+validation; planned paths below remain contracts, not existing code.
 
 ## Runtime shape
 
@@ -157,19 +155,21 @@ apps/
     src/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
-      domain/        auth.ts, conversation.ts, decision.ts, matching.ts, profile.ts, room.ts, social.ts, user.ts
+      domain/        auth.ts, conversation.ts, decision.ts, matching.ts, profile.ts, realtime.ts, room.ts, social.ts, user.ts
       lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
+      realtime/      hub.ts, node-websocket.ts, signaling.ts
       repositories/  block-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/*
-      routes/        auth.ts, chat.ts, friends.ts, profile.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime-database, room, social, spark), text.ts
-      services/      auth-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ domain.ts, firebase.ts, http.ts, repositories.ts, runtime.ts, services.ts, index.ts
+      routes/        auth.ts, chat.ts, friends.ts, profile.ts, realtime.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
+      schemas/       *.schema.ts (auth, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime, realtime-database, room, social, spark), text.ts
+      services/      auth-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ domain.ts, firebase.ts, http.ts, realtime.ts, repositories.ts, runtime.ts, services.ts, index.ts
     tests/
-      app/, domain/        app.test.ts, conversation.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, room.test.ts, user.test.ts
+      app/, domain/        app.test.ts, conversation.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, realtime.test.ts, room.test.ts, user.test.ts
       firebase/, lib/      auth-*.test.ts, env.test.ts, firebase*.emulator.test.ts, firebase-env.test.ts, firestore-*.test.ts, idempotency.test.ts, realtime-*.test.ts
       middleware/, schemas/, support/, types/ auth.test.ts, error.test.ts, validate.test.ts, text.test.ts, barrel.test.ts, helpers.ts, token-verifier.contract.ts
+      realtime/            hub-fixtures.ts, hub-limits.test.ts, hub.test.ts
       repositories/        decision-, message-, profile-, queue-, room-, social-, spark-, user-repository.*
-      routes/, services/   auth, chat, decisions, profile, rooms, social, and spark routes; auth-, chat-, eligibility-, room-, social-, and spark-service tests
+      routes/, services/   auth, chat, decisions, profile, realtime, rooms, social, and spark routes; auth-, chat-, eligibility-, room-, social-, and spark-service tests
     package.json, tsconfig.json, tsconfig.test.json
     vitest.config.ts, vitest.emulator.config.ts
     pnpm-lock.yaml, pnpm-workspace.yaml
@@ -215,19 +215,21 @@ Thin Hono route modules. Each route validates input, resolves the authenticated
 user, calls a service, and maps the result to a response. Route modules do not
 contain business rules.
 
-Implemented protected route groups: `auth`, `profile`, `spark`, `friends`, `reports`, `chat`, `rooms`:
+Implemented protected route groups: `auth`, `profile`, `spark`, `friends`,
+`reports`, `chat`, `rooms`, and `realtime`:
 
-| Group     | Responsibility                                             |
-| --------- | ---------------------------------------------------------- |
-| `auth`    | session bootstrap, 18+ verify-age, refresh, revoke         |
-| `profile` | profile read and update, avatar upload intent, age gate    |
-| `spark`   | join queue, leave queue, current session, date mode, connect decision |
-| `rooms`   | create a room, join, leave, end, participant list          |
-| `friends` | list, remove, block, unblock, presence                     |
-| `chat`    | conversation list, message page, send, read receipt        |
-| `reports` | create report, list own reports                            |
-| `calls`   | direct call invite, accept, decline, end                   |
-| `health`  | readiness and version                                      |
+| Group      | Responsibility                                             |
+| ---------- | ---------------------------------------------------------- |
+| `auth`     | session bootstrap, 18+ verify-age, refresh, revoke         |
+| `profile`  | profile read and update, avatar upload intent, age gate    |
+| `spark`    | join queue, leave queue, current session, date mode, connect decision |
+| `rooms`    | create a room, join, leave, end, participant list          |
+| `friends`  | list, remove, block, unblock, batched friend presence      |
+| `chat`     | conversation list, message page, send, read receipt        |
+| `reports`  | create report, list own reports                            |
+| `realtime` | authenticated WebSocket handshake, presence, signaling relay |
+
+`health` lives on the root app, and direct calls await M8.
 
 ### `src/domain/`
 
@@ -235,10 +237,10 @@ Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
 Implemented: `auth.ts`, `user.ts`, `profile.ts`, `matching.ts`, `decision.ts`,
-`conversation.ts`, `social.ts`, and `room.ts` (Date mode, queue, Spark, and room
-transitions, decisions, message ordering, receipts, block, report categories,
-and 3-to-5 room capacity and ownership). The injected `Clock` lives in
-`src/lib/clock.ts`.
+`conversation.ts`, `social.ts`, `room.ts`, and `realtime.ts` (Date mode, queue,
+Spark, room, and presence transitions, decisions, message ordering, receipts,
+block, report categories, 3-to-5 room capacity and ownership, and signal
+authorization). The injected `Clock` lives in `src/lib/clock.ts`.
 
 Planned modules:
 
@@ -267,16 +269,23 @@ in-memory adapter and a contract suite under `apps/server/tests/repositories`.
 F2-F7 add the Firebase adapters; F8 owns Firestore rooms, participants, the
 transactional 3-to-5 capacity check, and block eviction.
 
-Firebase adapters keep Firestore collection paths, Realtime Database paths,
-security-rule assumptions, and emulator setup here, not in routes or domain.
-Every repository method takes an explicit Firebase client or transaction. The
-Admin SDK is server-only; the Windows client never receives a service account.
+Firebase adapters keep collection paths, Realtime Database paths, rules
+assumptions, and emulator setup here, not in routes or domain, and always take
+an explicit client or transaction. The Admin SDK is server-only.
 
 ### `src/realtime/`
 
-WebSocket connection registry, presence, queue notifications, room membership,
-SFU token issuance, signaling relay, and chat fan-out. Validate every inbound
-frame with Valibot and authorize it against the user, Spark session, or Room.
+Implemented in `src/realtime/hub.ts`, `src/realtime/signaling.ts`,
+`src/realtime/node-websocket.ts`, and `src/routes/realtime.ts`
+(`/api/v1/realtime/ws`). The transport is the `@hono/node-server` built-in
+`upgradeWebSocket` with a `ws` server passed to `serve({ websocket })`;
+`@hono/node-ws` is deprecated and absent. The hub manages authenticated
+connections, presence leases, heartbeat renewal, idle sweeps, a per-user socket
+cap, authorized WebRTC and group relay, and `DomainEvent` fan-out. Frames use
+protocol version `1` and are validated with Valibot
+(`src/schemas/realtime.schema.ts`); SDP, ICE candidates, and tokens never reach
+logs. `src/index.ts` stays fetch-only; upgrades require `src/dev.ts`, which
+starts the sweep timer and passes the `ws` server to `serve`.
 
 ### `src/context/`, `src/schemas/`, and `src/lib/`
 
@@ -297,10 +306,10 @@ Screens compose these components; components never depend on a screen.
 ### `Core/`
 
 Shared data-free helpers: palette and font ownership (`Theme/`), SVG rendering
-(`SvgIconHelper`, the embedded Be Vietnam Pro typeface through `AppTypeface`, and
-the transparent vector brand mark through `BrandAssets`), and pure validation
-(`Validation/`). Forms and components may depend on Core; Core never depends on a
-form or component.
+(`SvgIconHelper`, the embedded Be Vietnam Pro typeface through `AppTypeface`,
+and the transparent brand mark through `BrandAssets`), and pure validation.
+Forms and components may depend on Core; Core never depends on a form or
+component.
 
 ### `Auth/`
 
@@ -447,35 +456,27 @@ matchable, and never sends a rejection reason to the other person.
 - `Authorization: Bearer <access token>` for authenticated routes.
 - Request id header accepted and echoed.
 - Idempotency key required for decision, message send, block, and call invite.
-- Errors use a stable shape:
-
-```json
-{
-  "error": {
-    "code": "SPARK_ALREADY_ACTIVE",
-    "message": "Ban dang trong mot cuoc tro chuyen khac.",
-    "requestId": "..."
-  }
-}
-```
-
+- Errors use a stable shape: `{ "error": { "code", "message", "requestId" } }`
+  with a Vietnamese message and an English code.
 - User-facing messages are Vietnamese. Codes and logs are English.
 - Pagination uses an opaque cursor, not page numbers.
+- WebSocket frames carry `v: 1`, a discriminated `type`, and Valibot-validated
+  fields; server errors reuse the same code vocabulary as HTTP.
 
 ## Testing
 
 Server tests use Vitest at `apps/server/tests`, grouped by layer. Route tests use
 `app.request()`; domain tests are pure and table-driven. The Firebase emulator
 suite lives in `tests/firebase` and runs in its own workflow. Add a test for
-every state transition and every refusal path.
+every state transition and every refusal path. WebSocket tests start a real
+`ws` server and assert frames end to end.
 
 Client tests use xUnit at `apps/client/Tests`. Pure helpers such as
 `InputValidation`, `AgeGate`, and `RoomJoinSummary` are table-tested. Form tests
-run on an STA thread through `StaTestRunner`, assert named controls, Vietnamese
-copy, navigation, DPI layout, password toggles, validation, the 18+ age gate,
-the date-mode color change, the icon navbar, and the chat view's three-column
-layout, conversation switching, search, sending, and info sidebar. Keep future
-view models free of WinForms types.
+run on an STA thread through `StaTestRunner` and assert named controls,
+Vietnamese copy, navigation, DPI layout, validation, the age gate, date-mode,
+the icon navbar, and the chat view's layout, search, sending, and sidebar. Keep
+future view models free of WinForms types.
 
 ## Known risks
 

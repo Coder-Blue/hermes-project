@@ -66,6 +66,16 @@ export function createFriendsRoutes(socialService: SocialService): AppRouter {
     return c.json({ friends: result.friends });
   });
 
+  router.get("/presence", async (c) => {
+    const result = await socialService.listFriendsPresence(getAuth(c));
+
+    if (!result.ok) {
+      throw toSocialAppError(result.reason);
+    }
+
+    return c.json({ presences: result.presences });
+  });
+
   router.delete("/:friendId", async (c) => {
     const params = parseParams(c, FriendIdParamsSchema);
     const result = await socialService.removeFriend(getAuth(c), params.friendId);

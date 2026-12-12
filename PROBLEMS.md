@@ -269,6 +269,9 @@ presence or a repository call rejects, the rejection is unhandled and the
 socket stays open. The handler must catch, log ids and the outcome only, and
 close the socket with a policy code when registration fails.
 
+M7 follow-up: callbacks await inside a try/catch and wait for registration;
+failure closes with `1008 REGISTRATION_FAILED`. P-13 is closed.
+
 ### P-14 Hono usage
 
 The branch uses Hono 4.13.16. Hono 5.0.1 is current: it moves runtime
@@ -286,6 +289,11 @@ so unknown routes return Hono's default text, not the documented error shape.
 The baseline applies auth once at the protected router boundary, validates
 body, params, and query through one helper, and registers a structured
 not-found handler.
+
+M7 follow-up: the route uses the `@hono/node-server` `upgradeWebSocket` with a
+`ws` server passed through `serve({ websocket })`. The submitted
+`@hono/node-ws` dependency is deprecated by the Hono docs and is removed; `ws`
+moves to runtime dependencies.
 
 ### P-15 Rate limits
 
@@ -434,18 +442,20 @@ closed for M1; the Firestore adapter remains the open handoff.
 - P-27: `CODEBASE.md` described a two-test scaffold while the branch had a full
   API; docs must match the branch.
 - P-28: add `secureHeaders`, a body-size limit, and a JSON content-type policy.
-- P-29: presence needs a lease or idle timeout; a disconnect without a close
-  frame must expire.
-  F4 follow-up: the Realtime Database presence adapter writes a caller-supplied
-  `expires_at` lease, purges stale presence on read, and registers
-  `onDisconnect().remove()` before writing online state. M7 still owns the
-  heartbeat, WebSocket renewal, and idle timeout that keep a live lease fresh, so
-  P-29 is addressed at the adapter layer but not closed end to end.
+- P-29: presence leases must expire.
+  F4 follow-up: the Realtime Database adapter writes `expires_at`, purges stale
+  presence on read, and registers `onDisconnect().remove()`.
+  M7 follow-up: the hub renews leases on connect, ping, and heartbeat, sweeps
+  idle sockets with `4000 IDLE_TIMEOUT`, caps sockets per user, and marks users
+  offline on close or timeout. A signal burst persists at most once per half
+  lease while still extending the in-memory lease. P-29 is closed at the
+  transport layer; F4 still selects the presence adapter.
 - P-30: batch friend profiles, presence, and conversation block checks.
-  P-30 follow-up: `listFriends` batches user and profile lookups with
-  `findByIds` and `findByUserIds`; presence batching remains M7. M5
-  `listConversations` still calls `blocks.isBlocked` once per conversation;
-  P-30 stays open: Carliouz must publish a batch block-check port and update M5.
+  F4/M4 follow-up: `listFriends` batches users and profiles. M7 adds
+  `GET /api/v1/friends/presence`, which resolves presence and block checks in
+  parallel but still issues one repository read per friend. M5
+  `listConversations` still calls `blocks.isBlocked` per conversation. P-30
+  stays open for a batch block-check port in M5.
 
 ## Target comparison
 
@@ -453,17 +463,17 @@ closed for M1; the Firestore adapter remains the open handoff.
 | --- | ----------------------------------------------------------- | --------------------------- | ------------------------ |
 | 1   | Join queue and pair two local users                         | Partial, no auth            | Carliouz M3              |
 | 2   | Live video starts immediately                               | Missing                     | Desktop/media track      |
-| 3   | Text chat alongside video                                   | Missing                     | Carliouz M5              |
+| 3   | Text chat alongside video                                   | M5 chat in-memory           | Desktop media M8         |
 | 4   | Mute, camera off, leave without confirmation                | Client demo only            | Desktop track            |
-| 5   | Private connect decision                                    | Partial, no window          | Carliouz M4              |
-| 6   | Mutual yes creates exactly one friendship                   | Partial, in-memory          | Carliouz M4 + iamzyzy F6 |
-| 7   | One-sided yes creates no friendship and no event            | Partial                     | Carliouz M4              |
-| 8   | Friend message and direct call                              | Partial, in-memory          | Carliouz M5, M8          |
-| 9   | Block prevents matching and messaging immediately           | Partial, in-memory          | Carliouz M4 + iamzyzy F6 |
+| 5   | Private connect decision                                    | M4 in-memory                | Carliouz M8              |
+| 6   | Mutual yes creates exactly one friendship                   | M4 in-memory, F6 adapter    | Carliouz M8              |
+| 7   | One-sided yes creates no friendship and no event            | M4 in-memory                | Carliouz M8              |
+| 8   | Friend message and direct call                              | M5 chat, M7 signaling/presence | Carliouz M8              |
+| 9   | Block prevents matching and messaging immediately           | M4/M5 in-memory, F6 adapter | Carliouz M8              |
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
 | 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8         |
 | 12  | Block removes the blocked person from a Room immediately    | M6 in-memory, F8 storage pending | iamzyzy F8         |
-| 13  | Request-level tests for every transition                    | 15 tests for twelve areas   | All slices               |
+| 13  | Request-level tests for every transition                    | 364 server tests, 61 emulator | All slices               |
 
 Rows 2 and 4 require the Windows client, WebView2, WebRTC, and SFU/TURN tracks,
 which are outside this server and Firebase plan. The plan in
@@ -472,26 +482,16 @@ consume; it does not claim end-to-end media coverage.
 
 ## What changed in this revision
 
-- Removed Firebase adapters, Firebase Auth verification, Firebase environment
-  variables, `firebase.json`, rules, indexes, and the `firebase-admin`
-  dependency.
-- Removed Postman workspace artifacts.
-- Upgraded Hono to 5.0.1 and kept the Node adapter current.
-- Added `AppEnv` and typed middleware so routes and middleware share one
-  context contract.
-- Added `AppError`, a bounded logger, a validated request id, a structured
-  404, and a single protected-router boundary.
-- Added Valibot helpers for body, path, and query parsing, with issue paths and
-  Vietnamese messages for default and custom issues, and tests for each failure
-  mode.
-- Added a development-only token verifier, guarded by `ALLOW_DEV_AUTH` and
-  rejected in production; the environment now defaults to production and the
-  example ships dev auth disabled.
-- Added `vitest.config.ts`, `tsconfig.test.json`, 27 tests, and coverage
-  thresholds.
-- Reverted the unrelated `RoundedSelect` change so the pull request stays
-  server-only.
-- Updated `CODEBASE.md` to describe the baseline that actually exists.
+- Removed Firebase adapters, Auth verification, environment variables, rules,
+  indexes, Postman artifacts, and the `firebase-admin` dependency; upgraded
+  Hono to 5.0.1 and kept the Node adapter current.
+- Added the typed `AppEnv` context, `AppError`, a bounded logger, a validated
+  request id, a structured 404, and one protected-router boundary.
+- Added Valibot body, path, and query parsing with Vietnamese issue messages.
+- Added a development-only token verifier gated by `ALLOW_DEV_AUTH`.
+- Added the test tsconfig, Vitest config, and coverage thresholds.
+- Reverted the unrelated `RoundedSelect` change and updated `CODEBASE.md` to
+  the baseline that actually exists.
 
 ## Next work
 

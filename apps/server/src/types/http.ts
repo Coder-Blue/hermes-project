@@ -1,5 +1,6 @@
 import type { Context, Hono, MiddlewareHandler } from "hono";
 import type { AuthPrincipal, IdGenerator, TokenVerifier } from "./domain.js";
+import type { RealtimeHub } from "./realtime.js";
 import type {
   BlockRepository,
   ConversationRepository,
@@ -39,6 +40,11 @@ export type AppMiddleware = MiddlewareHandler<AppEnv>;
 
 export type AppRouter = Hono<AppEnv>;
 
+export type RealtimeServerRuntime = {
+  app: AppRouter;
+  realtimeHub: RealtimeHub;
+};
+
 export type AppDependencies = {
   envSource?: EnvSource;
   tokenVerifier?: TokenVerifier | null;
@@ -53,6 +59,9 @@ export type AppDependencies = {
   messageRepository?: MessageRepository;
   reportRepository?: ReportRepository;
   roomRepository?: RoomRepository;
+  realtimeHub?: RealtimeHub;
+  presenceLeaseMs?: number;
+  idleTimeoutMs?: number;
   idempotencyStore?: IdempotencyStore;
   clock?: Clock;
   idGenerator?: IdGenerator;

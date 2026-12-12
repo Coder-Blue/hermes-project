@@ -214,17 +214,16 @@ Evidence: `docs/verification/pr-45-m6.md`.
 
 ### M7: realtime signaling
 
-- [ ] Add `@hono/node-ws`, a hub, and a versioned frame contract.
-- [ ] Validate every inbound frame with Valibot; bound SDP and candidate sizes.
-- [ ] Authorize every offer, answer, candidate, and room signal against
-      membership.
-- [ ] Catch every promise; close the socket on registration failure.
-- [ ] Add presence leases and idle timeout; expire a silent client.
-- [ ] Test invalid JSON, invalid schema, unauthorized sender, and room signal.
-- [ ] Document that SDP, ICE candidates, and tokens never reach logs.
+- [x] Add the `@hono/node-server` built-in `upgradeWebSocket`; `@hono/node-ws` is deprecated and absent.
+- [x] Validate every frame with Valibot; bound SDP and ICE, including empty end-of-candidates.
+- [x] Authorize every offer, answer, candidate, and room signal against membership.
+- [x] Catch every promise, close on registration failure, and queue pre-registration frames.
+- [x] Add presence leases, idle timeout, connection cap, and throttled presence writes.
+- [x] Test invalid JSON, invalid schema, unauthorized sender, room signal, cap, and presence writes.
+- [x] Document that SDP, ICE candidates, and tokens never reach logs.
 
 Handoff: when M7 merges, iamzyzy verifies the presence adapter against F4 and
-adds staging connection limits.
+adds staging connection limits. Evidence: `docs/verification/pr-47-m7.md`.
 
 ### M8: direct calls and SFU boundary
 

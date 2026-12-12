@@ -6,6 +6,7 @@ import { createIdempotencyStore } from "./lib/idempotency.js";
 import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { requestIdMiddleware } from "./middleware/request-id.js";
+import { createRealtimeHub } from "./realtime/hub.js";
 import { createInMemoryBlockRepository } from "./repositories/block-repository.js";
 import { createInMemoryConversationRepository } from "./repositories/conversation-repository.js";
 import { createInMemoryDecisionRepository } from "./repositories/decision-repository.js";
@@ -17,6 +18,7 @@ import { createInMemoryReportRepository } from "./repositories/report-repository
 import { createInMemoryRoomRepository } from "./repositories/room-repository.js";
 import { createInMemorySparkRepository } from "./repositories/spark-repository.js";
 import { createInMemoryUserRepository } from "./repositories/user-repository.js";
+import { createRealtimeRoutes } from "./routes/realtime.js";
 import { createV1Router } from "./routes/v1.js";
 import { createAuthService } from "./services/auth-service.js";
 import { createChatService } from "./services/chat-service.js";
@@ -24,11 +26,12 @@ import { createProfileService } from "./services/profile-service.js";
 import { createRoomService } from "./services/room-service.js";
 import { createSocialService } from "./services/social-service.js";
 import { createSparkService } from "./services/spark-service.js";
-import type { AppDependencies } from "./types/http.js";
+import type { DomainEvent } from "./types/domain.js";
+import type { AppDependencies, RealtimeServerRuntime } from "./types/http.js";
 
-export type { AppDependencies };
+export type { AppDependencies, RealtimeServerRuntime };
 
-export function createApp(deps: AppDependencies = {}): AppRouter {
+export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeServerRuntime {
   const env = loadServerEnv(deps.envSource ?? process.env);
 
   const tokenVerifier =
@@ -56,6 +59,29 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
   const idGenerator = deps.idGenerator ?? (() => randomUUID());
   const idempotencyStore = deps.idempotencyStore ?? createIdempotencyStore({ clock });
 
+  const realtimeHub =
+    deps.realtimeHub ??
+    createRealtimeHub({
+      users: userRepository,
+      queue: queueRepository,
+      sparks: sparkRepository,
+      rooms: roomRepository,
+      friendships: friendshipRepository,
+      blocks: blockRepository,
+      clock,
+      idGenerator,
+      presenceLeaseMs: deps.presenceLeaseMs,
+      idleTimeoutMs: deps.idleTimeoutMs,
+    });
+
+  async function publishDomainEvent(event: DomainEvent): Promise<void> {
+    await realtimeHub.publishDomainEvent(event);
+
+    if (deps.onEvent !== undefined) {
+      await deps.onEvent(event);
+    }
+  }
+
   const authService = createAuthService({ users: userRepository, clock });
 
   const profileService = createProfileService({
@@ -78,7 +104,7 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
     idGenerator,
     decisionWindowSeconds: env.decisionWindowSeconds,
     isBlocked: deps.isBlocked,
-    onEvent: deps.onEvent,
+    onEvent: publishDomainEvent,
   });
 
   const roomService = createRoomService({
@@ -88,7 +114,7 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
     rooms: roomRepository,
     clock,
     idGenerator,
-    onEvent: deps.onEvent,
+    onEvent: publishDomainEvent,
   });
 
   const socialService = createSocialService({
@@ -108,7 +134,10 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
         await deps.evictFromRooms(userA, userB);
       }
     },
-    onEvent: deps.onEvent,
+    resolvePresences(userIds) {
+      return realtimeHub.getUsersPresence(userIds);
+    },
+    onEvent: publishDomainEvent,
   });
 
   const chatService = createChatService({
@@ -121,7 +150,7 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
     idempotency: idempotencyStore,
     clock,
     idGenerator,
-    onEvent: deps.onEvent,
+    onEvent: publishDomainEvent,
   });
 
   const authMiddleware: AppMiddleware = createAuthMiddleware(tokenVerifier);
@@ -139,6 +168,14 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
   });
 
   app.route(
+    "/api/v1/realtime",
+    createRealtimeRoutes({
+      hub: realtimeHub,
+      tokenVerifier,
+    }),
+  );
+
+  app.route(
     "/api/v1",
     createV1Router(authMiddleware, {
       auth: authService,
@@ -150,5 +187,12 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
     }),
   );
 
-  return app;
+  return {
+    app,
+    realtimeHub,
+  };
+}
+
+export function createApp(deps: AppDependencies = {}): AppRouter {
+  return createRealtimeServerApp(deps).app;
 }

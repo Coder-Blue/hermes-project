@@ -8,6 +8,9 @@ import type {
   FirestoreSparkDocument,
   MessageFirestoreClient,
   QueueRepository,
+  RealtimeHub,
+  RealtimeServerRuntime,
+  RegisterConnectionResult,
   RoomDetails,
   RoomRepository,
   RoomService,
@@ -29,6 +32,9 @@ export type ServerTypeSurface = [
   MessageFirestoreClient,
   ApplyDeliveryOutcome,
   ApplyReadOutcome,
+  RealtimeHub,
+  RealtimeServerRuntime,
+  RegisterConnectionResult,
 ];
 
 describe("server type barrel", () => {

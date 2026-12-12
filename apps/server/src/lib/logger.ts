@@ -1,12 +1,16 @@
 type LogLevel = "info" | "warn" | "error";
 
 type LogFields = {
-  requestId?: string;
-  userId?: string;
-  code?: string;
-  status?: number;
-  port?: number;
-  environment?: string;
+  requestId?: string | undefined;
+  userId?: string | undefined;
+  connectionId?: string | undefined;
+  frameType?: string | undefined;
+  targetType?: string | undefined;
+  targetId?: string | undefined;
+  code?: string | undefined;
+  status?: number | undefined;
+  port?: number | undefined;
+  environment?: string | undefined;
   error?: unknown;
 };
 
