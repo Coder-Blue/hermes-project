@@ -18,6 +18,7 @@ export type CallFailureReason =
   | "FRIENDSHIP_INACTIVE"
   | "CALLER_BUSY"
   | "CALLEE_BUSY"
+  | "CALL_ALREADY_EXISTS"
   | "CALL_NOT_FOUND"
   | "NOT_CALL_PARTICIPANT"
   | "NOT_CALL_CALLEE"
@@ -63,4 +64,6 @@ export type CallService = {
     reason: Extract<CallEndReason, "blocked" | "unfriended">,
   ): Promise<DirectCallRecord | null>;
   sweepExpiredCalls(): Promise<number>;
+  startSweepTimer(intervalMs?: number): void;
+  stopSweepTimer(): void;
 };

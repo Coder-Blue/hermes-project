@@ -44,7 +44,7 @@ describe("direct call domain rules", () => {
     expect(isCallRingExpired(ringing, Date.parse("2026-12-12T10:00:30.000Z"))).toBe(true);
 
     const invalidExpiry = sampleCall({ ringExpiresAt: "not-a-timestamp" });
-    expect(isCallRingExpired(invalidExpiry, Date.parse("2026-12-12T10:05:00.000Z"))).toBe(false);
+    expect(isCallRingExpired(invalidExpiry, Date.parse("2026-12-12T10:05:00.000Z"))).toBe(true);
 
     const accepted = sampleCall({ state: "accepted" });
     expect(isCallRingExpired(accepted, Date.parse("2026-12-12T10:05:00.000Z"))).toBe(false);

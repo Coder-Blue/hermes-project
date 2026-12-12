@@ -31,10 +31,7 @@ export function createV1Router(
   api.route("/reports", createReportRoutes(services.social));
   api.route("/conversations", createChatRoutes(services.chat));
   api.route("/rooms", createRoomRoutes(services.rooms));
-
-  if (services.calls !== undefined) {
-    api.route("/calls", createCallRoutes(services.calls));
-  }
+  api.route("/calls", createCallRoutes(services.calls));
 
   v1.route("/", api);
 

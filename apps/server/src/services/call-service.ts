@@ -10,6 +10,7 @@ import {
   isCallParticipant,
   isCallRingExpired,
 } from "../domain/call.js";
+import { logger } from "../lib/logger.js";
 import { resolveEligibleUser } from "./eligibility.js";
 import type { CallEndReason, DirectCallRecord as CallRecord } from "../types/domain.js";
 import type {
@@ -30,6 +31,7 @@ export type {
 
 export function createCallService(deps: CallServiceDependencies): CallService {
   const ringTimeoutSeconds = deps.ringTimeoutSeconds ?? DEFAULT_CALL_RING_TIMEOUT_SECONDS;
+  let sweepTimer: ReturnType<typeof setInterval> | null = null;
 
   async function emitCallEvent(
     type: "call.invited" | "call.accepted" | "call.declined" | "call.missed" | "call.ended",
@@ -53,7 +55,9 @@ export function createCallService(deps: CallServiceDependencies): CallService {
       return call;
     }
 
-    const missedAt = call.ringExpiresAt;
+    const missedAt = Number.isNaN(Date.parse(call.ringExpiresAt))
+      ? new Date(nowMs).toISOString()
+      : call.ringExpiresAt;
 
     const transition = await deps.calls.transitionState({
       callId: call.id,
@@ -79,6 +83,24 @@ export function createCallService(deps: CallServiceDependencies): CallService {
     const friendship = await deps.friendships.findByUsers(userA, userB);
 
     return friendship !== null && friendship.removedAt === null;
+  }
+
+  async function runExpiredCallSweep(): Promise<number> {
+    const now = deps.clock();
+    const nowMs = now.getTime();
+    const nowIso = now.toISOString();
+    const expired = await deps.calls.listRingingExpiredBefore(nowIso);
+    let missedCount = 0;
+
+    for (const call of expired) {
+      const updated = await expireIfTimedOut(call, nowMs);
+
+      if (updated.state === "missed") {
+        missedCount += 1;
+      }
+    }
+
+    return missedCount;
   }
 
   return {
@@ -208,7 +230,11 @@ export function createCallService(deps: CallServiceDependencies): CallService {
               return { ok: false, reason: "CALLER_BUSY" };
             }
 
-            return { ok: false, reason: "CALLEE_BUSY" };
+            if (created.reason === "CALLEE_BUSY") {
+              return { ok: false, reason: "CALLEE_BUSY" };
+            }
+
+            return { ok: false, reason: "CALL_ALREADY_EXISTS" };
           }
 
           await emitCallEvent("call.invited", created.call, nowIso);
@@ -250,7 +276,7 @@ export function createCallService(deps: CallServiceDependencies): CallService {
       ]);
 
       const evaluation = evaluateCallAccept({
-        call: checked,
+        call: existing,
         actorId: uid,
         nowMs,
         isBlocked: blocked,
@@ -314,7 +340,7 @@ export function createCallService(deps: CallServiceDependencies): CallService {
       const blocked = await deps.blocks.isBlocked(checked.callerId, checked.calleeId);
 
       const evaluation = evaluateCallDecline({
-        call: checked,
+        call: existing,
         actorId: uid,
         nowMs,
         isBlocked: blocked,
@@ -379,7 +405,7 @@ export function createCallService(deps: CallServiceDependencies): CallService {
       const blocked = await deps.blocks.isBlocked(checked.callerId, checked.calleeId);
 
       const evaluation = evaluateCallEnd({
-        call: checked,
+        call: existing,
         actorId: uid,
         nowMs,
         isBlocked: blocked,
@@ -424,22 +450,32 @@ export function createCallService(deps: CallServiceDependencies): CallService {
       return ended;
     },
 
-    async sweepExpiredCalls(): Promise<number> {
-      const now = deps.clock();
-      const nowMs = now.getTime();
-      const nowIso = now.toISOString();
-      const expired = await deps.calls.listRingingExpiredBefore(nowIso);
-      let missedCount = 0;
+    sweepExpiredCalls: runExpiredCallSweep,
 
-      for (const call of expired) {
-        const updated = await expireIfTimedOut(call, nowMs);
-
-        if (updated.state === "missed") {
-          missedCount += 1;
-        }
+    startSweepTimer(
+      intervalMs = Math.max(1_000, Math.floor((ringTimeoutSeconds * 1_000) / 2)),
+    ): void {
+      if (sweepTimer !== null) {
+        return;
       }
 
-      return missedCount;
+      sweepTimer = setInterval(() => {
+        runExpiredCallSweep().catch((error) => {
+          logger.error("call.sweep.failed", {
+            code: "CALL_SWEEP_FAILED",
+            error,
+          });
+        });
+      }, intervalMs);
+
+      sweepTimer.unref();
+    },
+
+    stopSweepTimer(): void {
+      if (sweepTimer !== null) {
+        clearInterval(sweepTimer);
+        sweepTimer = null;
+      }
     },
   };
 }

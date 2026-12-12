@@ -26,6 +26,22 @@ function sanitizeErrorText(text: string): string {
     .replace(/\bsfu_[A-Za-z0-9_-]+/g, "[REDACTED_SFU_TOKEN]");
 }
 
+function withErrorFields(fields: LogFields): WriteFields {
+  const { error, ...rest } = fields;
+  const payload: WriteFields = { ...rest };
+
+  if (error instanceof Error) {
+    payload.errorName = error.name;
+    payload.errorMessage = sanitizeErrorText(error.message);
+
+    if (error.stack !== undefined) {
+      payload.stack = sanitizeErrorText(error.stack);
+    }
+  }
+
+  return payload;
+}
+
 function write(level: LogLevel, message: string, fields: WriteFields): void {
   const entry = {
     level,
@@ -53,24 +69,12 @@ function write(level: LogLevel, message: string, fields: WriteFields): void {
 
 export const logger = {
   info(message: string, fields: LogFields = {}): void {
-    write("info", message, fields);
+    write("info", message, withErrorFields(fields));
   },
   warn(message: string, fields: LogFields = {}): void {
-    write("warn", message, fields);
+    write("warn", message, withErrorFields(fields));
   },
   error(message: string, fields: LogFields = {}): void {
-    const { error, ...rest } = fields;
-    const payload: WriteFields = { ...rest };
-
-    if (error instanceof Error) {
-      payload.errorName = error.name;
-      payload.errorMessage = sanitizeErrorText(error.message);
-
-      if (error.stack !== undefined) {
-        payload.stack = sanitizeErrorText(error.stack);
-      }
-    }
-
-    write("error", message, payload);
+    write("error", message, withErrorFields(fields));
   },
 };

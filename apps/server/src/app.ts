@@ -223,6 +223,7 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   return {
     app,
     realtimeHub,
+    callService,
   };
 }
 

@@ -116,5 +116,22 @@ export function defineCallRepositoryContractTests(
         endReason: "blocked",
       });
     });
+
+    it("treats a ringing call with an unparseable expiry as expired", async () => {
+      const repo = await createRepo();
+
+      await repo.create(
+        sampleCall({
+          id: "c-corrupt",
+          callerId: "u-5",
+          calleeId: "u-6",
+          ringExpiresAt: "not-a-timestamp",
+        }),
+      );
+
+      const expired = await repo.listRingingExpiredBefore("2026-12-12T10:00:00.000Z");
+
+      expect(expired.map((call) => call.id)).toEqual(["c-corrupt"]);
+    });
   });
 }

@@ -47,6 +47,7 @@ export type AppRouter = Hono<AppEnv>;
 export type RealtimeServerRuntime = {
   app: AppRouter;
   realtimeHub: RealtimeHub;
+  callService: CallService;
 };
 
 export type AppDependencies = {
@@ -85,5 +86,5 @@ export type V1RouterServices = {
   social: SocialService;
   chat: ChatService;
   rooms: RoomService;
-  calls?: CallService | undefined;
+  calls: CallService;
 };

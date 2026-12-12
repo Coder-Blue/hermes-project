@@ -65,8 +65,10 @@ export function isCallRingExpired(call: DirectCallRecord, nowMs: number): boolea
 
   const expiresAtMs = Date.parse(call.ringExpiresAt);
 
+  // A corrupt ring expiry must not keep a call ringing forever and blocking
+  // both participants from new calls.
   if (Number.isNaN(expiresAtMs)) {
-    return false;
+    return true;
   }
 
   return expiresAtMs <= nowMs;

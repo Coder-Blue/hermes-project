@@ -6,9 +6,11 @@ import { logger } from "./lib/logger.js";
 import { createNodeWebSocketServer } from "./realtime/node-websocket.js";
 
 const env = loadServerEnv(process.env);
-const { app, realtimeHub } = createRealtimeServerApp({ envSource: process.env });
+const { app, realtimeHub, callService } = createRealtimeServerApp({ envSource: process.env });
 
 realtimeHub.startSweepTimer();
+
+callService.startSweepTimer();
 
 const server = serve(
   {
@@ -23,6 +25,7 @@ const server = serve(
 
 function shutdown(): void {
   realtimeHub.stopSweepTimer();
+  callService.stopSweepTimer();
 
   // A registered signal handler replaces Node's default exit, so the process
   // must close the listener and exit explicitly.

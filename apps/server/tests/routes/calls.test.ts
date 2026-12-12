@@ -296,7 +296,7 @@ describe("direct calls and room SFU tokens (M8)", () => {
 
     const lateAcceptBody = await readJson<{ error: { code: string } }>(lateAccept);
 
-    expect(lateAcceptBody.error.code).toBe("CALL_NOT_RINGING");
+    expect(lateAcceptBody.error.code).toBe("CALL_MISSED");
 
     const missedCallRes = await h.app.request(`/api/v1/calls/${call1Id}`, {
       headers: authHeader("u-1"),

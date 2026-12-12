@@ -25,10 +25,8 @@ function clampSfuTtlSeconds(ttlSeconds: number): number {
 }
 
 /**
- * Development SFU token issuer.
- * Returns an opaque random token with no embedded room/user identifiers and
- * explicitly marks `verifiable: false`. Must be replaced by a signed provider
- * adapter (e.g. LiveKit or Cloudflare Calls) before media launch.
+ * Development SFU token issuer: opaque and unverifiable, with no embedded ids.
+ * Replace it with a provider signer before media launch.
  */
 export function createDevSfuTokenIssuer(options: DevSfuTokenIssuerOptions): SfuTokenIssuer {
   const defaultTtl = clampSfuTtlSeconds(options.defaultTtlSeconds ?? DEFAULT_SFU_TOKEN_TTL_SECONDS);

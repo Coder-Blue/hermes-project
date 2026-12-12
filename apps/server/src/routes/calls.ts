@@ -40,6 +40,8 @@ export function toCallAppError(reason: CallFailureReason): AppError {
       );
     case "CALLEE_BUSY":
       return appError(409, "CALLEE_BUSY", "Người nhận hiện đang bận trong một cuộc gọi khác.");
+    case "CALL_ALREADY_EXISTS":
+      return appError(409, "CALL_ALREADY_EXISTS", "Không thể tạo cuộc gọi trực tiếp mới.");
     case "CALL_NOT_FOUND":
       return appError(404, "CALL_NOT_FOUND", "Không tìm thấy cuộc gọi trực tiếp.");
     case "NOT_CALL_PARTICIPANT":

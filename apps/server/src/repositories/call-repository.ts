@@ -65,7 +65,7 @@ export function createInMemoryCallRepository(
 
         const ringExpiresAtMs = Date.parse(call.ringExpiresAt);
 
-        if (!Number.isNaN(ringExpiresAtMs) && ringExpiresAtMs <= nowMs) {
+        if (Number.isNaN(ringExpiresAtMs) || ringExpiresAtMs <= nowMs) {
           expired.push(cloneCall(call));
         }
       }
