@@ -1,4 +1,6 @@
 // Public type surface; declarations live here except Valibot-inferred document types.
+export type * from "./call-services.js";
+
 export type * from "./domain.js";
 
 export type * from "./firebase.js";

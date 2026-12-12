@@ -76,6 +76,7 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
   const relayContext: SignalRelayContext = {
     sparks: deps.sparks,
     rooms: deps.rooms,
+    calls: deps.calls,
     blocks: deps.blocks,
     sendToUser,
   };

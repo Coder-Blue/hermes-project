@@ -30,4 +30,15 @@ export const ServerEnvSchema = v.object({
       v.maxValue(86400),
     ),
   ),
+  CALL_RING_TIMEOUT_SECONDS: v.optional(
+    v.pipe(
+      v.string(),
+      v.trim(),
+      v.transform((value) => Number(value)),
+      v.number(),
+      v.integer(),
+      v.minValue(5),
+      v.maxValue(300),
+    ),
+  ),
 });

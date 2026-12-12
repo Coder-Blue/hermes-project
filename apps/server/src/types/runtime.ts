@@ -28,6 +28,7 @@ export type EnvSource = FirebaseEnvSource & {
   NODE_ENV?: string | undefined;
   ALLOW_DEV_AUTH?: string | undefined;
   DECISION_WINDOW_SECONDS?: string | undefined;
+  CALL_RING_TIMEOUT_SECONDS?: string | undefined;
 };
 
 export type ServerEnv = {
@@ -35,6 +36,7 @@ export type ServerEnv = {
   nodeEnv: "development" | "test" | "production";
   allowDevAuth: boolean;
   decisionWindowSeconds: number;
+  callRingTimeoutSeconds: number;
 };
 
 export type IdempotencyScalar = string | number | boolean | null;

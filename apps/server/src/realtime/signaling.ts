@@ -1,4 +1,5 @@
 import {
+  authorizeCallSignal,
   authorizeRoomBroadcastSignal,
   authorizeRoomPeerSignal,
   authorizeSparkSignal,
@@ -9,11 +10,17 @@ import {
   REALTIME_PROTOCOL_VERSION,
 } from "../schemas/realtime.schema.js";
 import type { OutboundRealtimeFrame, RealtimeTransport } from "../types/realtime.js";
-import type { BlockRepository, RoomRepository, SparkRepository } from "../types/repositories.js";
+import type {
+  BlockRepository,
+  CallRepository,
+  RoomRepository,
+  SparkRepository,
+} from "../types/repositories.js";
 
 export type SignalRelayContext = {
   sparks: SparkRepository;
   rooms: RoomRepository;
+  calls?: CallRepository | undefined;
   blocks: BlockRepository;
   sendToUser: (userId: string, frame: OutboundRealtimeFrame) => void;
 };
@@ -73,9 +80,43 @@ export function signalErrorMessage(code: string): string {
       return "Phòng trò chuyện nhóm này đã kết thúc.";
     case "NOT_ROOM_PARTICIPANT":
       return "Bạn không phải là thành viên đang hoạt động trong phòng này.";
+    case "CALL_NOT_FOUND":
+      return "Không tìm thấy cuộc gọi trực tiếp.";
+    case "CALL_NOT_ACTIVE":
+      return "Cuộc gọi trực tiếp chưa được chấp nhận hoặc đã kết thúc.";
+    case "NOT_CALL_PARTICIPANT":
+      return "Bạn không thuộc cuộc gọi trực tiếp này.";
     default:
       return "Không thể xử lý tín hiệu thời gian thực.";
   }
+}
+
+async function authorizePeerTarget(
+  ctx: SignalRelayContext,
+  senderId: string,
+  frame: PeerSignalFrame,
+) {
+  if (frame.targetType === "spark") {
+    return authorizeSparkSignal({
+      spark: await ctx.sparks.findById(frame.targetId),
+      senderId,
+      toUserId: frame.toUserId,
+    });
+  }
+
+  if (frame.targetType === "call") {
+    return authorizeCallSignal({
+      call: ctx.calls === undefined ? null : await ctx.calls.findById(frame.targetId),
+      senderId,
+      toUserId: frame.toUserId,
+    });
+  }
+
+  return authorizeRoomPeerSignal({
+    room: await ctx.rooms.findById(frame.targetId),
+    senderId,
+    toUserId: frame.toUserId,
+  });
 }
 
 export async function relayPeerSignalFrame(
@@ -106,18 +147,7 @@ export async function relayPeerSignalFrame(
     return;
   }
 
-  const authResult =
-    frame.targetType === "spark"
-      ? authorizeSparkSignal({
-          spark: await ctx.sparks.findById(frame.targetId),
-          senderId: sender.userId,
-          toUserId: frame.toUserId,
-        })
-      : authorizeRoomPeerSignal({
-          room: await ctx.rooms.findById(frame.targetId),
-          senderId: sender.userId,
-          toUserId: frame.toUserId,
-        });
+  const authResult = await authorizePeerTarget(ctx, sender.userId, frame);
 
   if (!authResult.ok) {
     logger.warn("ws.signal.denied", {

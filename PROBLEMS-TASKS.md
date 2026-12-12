@@ -227,12 +227,12 @@ adds staging connection limits. Evidence: `docs/verification/pr-47-m7.md`.
 
 ### M8: direct calls and SFU boundary
 
-- [ ] Add `CallRepository` with one active call per user.
-- [ ] Recheck block and friendship on accept.
-- [ ] Add a ringing timeout and the `missed` state.
-- [ ] Test self-call, duplicate call, decline, accept, end, and block during
+- [x] Add `CallRepository` with one active call per user.
+- [x] Recheck block and friendship on accept.
+- [x] Add a ringing timeout and the `missed` state.
+- [x] Test self-call, duplicate call, decline, accept, end, and block during
       ring.
-- [ ] Define `SfuTokenIssuer`; a development issuer may return an opaque token,
+- [x] Define `SfuTokenIssuer`; a development issuer may return an opaque token,
       but it must not embed ids or claim verifiability.
 - [ ] Replace the development issuer with the chosen SFU adapter before media
       launch.

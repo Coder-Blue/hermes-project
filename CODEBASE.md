@@ -9,9 +9,10 @@ the implementation.
 The repository is an initial scaffold:
 
 - `apps/server` is a Hono 5 app factory with request-id, structured errors,
-  session bootstrap, and the M1-M7 slices: age gate, profile/Date mode,
-  queue/matching, decisions/friendship/block/reports, chat, group rooms, and the
-  WebSocket presence and signaling relay. Vitest covers every layer.
+  session bootstrap, and the M1-M8 slices: age gate, profile/Date mode,
+  queue/matching, decisions/friendship/block/reports, chat, group rooms,
+  WebSocket presence and signaling relay, direct calls, and SFU token boundary.
+  Vitest covers every layer.
 - `apps/client` is the .NET 10 WinForms client: auth flows, the main shell,
   rooms, chats, and friends views, with shared components, theme, validation
   helpers, and 119 xUnit tests under `apps/client/Tests`; `dotnet format` and a
@@ -25,10 +26,11 @@ Database queue/presence, and F5-F7 Firestore adapters sit behind ports; see
 `docs/FIREBASE-CHAT.md`. Staging access is verified; automatic composition and
 smoke runs remain pending.
 
-M3 queue/matching, M4 social rules, M5 chat, and M6 room lifecycle are
-implemented in memory behind their ports. F8 owns Firestore room persistence;
-M8 owns direct calls and SFU tokens. The client screens are demo UI over local
-validation; planned paths below remain contracts, not existing code.
+M3 queue/matching, M4 social rules, M5 chat, M6 room lifecycle, and M8 direct
+calls/SFU boundary are implemented in memory behind their ports. F8 owns
+Firestore room and call persistence plus the production SFU signer. The client
+screens are demo UI over local validation; planned paths below remain contracts,
+not existing code.
 
 ## Runtime shape
 
@@ -155,21 +157,16 @@ apps/
     src/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
-      domain/        auth.ts, conversation.ts, decision.ts, matching.ts, profile.ts, realtime.ts, room.ts, social.ts, user.ts
+      domain/        auth.ts, call.ts, conversation.ts, decision.ts, matching.ts, profile.ts, realtime.ts, room.ts, social.ts, user.ts
       lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      realtime/      hub.ts, node-websocket.ts, signaling.ts
-      repositories/  block-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/*
-      routes/        auth.ts, chat.ts, friends.ts, profile.ts, realtime.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime, realtime-database, room, social, spark), text.ts
-      services/      auth-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ domain.ts, firebase.ts, http.ts, realtime.ts, repositories.ts, runtime.ts, services.ts, index.ts
+      realtime/      hub.ts, node-websocket.ts, sfu.ts, signaling.ts
+      repositories/  block-, call-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/*
+      routes/        auth.ts, calls.ts, chat.ts, friends.ts, profile.ts, realtime.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
+      schemas/       *.schema.ts (auth, call, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime, realtime-database, room, social, spark), text.ts
+      services/      auth-service.ts, call-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ call-services.ts, domain.ts, firebase.ts, http.ts, realtime.ts, repositories.ts, runtime.ts, services.ts, index.ts
     tests/
-      app/, domain/        app.test.ts, conversation.test.ts, decision.test.ts, matching.test.ts, profile.test.ts, realtime.test.ts, room.test.ts, user.test.ts
-      firebase/, lib/      auth-*.test.ts, env.test.ts, firebase*.emulator.test.ts, firebase-env.test.ts, firestore-*.test.ts, idempotency.test.ts, realtime-*.test.ts
-      middleware/, schemas/, support/, types/ auth.test.ts, error.test.ts, validate.test.ts, text.test.ts, barrel.test.ts, helpers.ts, token-verifier.contract.ts
-      realtime/            hub-fixtures.ts, hub-limits.test.ts, hub.test.ts
-      repositories/        decision-, message-, profile-, queue-, room-, social-, spark-, user-repository.*
-      routes/, services/   auth, chat, decisions, profile, realtime, rooms, social, and spark routes; auth-, chat-, eligibility-, room-, social-, and spark-service tests
+      app/, domain/, firebase/, lib/, middleware/, realtime/, repositories/, routes/, schemas/, services/, support/, types/
     package.json, tsconfig.json, tsconfig.test.json
     vitest.config.ts, vitest.emulator.config.ts
     pnpm-lock.yaml, pnpm-workspace.yaml
@@ -183,8 +180,7 @@ docs/
     0003-firebase-data-platform.md
     0004-group-call-topology.md
     0005-date-mode-matching.md
-  DEVELOPMENT.md, FIREBASE.md, FIREBASE-PERSISTENCE.md, FIREBASE-QUEUE.md, FIREBASE-REVIEW.md, FIREBASE-SOCIAL.md, FIREBASE-SPARK.md, GITHUB.md, VERIFICATION.md, reviews/firebase-adapters-current.md
-  verification/ firebase-auth-current.md, firebase-persistence-f3.md, firebase-queue-f4.md, firebase-shared-branch.md, firebase-social-f6.md, firebase-spark-f5.md, pr-28-*.md, pr-31-profile.md, pr-36-m3.md, pr-39-m4.md, pr-43-m5.md
+  *.md, reviews/*.md, verification/*.md
 scripts/
   check-emoji.mjs
   check-lines.mjs
@@ -216,20 +212,21 @@ user, calls a service, and maps the result to a response. Route modules do not
 contain business rules.
 
 Implemented protected route groups: `auth`, `profile`, `spark`, `friends`,
-`reports`, `chat`, `rooms`, and `realtime`:
+`reports`, `chat`, `rooms`, `calls`, and `realtime`:
 
 | Group      | Responsibility                                             |
 | ---------- | ---------------------------------------------------------- |
 | `auth`     | session bootstrap, 18+ verify-age, refresh, revoke         |
 | `profile`  | profile read and update, avatar upload intent, age gate    |
 | `spark`    | join queue, leave queue, current session, date mode, connect decision |
-| `rooms`    | create a room, join, leave, end, participant list          |
+| `rooms`    | create a room, join, leave, end, participant list, SFU token |
+| `calls`    | direct call invite, accept, decline, end, active lookup    |
 | `friends`  | list, remove, block, unblock, batched friend presence      |
 | `chat`     | conversation list, message page, send, read receipt        |
 | `reports`  | create report, list own reports                            |
 | `realtime` | authenticated WebSocket handshake, presence, signaling relay |
 
-`health` lives on the root app, and direct calls await M8.
+`health` lives on the root app.
 
 ### `src/domain/`
 
@@ -237,7 +234,7 @@ Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
 Implemented: `auth.ts`, `user.ts`, `profile.ts`, `matching.ts`, `decision.ts`,
-`conversation.ts`, `social.ts`, `room.ts`, and `realtime.ts` (Date mode, queue,
+`conversation.ts`, `social.ts`, `room.ts`, `call.ts`, and `realtime.ts` (Date mode, queue,
 Spark, room, and presence transitions, decisions, message ordering, receipts,
 block, report categories, 3-to-5 room capacity and ownership, and signal
 authorization). The injected `Clock` lives in `src/lib/clock.ts`.
@@ -254,9 +251,9 @@ Planned modules:
 
 Use cases that combine domain rules with repositories and realtime effects.
 Implemented: `auth-service.ts`, `profile-service.ts`, `spark-service.ts`,
-`spark-decision.ts`, `social-service.ts`, `chat-service.ts`, and
-`room-service.ts` (session, profile, matching, social, chat, and room lifecycle).
-Planned: `startDirectCall`.
+`spark-decision.ts`, `social-service.ts`, `chat-service.ts`,
+`room-service.ts`, and `call-service.ts` (session, profile, matching, social,
+chat, room lifecycle, direct calls, and SFU token issuance).
 
 Services are the only layer that writes to repositories or publishes realtime
 events. They must be idempotent where a retry is possible.
