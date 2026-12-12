@@ -438,10 +438,11 @@ closed for M1; the Firestore adapter remains the open handoff.
   `onDisconnect().remove()` before writing online state. M7 still owns the
   heartbeat, WebSocket renewal, and idle timeout that keep a live lease fresh, so
   P-29 is addressed at the adapter layer but not closed end to end.
-- P-30: batch friend profiles and presence; conversation filtering is the
-  separate gap in P-10.
+- P-30: batch friend profiles, presence, and conversation block checks.
   P-30 follow-up: `listFriends` batches user and profile lookups with
-  `findByIds` and `findByUserIds`; presence batching remains open for M7.
+  `findByIds` and `findByUserIds`; presence batching remains M7. M5
+  `listConversations` still calls `blocks.isBlocked` once per conversation;
+  F7 batches it into the conversation query.
 
 ## Target comparison
 
