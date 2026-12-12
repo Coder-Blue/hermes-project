@@ -434,16 +434,12 @@ closed for M1; the Firestore adapter remains the open handoff.
 - P-27: `CODEBASE.md` described a two-test scaffold while the branch had a full
   API; docs must match the branch.
 - P-28: add `secureHeaders`, a body-size limit, and a JSON content-type policy.
-- P-29: presence needs a lease or idle timeout; a disconnect without a close
-  frame must expire.
-  F4 follow-up: the Realtime Database presence adapter writes a caller-supplied
-  `expires_at` lease, purges stale presence on read, and registers
-  `onDisconnect().remove()` before writing online state. M7 still owns the
-  heartbeat, WebSocket renewal, and idle timeout that keep a live lease fresh, so
-  P-29 is addressed at the adapter layer but not closed end to end.
+- P-29: presence leases must expire.
+  F4 follow-up: the Realtime Database presence adapter writes `expires_at`, purges stale presence on read, and registers `onDisconnect().remove()`.
+  M7 follow-up: the WebSocket hub issues/renews presence leases on connect, ping, and heartbeat, sweeps idle sockets (`4000 IDLE_TIMEOUT`), and marks users offline on close/timeout.
 - P-30: batch friend profiles, presence, and conversation block checks.
   P-30 follow-up: `listFriends` batches user and profile lookups with
-  `findByIds` and `findByUserIds`; presence batching remains M7. M5
+  `findByIds` and `findByUserIds`; M7 adds batched friend presence (`GET /api/v1/friends/presence` via `RealtimeHub.getUsersPresence`). M5
   `listConversations` still calls `blocks.isBlocked` once per conversation;
   P-30 stays open: Carliouz must publish a batch block-check port and update M5.
 
@@ -458,7 +454,7 @@ closed for M1; the Firestore adapter remains the open handoff.
 | 5   | Private connect decision                                    | Partial, no window          | Carliouz M4              |
 | 6   | Mutual yes creates exactly one friendship                   | Partial, in-memory          | Carliouz M4 + iamzyzy F6 |
 | 7   | One-sided yes creates no friendship and no event            | Partial                     | Carliouz M4              |
-| 8   | Friend message and direct call                              | Partial, in-memory          | Carliouz M5, M8          |
+| 8   | Friend message and direct call                              | M5 chat, M7 signaling/presence | Carliouz M8              |
 | 9   | Block prevents matching and messaging immediately           | Partial, in-memory          | Carliouz M4 + iamzyzy F6 |
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
 | 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8         |

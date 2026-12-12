@@ -1,5 +1,7 @@
+import type { NodeWebSocket } from "@hono/node-ws";
 import type { Context, Hono, MiddlewareHandler } from "hono";
 import type { AuthPrincipal, IdGenerator, TokenVerifier } from "./domain.js";
+import type { RealtimeHub } from "./realtime.js";
 import type {
   BlockRepository,
   ConversationRepository,
@@ -39,26 +41,35 @@ export type AppMiddleware = MiddlewareHandler<AppEnv>;
 
 export type AppRouter = Hono<AppEnv>;
 
+export type RealtimeServerRuntime = {
+  app: AppRouter;
+  injectWebSocket: NodeWebSocket["injectWebSocket"];
+  realtimeHub: RealtimeHub;
+};
+
 export type AppDependencies = {
-  envSource?: EnvSource;
-  tokenVerifier?: TokenVerifier | null;
-  userRepository?: UserRepository;
-  profileRepository?: ProfileRepository;
-  queueRepository?: QueueRepository;
-  sparkRepository?: SparkRepository;
-  decisionRepository?: DecisionRepository;
-  friendshipRepository?: FriendshipRepository;
-  blockRepository?: BlockRepository;
-  conversationRepository?: ConversationRepository;
-  messageRepository?: MessageRepository;
-  reportRepository?: ReportRepository;
-  roomRepository?: RoomRepository;
-  idempotencyStore?: IdempotencyStore;
-  clock?: Clock;
-  idGenerator?: IdGenerator;
-  isBlocked?: BlockChecker;
-  evictFromRooms?: RoomBlockEvictor;
-  onEvent?: DomainEventPublisher;
+  envSource?: EnvSource | undefined;
+  tokenVerifier?: TokenVerifier | null | undefined;
+  userRepository?: UserRepository | undefined;
+  profileRepository?: ProfileRepository | undefined;
+  queueRepository?: QueueRepository | undefined;
+  sparkRepository?: SparkRepository | undefined;
+  decisionRepository?: DecisionRepository | undefined;
+  friendshipRepository?: FriendshipRepository | undefined;
+  blockRepository?: BlockRepository | undefined;
+  conversationRepository?: ConversationRepository | undefined;
+  messageRepository?: MessageRepository | undefined;
+  reportRepository?: ReportRepository | undefined;
+  roomRepository?: RoomRepository | undefined;
+  realtimeHub?: RealtimeHub | undefined;
+  presenceLeaseMs?: number | undefined;
+  idleTimeoutMs?: number | undefined;
+  idempotencyStore?: IdempotencyStore | undefined;
+  clock?: Clock | undefined;
+  idGenerator?: IdGenerator | undefined;
+  isBlocked?: BlockChecker | undefined;
+  evictFromRooms?: RoomBlockEvictor | undefined;
+  onEvent?: DomainEventPublisher | undefined;
 };
 
 export type V1RouterServices = {

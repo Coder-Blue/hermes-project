@@ -9,10 +9,7 @@ the implementation.
 The repository is an initial scaffold:
 
 - `apps/server` is a Hono 5 app factory with request-id, structured errors,
-  session bootstrap, and the M1-M5 slices: age gate, profile/Date mode,
-  queue/matching, decisions/friendship/block/reports, and chat. It exposes auth,
-  profile, spark, friends, report, and conversation routes. Vitest covers every
-  layer; WebRTC signaling and realtime chat transport await their ports.
+  session bootstrap, and the M1-M7 slices: age gate, profile/Date mode, queue/matching, decisions/friendship/block/reports, chat, group rooms, and WebSocket presence/signaling relay. Vitest covers every layer.
 - `apps/client` is the .NET 10 WinForms client: auth flows, the main shell,
   rooms, chats, and friends views, with shared components, theme, validation
   helpers, and 119 xUnit tests under `apps/client/Tests`; `dotnet format` and a
@@ -28,8 +25,7 @@ smoke runs remain pending.
 
 F2-F7 Firebase adapters, M3 queue/matching, M4 social rules, M5 chat, and M6
 room lifecycle (in-memory) stay behind ports until composition switches. F8
-owns Firestore room persistence. WebRTC signaling and realtime chat transport
-remain absent. The client screens are demo UI over local validation; planned
+owns Firestore room persistence. Direct calls and SFU token issuance (M8) remain pending. The client screens are demo UI over local validation; planned
 paths below remain contracts, not existing code.
 
 ## Runtime shape
@@ -215,7 +211,7 @@ Thin Hono route modules. Each route validates input, resolves the authenticated
 user, calls a service, and maps the result to a response. Route modules do not
 contain business rules.
 
-Implemented protected route groups: `auth`, `profile`, `spark`, `friends`, `reports`, `chat`, `rooms`:
+Implemented protected route groups: `auth`, `profile`, `spark`, `friends`, `reports`, `chat`, `rooms`, `realtime`:
 
 | Group     | Responsibility                                             |
 | --------- | ---------------------------------------------------------- |
@@ -235,7 +231,7 @@ Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
 Implemented: `auth.ts`, `user.ts`, `profile.ts`, `matching.ts`, `decision.ts`,
-`conversation.ts`, `social.ts`, and `room.ts` (Date mode, queue, Spark, and room
+`conversation.ts`, `social.ts`, `room.ts`, and `realtime.ts` (Date mode, queue, Spark, and room
 transitions, decisions, message ordering, receipts, block, report categories,
 and 3-to-5 room capacity and ownership). The injected `Clock` lives in
 `src/lib/clock.ts`.
@@ -274,10 +270,13 @@ Admin SDK is server-only; the Windows client never receives a service account.
 
 ### `src/realtime/`
 
-WebSocket connection registry, presence, queue notifications, room membership,
-SFU token issuance, signaling relay, and chat fan-out. Validate every inbound
-frame with Valibot and authorize it against the user, Spark session, or Room.
-
+Implemented in `src/realtime/hub.ts`, `src/realtime/signaling.ts`, and
+`src/routes/realtime.ts` (`/api/v1/realtime/ws` via `@hono/node-ws`). Manages
+authenticated WebSocket connections, presence leases, heartbeat/ping renewal,
+idle connection sweeps, authorized WebRTC 1:1/group signaling relay, and live
+`DomainEvent` fan-out. Inbound frames use version `1` and are validated with
+Valibot (`src/schemas/realtime.schema.ts`); SDP payloads, ICE candidates, and
+auth tokens are never written to logs.
 ### `src/context/`, `src/schemas/`, and `src/lib/`
 
 `context/` owns typed Hono env, context, middleware/router aliases, factory, and

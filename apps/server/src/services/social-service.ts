@@ -13,6 +13,7 @@ import type {
   CreateReportResult,
   FriendSummary,
   ListBlocksResult,
+  ListFriendsPresenceResult,
   ListFriendsResult,
   ListReportsResult,
   RemoveFriendResult,
@@ -28,6 +29,7 @@ export type {
   CreateReportResult,
   FriendSummary,
   ListBlocksResult,
+  ListFriendsPresenceResult,
   ListFriendsResult,
   ListReportsResult,
   RemoveFriendResult,
@@ -39,6 +41,21 @@ export type {
 };
 
 export function createSocialService(deps: SocialServiceDependencies): SocialService {
+  async function loadVisibleFriendPartnerIds(uid: string): Promise<string[]> {
+    const activeFriendships = await deps.friendships.listByUserId(uid);
+    const partnerIds: string[] = [];
+
+    for (const friendship of activeFriendships) {
+      const partnerId = getFriendPartnerId(friendship, uid);
+
+      if (partnerId !== null && !(await deps.blocks.isBlocked(uid, partnerId))) {
+        partnerIds.push(partnerId);
+      }
+    }
+
+    return partnerIds;
+  }
+
   return {
     async listFriends(principal: AuthPrincipal): Promise<ListFriendsResult> {
       const uid = principal.uid;
@@ -95,6 +112,39 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
       }
 
       return { ok: true, friends };
+    },
+
+    async listFriendsPresence(principal: AuthPrincipal): Promise<ListFriendsPresenceResult> {
+      const uid = principal.uid;
+      const failure = await resolveEligibleUser(deps.users, uid);
+
+      if (failure !== null) {
+        return { ok: false, reason: failure };
+      }
+
+      const partnerIds = await loadVisibleFriendPartnerIds(uid);
+
+      if (partnerIds.length === 0) {
+        return { ok: true, presences: [] };
+      }
+
+      if (deps.resolvePresences !== undefined) {
+        const presences = await deps.resolvePresences(partnerIds);
+
+        return { ok: true, presences };
+      }
+
+      const nowIso = deps.clock().toISOString();
+
+      return {
+        ok: true,
+        presences: partnerIds.map((userId) => ({
+          userId,
+          online: false,
+          updatedAt: nowIso,
+          expiresAt: nowIso,
+        })),
+      };
     },
 
     async removeFriend(principal: AuthPrincipal, friendId: string): Promise<RemoveFriendResult> {
