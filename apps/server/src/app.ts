@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { createNodeWebSocket } from "@hono/node-ws";
 import { type AppMiddleware, type AppRouter, appFactory } from "./context/app-context.js";
 import { systemClock } from "./lib/clock.js";
 import { loadServerEnv } from "./lib/env.js";
@@ -157,7 +156,6 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   const authMiddleware: AppMiddleware = createAuthMiddleware(tokenVerifier);
 
   const app = appFactory.createApp();
-  const nodeWebSocket = createNodeWebSocket({ app });
 
   app.use("*", requestIdMiddleware);
   app.onError(errorHandler);
@@ -174,7 +172,6 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
     createRealtimeRoutes({
       hub: realtimeHub,
       tokenVerifier,
-      upgradeWebSocket: nodeWebSocket.upgradeWebSocket,
     }),
   );
 
@@ -192,7 +189,6 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
 
   return {
     app,
-    injectWebSocket: nodeWebSocket.injectWebSocket,
     realtimeHub,
   };
 }

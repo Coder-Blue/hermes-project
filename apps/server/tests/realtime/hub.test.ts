@@ -1,4 +1,3 @@
-import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { createRealtimeHub } from "../../src/realtime/hub.js";
 import { createInMemoryBlockRepository } from "../../src/repositories/block-repository.js";
@@ -7,61 +6,7 @@ import { createInMemoryQueueRepository } from "../../src/repositories/queue-repo
 import { createInMemoryRoomRepository } from "../../src/repositories/room-repository.js";
 import { createInMemorySparkRepository } from "../../src/repositories/spark-repository.js";
 import { createInMemoryUserRepository } from "../../src/repositories/user-repository.js";
-import type { UserRecord } from "../../src/types/domain.js";
-import type { RealtimeTransport } from "../../src/types/realtime.js";
-
-const ParsedFrameSchema = v.looseObject({
-  v: v.number(),
-  type: v.string(),
-});
-
-type ParsedFrame = v.InferOutput<typeof ParsedFrameSchema>;
-
-type MockTransport = RealtimeTransport & {
-  sent: ParsedFrame[];
-  closedWith: { code: number | undefined; reason: string | undefined } | null;
-  failOnSend: boolean;
-};
-
-function createMockTransport(failOnSend = false): MockTransport {
-  const sent: ParsedFrame[] = [];
-
-  const transport: MockTransport = {
-    sent,
-    closedWith: null,
-    failOnSend,
-    send(payload: string) {
-      if (transport.failOnSend) {
-        throw new Error("socket write failed");
-      }
-
-      const parsed = v.parse(ParsedFrameSchema, JSON.parse(payload));
-      sent.push(parsed);
-    },
-    close(code?: number, reason?: string) {
-      transport.closedWith = { code, reason };
-    },
-  };
-
-  return transport;
-}
-
-function makeUser(
-  id: string,
-  overrides: { birthDate?: string | null; isSuspended?: boolean } = {},
-): UserRecord {
-  return {
-    id,
-    email: `${id}@example.com`,
-    phoneNumber: null,
-    signInProvider: "password",
-    displayName: `User ${id}`,
-    birthDate: overrides.birthDate === undefined ? "1998-05-10" : overrides.birthDate,
-    isSuspended: overrides.isSuspended ?? false,
-    createdAt: "2026-06-01T09:00:00.000Z",
-    updatedAt: "2026-06-01T09:00:00.000Z",
-  };
-}
+import { createMockTransport, makeUser } from "./hub-fixtures.js";
 
 describe("realtime hub", () => {
   it("rejects suspended or unverified users during connection registration", async () => {

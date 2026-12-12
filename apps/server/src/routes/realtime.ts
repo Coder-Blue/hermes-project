@@ -1,4 +1,4 @@
-import type { NodeWebSocket } from "@hono/node-ws";
+import { upgradeWebSocket } from "@hono/node-server";
 import type { WSMessageReceive } from "hono/ws";
 import * as v from "valibot";
 import { type AppRouter, appFactory, getAuth, setAuth } from "../context/app-context.js";
@@ -12,7 +12,6 @@ import type { RealtimeHub } from "../types/realtime.js";
 export type RealtimeRouteDependencies = {
   hub: RealtimeHub;
   tokenVerifier: TokenVerifier | null;
-  upgradeWebSocket: NodeWebSocket["upgradeWebSocket"];
 };
 
 function extractBearerToken(headerValue: string | undefined): string | null {
@@ -48,7 +47,7 @@ export function createRealtimeRoutes(deps: RealtimeRouteDependencies): AppRouter
 
   router.use("/ws", async (c, next) => {
     if (deps.tokenVerifier === null) {
-      throw appError(503, "AUTH_NOT_CONFIGURED", "Dich vu xac thuc chua duoc cau hinh.");
+      throw appError(503, "AUTH_NOT_CONFIGURED", "Dịch vụ xác thực chưa được cấu hình.");
     }
 
     const headerToken = extractBearerToken(c.req.header("Authorization"));
@@ -56,13 +55,13 @@ export function createRealtimeRoutes(deps: RealtimeRouteDependencies): AppRouter
     const token = headerToken ?? query.token ?? null;
 
     if (token === null) {
-      throw appError(401, "UNAUTHORIZED", "Thieu ma xac thuc. Vui long dang nhap lai.");
+      throw appError(401, "UNAUTHORIZED", "Thiếu mã xác thực. Vui lòng đăng nhập lại.");
     }
 
     const principal = await deps.tokenVerifier.verifyIdToken(token);
 
     if (principal === null || principal.uid.trim().length === 0) {
-      throw appError(401, "UNAUTHORIZED", "Phien dang nhap khong hop le hoac da het han.");
+      throw appError(401, "UNAUTHORIZED", "Phiên đăng nhập không hợp lệ hoặc đã hết hạn.");
     }
 
     setAuth(c, principal);
@@ -71,10 +70,11 @@ export function createRealtimeRoutes(deps: RealtimeRouteDependencies): AppRouter
 
   router.get(
     "/ws",
-    deps.upgradeWebSocket((c) => {
+    upgradeWebSocket((c) => {
       const principal = getAuth(c);
       const requestId = c.get("requestId");
       let connectionId: string | null = null;
+      const registration = Promise.withResolvers<void>();
 
       return {
         async onOpen(_event, ws) {
@@ -107,10 +107,16 @@ export function createRealtimeRoutes(deps: RealtimeRouteDependencies): AppRouter
             } catch {
               // Socket already closed.
             }
+          } finally {
+            registration.resolve();
           }
         },
 
         async onMessage(event, ws) {
+          // The adapter replays frames received during onOpen, so wait for the
+          // registration result instead of dropping the first signal.
+          await registration.promise;
+
           if (connectionId === null) {
             return;
           }
@@ -133,7 +139,7 @@ export function createRealtimeRoutes(deps: RealtimeRouteDependencies): AppRouter
                   v: REALTIME_PROTOCOL_VERSION,
                   type: "error",
                   code: "INTERNAL_ERROR",
-                  message: "Khong the xu ly tin hieu thoi gian thuc.",
+                  message: "Không thể xử lý tín hiệu thời gian thực.",
                 }),
               );
             } catch {
@@ -143,6 +149,8 @@ export function createRealtimeRoutes(deps: RealtimeRouteDependencies): AppRouter
         },
 
         async onClose() {
+          await registration.promise;
+
           if (connectionId === null) {
             return;
           }
@@ -171,6 +179,8 @@ export function createRealtimeRoutes(deps: RealtimeRouteDependencies): AppRouter
             code: "WS_SOCKET_ERROR",
             error,
           });
+
+          await registration.promise;
 
           if (connectionId === null) {
             return;

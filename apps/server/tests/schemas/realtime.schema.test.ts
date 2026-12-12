@@ -45,6 +45,17 @@ describe("realtime frame schema", () => {
       }),
     ];
 
+    const endOfCandidates = JSON.stringify({
+      v: 1,
+      type: "webrtc.ice",
+      targetType: "spark",
+      targetId: "spark-1",
+      toUserId: "u2",
+      candidate: "",
+    });
+
+    validFrames.push(endOfCandidates);
+
     for (const raw of validFrames) {
       const parsed = parseInboundRealtimeFrame(raw);
 
@@ -64,7 +75,7 @@ describe("realtime frame schema", () => {
     expect(parsed).toEqual({
       ok: false,
       code: "FRAME_TOO_LARGE",
-      message: "Khung du lieu WebSocket vuot qua kich thuoc cho phep.",
+      message: "Khung dữ liệu WebSocket vượt quá kích thước cho phép.",
     });
   });
 
@@ -74,7 +85,7 @@ describe("realtime frame schema", () => {
     expect(parsed).toEqual({
       ok: false,
       code: "INVALID_JSON",
-      message: "Khung du lieu JSON khong hop le.",
+      message: "Khung dữ liệu JSON không hợp lệ.",
     });
   });
 

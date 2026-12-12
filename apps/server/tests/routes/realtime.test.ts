@@ -3,9 +3,11 @@ import * as v from "valibot";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { createRealtimeServerApp } from "../../src/app.js";
+import { createNodeWebSocketServer } from "../../src/realtime/node-websocket.js";
 import { createInMemoryFriendshipRepository } from "../../src/repositories/friendship-repository.js";
 import { createInMemoryUserRepository } from "../../src/repositories/user-repository.js";
 import type { UserRecord } from "../../src/types/domain.js";
+import type { RealtimeHub } from "../../src/types/realtime.js";
 import { authHeaders } from "../support/helpers.js";
 
 const WsEnvelopeSchema = v.looseObject({
@@ -111,6 +113,43 @@ function openAuthenticatedWs(
   });
 }
 
+function openSocket(
+  handle: ActiveServerHandle,
+  url: string,
+  headers?: Record<string, string>,
+): Promise<WebSocket> {
+  return new Promise((resolve, reject) => {
+    const socket = headers === undefined ? new WebSocket(url) : new WebSocket(url, { headers });
+    handle.sockets.push(socket);
+    socket.once("error", reject);
+    socket.once("open", () => resolve(socket));
+  });
+}
+
+function startRuntimeServer(
+  runtime: ReturnType<typeof createRealtimeServerApp>,
+): Promise<{ handle: ActiveServerHandle; port: number }> {
+  return new Promise((resolve) => {
+    const server = serve(
+      {
+        fetch: runtime.app.fetch,
+        port: 0,
+        websocket: { server: createNodeWebSocketServer() },
+      },
+      (info) => {
+        const handle: ActiveServerHandle = {
+          server,
+          port: info.port,
+          sockets: [],
+          stopSweepTimer: () => runtime.realtimeHub.stopSweepTimer(),
+        };
+
+        resolve({ handle, port: info.port });
+      },
+    );
+  });
+}
+
 describe("realtime WebSocket and presence routes", () => {
   const handles: ActiveServerHandle[] = [];
 
@@ -171,20 +210,9 @@ describe("realtime WebSocket and presence routes", () => {
       friendshipRepository: friendships,
     });
 
-    const port = await new Promise<number>((resolve) => {
-      const server = serve({ fetch: runtime.app.fetch, port: 0 }, (info) => {
-        runtime.injectWebSocket(server);
-        handles.push({
-          server,
-          port: info.port,
-          sockets: [],
-          stopSweepTimer: () => runtime.realtimeHub.stopSweepTimer(),
-        });
-        resolve(info.port);
-      });
-    });
+    const { handle, port } = await startRuntimeServer(runtime);
 
-    const handle = handles.at(-1)!;
+    handles.push(handle);
 
     // Connect u1 via Bearer header and u2 via ?token= query parameter
     const client1 = await openAuthenticatedWs(
@@ -316,5 +344,69 @@ describe("realtime WebSocket and presence routes", () => {
       userId: "u2",
       online: false,
     });
+  });
+
+  it("delivers frames sent while registration is still running", async () => {
+    const received: string[] = [];
+    const registrationGate = Promise.withResolvers<void>();
+
+    const fakeHub: RealtimeHub = {
+      async register() {
+        await registrationGate.promise;
+
+        return {
+          ok: true,
+          connectionId: "conn-gated",
+          leaseExpiresAt: "2026-06-01T10:00:30.000Z",
+        };
+      },
+      async handleInboundMessage(connectionId, rawText) {
+        received.push(`${connectionId}:${rawText}`);
+      },
+      async unregister() {},
+      async publishDomainEvent() {},
+      async sweepIdleConnections() {
+        return 0;
+      },
+      async getUsersPresence() {
+        return [];
+      },
+      activeConnectionCount() {
+        return 0;
+      },
+      startSweepTimer() {},
+      stopSweepTimer() {},
+    };
+
+    const runtime = createRealtimeServerApp({
+      envSource: { NODE_ENV: "test", ALLOW_DEV_AUTH: "true" },
+      realtimeHub: fakeHub,
+    });
+
+    const { handle, port } = await startRuntimeServer(runtime);
+
+    handles.push(handle);
+
+    const client = await openSocket(
+      handle,
+      `ws://127.0.0.1:${port}/api/v1/realtime/ws`,
+      authHeaders("dev-u1"),
+    );
+
+    client.send(JSON.stringify({ v: 1, type: "ping" }));
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    });
+
+    registrationGate.resolve();
+
+    for (let attempt = 0; attempt < 20 && received.length === 0; attempt += 1) {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 25);
+      });
+    }
+
+    expect(received).toEqual([`conn-gated:${JSON.stringify({ v: 1, type: "ping" })}`]);
   });
 });

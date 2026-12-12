@@ -5,6 +5,7 @@ import type { RoomWithParticipants } from "../types/repositories.js";
 
 export const DEFAULT_PRESENCE_LEASE_MS = 30_000;
 export const DEFAULT_IDLE_TIMEOUT_MS = 45_000;
+export const MAX_CONNECTIONS_PER_USER = 5;
 
 export type PresenceLeaseWindow = {
   updatedAt: string;

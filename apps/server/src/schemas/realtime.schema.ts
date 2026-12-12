@@ -50,9 +50,9 @@ export const SdpPayloadSchema = v.pipe(
 
 export const IceCandidatePayloadSchema = v.pipe(
   v.string(),
-  v.minLength(1),
   v.maxLength(MAX_ICE_CANDIDATE_LENGTH),
-  v.check((value) => !hasControlCharacter(value)),
+  // An empty candidate is the WebRTC end-of-candidates marker.
+  v.check((value) => value.length === 0 || !hasControlCharacter(value)),
 );
 
 export const PingFrameSchema = v.strictObject({
@@ -147,7 +147,7 @@ export function parseInboundRealtimeFrame(rawText: string): ParseRealtimeFrameRe
     return {
       ok: false,
       code: "FRAME_TOO_LARGE",
-      message: "Khung du lieu WebSocket vuot qua kich thuoc cho phep.",
+      message: "Khung dữ liệu WebSocket vượt quá kích thước cho phép.",
     };
   }
 
@@ -159,7 +159,7 @@ export function parseInboundRealtimeFrame(rawText: string): ParseRealtimeFrameRe
     return {
       ok: false,
       code: "INVALID_JSON",
-      message: "Khung du lieu JSON khong hop le.",
+      message: "Khung dữ liệu JSON không hợp lệ.",
     };
   }
 
@@ -169,7 +169,7 @@ export function parseInboundRealtimeFrame(rawText: string): ParseRealtimeFrameRe
     return {
       ok: false,
       code: "INVALID_FRAME",
-      message: "Khung tin hieu thoi gian thuc khong dung dinh dang.",
+      message: "Khung tín hiệu thời gian thực không đúng định dạng.",
     };
   }
 

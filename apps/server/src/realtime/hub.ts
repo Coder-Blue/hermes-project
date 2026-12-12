@@ -1,6 +1,7 @@
 import {
   DEFAULT_IDLE_TIMEOUT_MS,
   DEFAULT_PRESENCE_LEASE_MS,
+  MAX_CONNECTIONS_PER_USER,
   computePresenceLease,
   isConnectionIdleOrExpired,
   isPresenceLeaseActive,
@@ -46,6 +47,7 @@ type ManagedConnection = {
   lastActivityMs: number;
   leaseExpiresAtMs: number;
   leaseExpiresAtIso: string;
+  lastPresencePersistedMs: number;
 };
 
 export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
@@ -79,22 +81,36 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
   };
 
   async function notifyOnlineFriendsPresence(presence: UserPresence): Promise<void> {
+    try {
+      await deliverPresenceToFriends(presence);
+    } catch (error) {
+      logger.warn("ws.presence.notify.failed", {
+        userId: presence.userId,
+        code: "PRESENCE_NOTIFY_FAILED",
+        error,
+      });
+    }
+  }
+
+  async function deliverPresenceToFriends(presence: UserPresence): Promise<void> {
     const friendships = await deps.friendships.listByUserId(presence.userId);
+    const connectedPartnerIds: string[] = [];
 
     for (const friendship of friendships) {
       const partnerId = getFriendPartnerId(friendship, presence.userId);
+      const partnerSockets = partnerId === null ? undefined : connectionIdsByUser.get(partnerId);
 
-      if (partnerId === null) {
-        continue;
+      if (partnerId !== null && partnerSockets !== undefined && partnerSockets.size > 0) {
+        connectedPartnerIds.push(partnerId);
       }
+    }
 
-      const partnerSockets = connectionIdsByUser.get(partnerId);
+    const blocked = await Promise.all(
+      connectedPartnerIds.map((partnerId) => deps.blocks.isBlocked(presence.userId, partnerId)),
+    );
 
-      if (partnerSockets === undefined || partnerSockets.size === 0) {
-        continue;
-      }
-
-      if (await deps.blocks.isBlocked(presence.userId, partnerId)) {
+    for (const [index, partnerId] of connectedPartnerIds.entries()) {
+      if (blocked[index] === true) {
         continue;
       }
 
@@ -109,7 +125,11 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
     }
   }
 
-  async function renewConnectionLease(conn: ManagedConnection, now: Date): Promise<UserPresence> {
+  async function renewConnectionLease(
+    conn: ManagedConnection,
+    now: Date,
+    forcePersist: boolean,
+  ): Promise<UserPresence> {
     const lease = computePresenceLease(now, leaseMs);
     conn.lastActivityMs = now.getTime();
     conn.leaseExpiresAtMs = lease.expiresAtMs;
@@ -122,7 +142,14 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
       expiresAt: lease.expiresAt,
     };
 
-    await deps.queue.setPresence(presence);
+    // Signal bursts extend the in-memory lease without writing every candidate
+    // to the presence store; heartbeats always persist.
+    const isPersistDue = now.getTime() - conn.lastPresencePersistedMs >= leaseMs / 2;
+
+    if (forcePersist || isPersistDue) {
+      conn.lastPresencePersistedMs = now.getTime();
+      await deps.queue.setPresence(presence);
+    }
 
     return presence;
   }
@@ -158,7 +185,16 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
         expiresAt: nowIso,
       };
 
-      await deps.queue.setPresence(offlinePresence);
+      try {
+        await deps.queue.setPresence(offlinePresence);
+      } catch (error) {
+        logger.warn("ws.presence.offline.failed", {
+          userId: conn.userId,
+          code: "PRESENCE_OFFLINE_FAILED",
+          error,
+        });
+      }
+
       await notifyOnlineFriendsPresence(offlinePresence);
     }
 
@@ -169,7 +205,7 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
     });
   }
 
-  return {
+  const hub: RealtimeHub = {
     async register(params: RegisterConnectionParams): Promise<RegisterConnectionResult> {
       const failure = await resolveEligibleUser(deps.users, params.userId);
 
@@ -186,9 +222,29 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
         return { ok: false, reason: failure };
       }
 
+      const existingCount = connectionIdsByUser.get(params.userId)?.size ?? 0;
+
+      if (existingCount >= MAX_CONNECTIONS_PER_USER) {
+        sendFrame("overflow", params.userId, params.transport, {
+          v: REALTIME_PROTOCOL_VERSION,
+          type: "error",
+          code: "TOO_MANY_CONNECTIONS",
+          message: signalErrorMessage("TOO_MANY_CONNECTIONS"),
+        });
+
+        params.transport.close(1008, "TOO_MANY_CONNECTIONS");
+
+        logger.warn("ws.connection.rejected", {
+          userId: params.userId,
+          code: "TOO_MANY_CONNECTIONS",
+        });
+
+        return { ok: false, reason: "TOO_MANY_CONNECTIONS" };
+      }
+
       const now = deps.clock();
       const connectionId = deps.idGenerator();
-      const hadActiveConnections = (connectionIdsByUser.get(params.userId)?.size ?? 0) > 0;
+      const hadActiveConnections = existingCount > 0;
 
       const conn: ManagedConnection = {
         connectionId,
@@ -197,9 +253,10 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
         lastActivityMs: now.getTime(),
         leaseExpiresAtMs: now.getTime(),
         leaseExpiresAtIso: now.toISOString(),
+        lastPresencePersistedMs: now.getTime(),
       };
 
-      const presence = await renewConnectionLease(conn, now);
+      const presence = await renewConnectionLease(conn, now, true);
 
       connectionsById.set(connectionId, conn);
 
@@ -266,10 +323,11 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
 
       const now = deps.clock();
       const nowIso = now.toISOString();
-      const presence = await renewConnectionLease(conn, now);
       const frame = parsed.frame;
+      const isHeartbeat = frame.type === "ping" || frame.type === "presence.heartbeat";
+      const presence = await renewConnectionLease(conn, now, isHeartbeat);
 
-      if (frame.type === "ping" || frame.type === "presence.heartbeat") {
+      if (isHeartbeat) {
         sendFrame(connectionId, conn.userId, conn.transport, {
           v: REALTIME_PROTOCOL_VERSION,
           type: "pong",
@@ -326,7 +384,7 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
           v: REALTIME_PROTOCOL_VERSION,
           type: "error",
           code: "IDLE_TIMEOUT",
-          message: "Ket noi da ngat do khong hoat dong.",
+          message: "Kết nối đã ngắt do không hoạt động.",
         });
 
         conn.transport.close(4000, "IDLE_TIMEOUT");
@@ -341,32 +399,28 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
       const nowMs = now.getTime();
       const nowIso = now.toISOString();
       const uniqueIds = [...new Set(userIds)];
-      const results: UserPresence[] = [];
 
-      for (const userId of uniqueIds) {
-        const stored = await deps.queue.getPresence(userId);
-        const online = isPresenceLeaseActive(stored, nowMs);
+      return await Promise.all(
+        uniqueIds.map(async (userId) => {
+          const stored = await deps.queue.getPresence(userId);
 
-        if (stored === null) {
-          results.push({
+          if (stored === null) {
+            return {
+              userId,
+              online: false,
+              updatedAt: nowIso,
+              expiresAt: nowIso,
+            };
+          }
+
+          return {
             userId,
-            online: false,
-            updatedAt: nowIso,
-            expiresAt: nowIso,
-          });
-
-          continue;
-        }
-
-        results.push({
-          userId,
-          online,
-          updatedAt: stored.updatedAt,
-          expiresAt: stored.expiresAt,
-        });
-      }
-
-      return results;
+            online: isPresenceLeaseActive(stored, nowMs),
+            updatedAt: stored.updatedAt,
+            expiresAt: stored.expiresAt,
+          };
+        }),
+      );
     },
 
     activeConnectionCount(): number {
@@ -379,7 +433,7 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
       }
 
       sweepTimer = setInterval(() => {
-        this.sweepIdleConnections().catch((error) => {
+        hub.sweepIdleConnections().catch((error) => {
           logger.error("ws.sweep.failed", {
             code: "WS_SWEEP_FAILED",
             error,
@@ -397,4 +451,6 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
       }
     },
   };
+
+  return hub;
 }

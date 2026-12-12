@@ -93,6 +93,8 @@ export type RegisterConnectionParams = {
   transport: RealtimeTransport;
 };
 
+export type RegisterConnectionFailure = EligibilityFailure | "TOO_MANY_CONNECTIONS";
+
 export type RegisterConnectionResult =
   | {
       ok: true;
@@ -101,7 +103,7 @@ export type RegisterConnectionResult =
     }
   | {
       ok: false;
-      reason: EligibilityFailure;
+      reason: RegisterConnectionFailure;
     };
 
 export type RealtimeHubDependencies = {

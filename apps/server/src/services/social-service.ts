@@ -43,17 +43,16 @@ export type {
 export function createSocialService(deps: SocialServiceDependencies): SocialService {
   async function loadVisibleFriendPartnerIds(uid: string): Promise<string[]> {
     const activeFriendships = await deps.friendships.listByUserId(uid);
-    const partnerIds: string[] = [];
 
-    for (const friendship of activeFriendships) {
-      const partnerId = getFriendPartnerId(friendship, uid);
+    const partnerIds = activeFriendships
+      .map((friendship) => getFriendPartnerId(friendship, uid))
+      .filter((partnerId): partnerId is string => partnerId !== null);
 
-      if (partnerId !== null && !(await deps.blocks.isBlocked(uid, partnerId))) {
-        partnerIds.push(partnerId);
-      }
-    }
+    const blocked = await Promise.all(
+      partnerIds.map((partnerId) => deps.blocks.isBlocked(uid, partnerId)),
+    );
 
-    return partnerIds;
+    return partnerIds.filter((_partnerId, index) => blocked[index] !== true);
   }
 
   return {

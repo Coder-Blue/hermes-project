@@ -52,27 +52,29 @@ export function sendFrame(
 export function signalErrorMessage(code: string): string {
   switch (code) {
     case "ACCOUNT_SUSPENDED":
-      return "Tai khoan cua ban da bi tam khoa.";
+      return "Tài khoản của bạn đã bị tạm khóa.";
     case "AGE_VERIFICATION_REQUIRED":
-      return "Ban can xac minh do tuoi tu 18 tro len truoc khi su dung tinh nang nay.";
+      return "Bạn cần xác minh độ tuổi từ 18 trở lên trước khi sử dụng tính năng này.";
     case "CANNOT_SIGNAL_SELF":
-      return "Khong the gui tin hieu den chinh minh.";
+      return "Không thể gửi tín hiệu đến chính mình.";
     case "SIGNAL_BLOCKED":
-      return "Khong the gui tin hieu do trang thai chan giua hai nguoi dung.";
+      return "Không thể gửi tín hiệu do trạng thái chặn giữa hai người dùng.";
+    case "TOO_MANY_CONNECTIONS":
+      return "Bạn đã mở quá nhiều kết nối thời gian thực.";
     case "SPARK_NOT_FOUND":
-      return "Khong tim thay phien ghep cap.";
+      return "Không tìm thấy phiên ghép cặp.";
     case "SPARK_NOT_ACTIVE":
-      return "Phien ghep cap nay khong con hoat dong.";
+      return "Phiên ghép cặp này không còn hoạt động.";
     case "NOT_SPARK_PARTICIPANT":
-      return "Ban khong thuoc phien ghep cap nay.";
+      return "Bạn không thuộc phiên ghép cặp này.";
     case "ROOM_NOT_FOUND":
-      return "Khong tim thay phong tro chuyen nhom.";
+      return "Không tìm thấy phòng trò chuyện nhóm.";
     case "ROOM_ENDED":
-      return "Phong tro chuyen nhom nay da ket thuc.";
+      return "Phòng trò chuyện nhóm này đã kết thúc.";
     case "NOT_ROOM_PARTICIPANT":
-      return "Ban khong phai la thanh vien dang hoat dong trong phong nay.";
+      return "Bạn không phải là thành viên đang hoạt động trong phòng này.";
     default:
-      return "Khong the xu ly tin hieu thoi gian thuc.";
+      return "Không thể xử lý tín hiệu thời gian thực.";
   }
 }
 
