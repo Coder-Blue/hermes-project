@@ -1,23 +1,6 @@
 import * as v from "valibot";
 import { MAX_MESSAGE_PAGE_LIMIT } from "../domain/conversation.js";
-
-function hasUnsafeMessageControlCharacter(value: string): boolean {
-  for (const character of value) {
-    const codePoint = character.codePointAt(0);
-
-    if (codePoint === undefined) {
-      continue;
-    }
-
-    const isAllowedWhitespace = codePoint === 0x09 || codePoint === 0x0a || codePoint === 0x0d;
-
-    if (!isAllowedWhitespace && (codePoint <= 0x1f || codePoint === 0x7f)) {
-      return true;
-    }
-  }
-
-  return false;
-}
+import { hasControlCharacter } from "./text.js";
 
 export const ConversationIdSchema = v.pipe(
   v.string("Mã cuộc trò chuyện phải là chuỗi."),
@@ -64,7 +47,7 @@ export const SendMessageBodySchema = v.strictObject({
     v.minLength(1, "Nội dung tin nhắn không được để trống."),
     v.maxLength(2000, "Nội dung tin nhắn không được vượt quá 2000 ký tự."),
     v.check(
-      (value) => !hasUnsafeMessageControlCharacter(value),
+      (value) => !hasControlCharacter(value, { allowWhitespace: true }),
       "Nội dung tin nhắn chứa ký tự điều khiển không hợp lệ.",
     ),
   ),

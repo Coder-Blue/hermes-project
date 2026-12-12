@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type {
   AppDependencies,
+  ApplyDeliveryOutcome,
+  ApplyReadOutcome,
   AuthPrincipal,
   FirestoreSparkDocument,
   QueueRepository,
@@ -15,6 +17,8 @@ export type ServerTypeSurface = [
   SparkService,
   UserRecord,
   FirestoreSparkDocument,
+  ApplyDeliveryOutcome,
+  ApplyReadOutcome,
 ];
 
 describe("server type barrel", () => {

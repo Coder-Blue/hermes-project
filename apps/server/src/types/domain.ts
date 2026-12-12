@@ -214,6 +214,14 @@ export type MessageCursor = {
   messageId: string;
 };
 
+export type ApplyDeliveryOutcome =
+  | { ok: true; message: MessageRecord; changed: boolean }
+  | { ok: false; reason: "CANNOT_ACKNOWLEDGE_OWN_MESSAGE" };
+
+export type ApplyReadOutcome =
+  | { ok: true; message: MessageRecord; changed: boolean }
+  | { ok: false; reason: "CANNOT_READ_OWN_MESSAGE" };
+
 export type FriendUser = {
   id: string;
   displayName: string | null;

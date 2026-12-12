@@ -150,5 +150,63 @@ export function runMessageRepositoryContractTests(
         readAt: "2026-06-01T10:00:10.000Z",
       });
     });
+
+    it("keeps the first delivery timestamp and ignores duplicate creates and unknown ids", async () => {
+      const repo = createRepository();
+
+      await repo.create({
+        id: "m1",
+        conversationId: "conv_u1:u2",
+        senderId: "u1",
+        body: "hello",
+        sentAt: "2026-06-01T10:00:01.000Z",
+        deliveredAt: null,
+        readAt: null,
+      });
+
+      await repo.create({
+        id: "m1",
+        conversationId: "conv_u1:u2",
+        senderId: "u1",
+        body: "replaced",
+        sentAt: "2026-06-01T10:00:01.000Z",
+        deliveredAt: null,
+        readAt: null,
+      });
+
+      await expect(repo.findById("conv_u1:u2", "m1")).resolves.toMatchObject({
+        body: "hello",
+      });
+      await expect(repo.findById("conv_u1:u2", "missing")).resolves.toBeNull();
+      await expect(repo.findByIds("conv_u1:u2", ["m1", "m1"])).resolves.toHaveLength(1);
+
+      const firstDelivery = await repo.markDelivered(
+        "conv_u1:u2",
+        ["m1"],
+        "u2",
+        "2026-06-01T10:00:05.000Z",
+      );
+
+      expect(firstDelivery.changedIds).toEqual(["m1"]);
+
+      const repeatedDelivery = await repo.markDelivered(
+        "conv_u1:u2",
+        ["m1"],
+        "u2",
+        "2026-06-01T10:00:09.000Z",
+      );
+
+      expect(repeatedDelivery.changedIds).toEqual([]);
+      expect(repeatedDelivery.messages).toMatchObject([
+        { id: "m1", deliveredAt: "2026-06-01T10:00:05.000Z" },
+      ]);
+
+      await expect(
+        repo.markDelivered("conv_u1:u2", ["missing"], "u2", "2026-06-01T10:00:09.000Z"),
+      ).resolves.toEqual({ messages: [], changedIds: [] });
+      await expect(
+        repo.markRead("conv_u1:u2", ["missing"], "u2", "2026-06-01T10:00:09.000Z"),
+      ).resolves.toEqual({ messages: [], changedIds: [] });
+    });
   });
 }

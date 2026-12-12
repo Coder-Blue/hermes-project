@@ -125,5 +125,27 @@ describe("conversation domain", () => {
         readAt: "2026-06-01T10:00:03.000Z",
       },
     });
+
+    if (!readDirect.ok) {
+      throw new Error("Expected the read receipt to apply.");
+    }
+
+    expect(applyReadReceipt(readDirect.message, "u2", "2026-06-01T10:00:04.000Z")).toEqual({
+      ok: true,
+      changed: false,
+      message: readDirect.message,
+    });
+
+    const delivered = applyDeliveryReceipt(message, "u2", "2026-06-01T10:00:01.000Z");
+
+    if (!delivered.ok) {
+      throw new Error("Expected the delivery receipt to apply.");
+    }
+
+    expect(applyDeliveryReceipt(delivered.message, "u2", "2026-06-01T10:00:02.000Z")).toEqual({
+      ok: true,
+      changed: false,
+      message: delivered.message,
+    });
   });
 });

@@ -1,7 +1,19 @@
 import * as v from "valibot";
-import type { ConversationRecord, MessageCursor, MessageRecord } from "../types/domain.js";
+import type {
+  ApplyDeliveryOutcome,
+  ApplyReadOutcome,
+  ConversationRecord,
+  MessageCursor,
+  MessageRecord,
+} from "../types/domain.js";
 
-export type { ConversationRecord, MessageCursor, MessageRecord };
+export type {
+  ApplyDeliveryOutcome,
+  ApplyReadOutcome,
+  ConversationRecord,
+  MessageCursor,
+  MessageRecord,
+};
 
 export const DEFAULT_MESSAGE_PAGE_LIMIT = 30;
 export const MAX_MESSAGE_PAGE_LIMIT = 100;
@@ -84,10 +96,6 @@ export function getConversationPartnerId(
   return null;
 }
 
-export type ApplyDeliveryOutcome =
-  | { ok: true; message: MessageRecord; changed: boolean }
-  | { ok: false; reason: "CANNOT_ACKNOWLEDGE_OWN_MESSAGE" };
-
 export function applyDeliveryReceipt(
   message: MessageRecord,
   recipientId: string,
@@ -110,10 +118,6 @@ export function applyDeliveryReceipt(
     changed: true,
   };
 }
-
-export type ApplyReadOutcome =
-  | { ok: true; message: MessageRecord; changed: boolean }
-  | { ok: false; reason: "CANNOT_READ_OWN_MESSAGE" };
 
 export function applyReadReceipt(
   message: MessageRecord,

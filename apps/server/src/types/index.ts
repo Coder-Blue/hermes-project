@@ -1,4 +1,4 @@
-// Public type surface; declarations stay colocated by layer to avoid runtime import cycles.
+// Public type surface; declarations live here except Valibot-inferred document types.
 export type * from "./domain.js";
 
 export type * from "./firebase.js";
