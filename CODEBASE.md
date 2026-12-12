@@ -26,10 +26,11 @@ Database queue/presence, and F5-F7 Firestore adapters sit behind ports; see
 `docs/FIREBASE-CHAT.md`. Staging access is verified; automatic composition and
 smoke runs remain pending.
 
-F2-F7 Firebase adapters, M3 queue/matching, M4 social rules, and M5 chat stay
-behind ports until composition switches. WebRTC signaling and realtime chat
-transport remain absent. The client screens are demo UI over local validation;
-planned paths below remain contracts, not existing code.
+F2-F7 Firebase adapters, M3 queue/matching, M4 social rules, M5 chat, and M6
+room lifecycle (in-memory) stay behind ports until composition switches. F8
+owns Firestore room persistence. WebRTC signaling and realtime chat transport
+remain absent. The client screens are demo UI over local validation; planned
+paths below remain contracts, not existing code.
 
 ## Runtime shape
 
@@ -214,8 +215,7 @@ Thin Hono route modules. Each route validates input, resolves the authenticated
 user, calls a service, and maps the result to a response. Route modules do not
 contain business rules.
 
-Planned route groups; `auth`, `profile`, `spark`, `friends`, `reports`, and `chat`
-are implemented behind the protected router:
+Implemented protected route groups: `auth`, `profile`, `spark`, `friends`, `reports`, `chat`, `rooms`:
 
 | Group     | Responsibility                                             |
 | --------- | ---------------------------------------------------------- |
@@ -235,9 +235,9 @@ Pure TypeScript. No Hono context, no Firebase Admin SDK, no WebSocket, no
 `Date.now`, and no `Math.random`.
 
 Implemented: `auth.ts`, `user.ts`, `profile.ts`, `matching.ts`, `decision.ts`,
-`conversation.ts`, and `social.ts` (Date mode fields, queue and Spark
-transitions, private decision windows, message ordering, receipts, canonical
-pairs, block, and report categories). The injected `Clock` lives in
+`conversation.ts`, `social.ts`, and `room.ts` (Date mode, queue, Spark, and room
+transitions, decisions, message ordering, receipts, block, report categories,
+and 3-to-5 room capacity and ownership). The injected `Clock` lives in
 `src/lib/clock.ts`.
 
 Planned modules:
@@ -247,15 +247,14 @@ Planned modules:
 | `spark-state.ts`  | queue, matched, active, ended transitions        |
 | `friendship.ts`   | creation, removal, block invariants              |
 | `date-matching.ts`| opt-in profile compatibility for 1:1 date mode   |
-| `room.ts`         | room state, membership, and the five-person cap  |
 
 ### `src/services/`
 
 Use cases that combine domain rules with repositories and realtime effects.
 Implemented: `auth-service.ts`, `profile-service.ts`, `spark-service.ts`,
-`spark-decision.ts`, `social-service.ts`, and `chat-service.ts` (session, age
-gate, profile, matching, decisions, friendship, block, reports, chat, and
-receipts). Planned: `createRoom`, `joinRoom`, `leaveRoom`, `startDirectCall`.
+`spark-decision.ts`, `social-service.ts`, `chat-service.ts`, and
+`room-service.ts` (session, profile, matching, social, chat, and room lifecycle).
+Planned: `startDirectCall`.
 
 Services are the only layer that writes to repositories or publishes realtime
 events. They must be idempotent where a retry is possible.
@@ -263,10 +262,10 @@ events. They must be idempotent where a retry is possible.
 ### `src/repositories/`
 
 Ports and adapters for users, profiles, queue, sparks, decisions, friendships,
-blocks, conversations, messages, and reports; every port has an in-memory
-adapter and a contract suite under `apps/server/tests/repositories`. F2-F7 add
-the Firebase auth, Firestore, queue, Spark, decision, friendship, block,
-conversation, message, report, and transaction adapters.
+blocks, conversations, messages, reports, and rooms; every port has an
+in-memory adapter and a contract suite under `apps/server/tests/repositories`.
+F2-F7 add the Firebase adapters; F8 owns Firestore rooms, participants, the
+transactional 3-to-5 capacity check, and block eviction.
 
 Firebase adapters keep Firestore collection paths, Realtime Database paths,
 security-rule assumptions, and emulator setup here, not in routes or domain.
@@ -424,10 +423,11 @@ participant: invited -> joined -> left
 
 Rules:
 
-- `active` requires at least two participants.
+- `active` requires at least three participants.
 - The server rejects a sixth participant with `ROOM_FULL`.
 - A block removes the blocked participant immediately and records the action.
 - `ended` is terminal and closes the media session and side chat.
+- Owner leave transfers ownership to the earliest-joined active member, or ends the room if empty.
 - A reconnect may rejoin an `active` room inside the grace window.
 
 ### Date mode match

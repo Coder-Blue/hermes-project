@@ -7,6 +7,9 @@ import type {
   MessageRecord,
   QueueEntry,
   ReportRecord,
+  RoomLeaveReason,
+  RoomParticipantRecord,
+  RoomRecord,
   SparkSession,
   UserPresence,
   UserProfile,
@@ -148,4 +151,59 @@ export type ReportRepository = {
   create(report: ReportRecord): Promise<void>;
   findById(id: string): Promise<ReportRecord | null>;
   listByReporterId(reporterId: string): Promise<ReportRecord[]>;
+};
+
+export type RoomWithParticipants = {
+  room: RoomRecord;
+  participants: RoomParticipantRecord[];
+};
+
+export type JoinRoomRepoResult =
+  | {
+      ok: true;
+      alreadyJoined: boolean;
+      room: RoomRecord;
+      participants: RoomParticipantRecord[];
+    }
+  | {
+      ok: false;
+      reason: "ROOM_NOT_FOUND" | "ROOM_ENDED" | "ROOM_FULL";
+    };
+
+export type LeaveRoomRepoResult =
+  | {
+      ok: true;
+      room: RoomRecord;
+      participants: RoomParticipantRecord[];
+      nextOwnerId: string | null;
+    }
+  | {
+      ok: false;
+      reason: "ROOM_NOT_FOUND" | "ROOM_ENDED" | "NOT_ROOM_PARTICIPANT";
+    };
+
+export type EndRoomRepoResult =
+  | {
+      ok: true;
+      room: RoomRecord;
+      participants: RoomParticipantRecord[];
+      evictedUserIds: string[];
+    }
+  | {
+      ok: false;
+      reason: "ROOM_NOT_FOUND" | "ROOM_ENDED" | "NOT_ROOM_OWNER";
+    };
+
+export type RoomRepository = {
+  create(room: RoomRecord, ownerParticipant: RoomParticipantRecord): Promise<RoomWithParticipants>;
+  findById(roomId: string): Promise<RoomWithParticipants | null>;
+  listActiveByUserId(userId: string): Promise<RoomWithParticipants[]>;
+  joinParticipant(roomId: string, userId: string, joinedAt: string): Promise<JoinRoomRepoResult>;
+  leaveParticipant(
+    roomId: string,
+    userId: string,
+    leftAt: string,
+    reason?: Extract<RoomLeaveReason, "left" | "blocked">,
+  ): Promise<LeaveRoomRepoResult>;
+  endRoom(roomId: string, actorId: string, endedAt: string): Promise<EndRoomRepoResult>;
 };

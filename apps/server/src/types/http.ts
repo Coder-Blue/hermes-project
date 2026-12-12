@@ -9,6 +9,7 @@ import type {
   ProfileRepository,
   QueueRepository,
   ReportRepository,
+  RoomRepository,
   SparkRepository,
   UserRepository,
 } from "./repositories.js";
@@ -19,6 +20,7 @@ import type {
   DomainEventPublisher,
   ProfileService,
   RoomBlockEvictor,
+  RoomService,
   SocialService,
   SparkService,
 } from "./services.js";
@@ -50,6 +52,7 @@ export type AppDependencies = {
   conversationRepository?: ConversationRepository;
   messageRepository?: MessageRepository;
   reportRepository?: ReportRepository;
+  roomRepository?: RoomRepository;
   idempotencyStore?: IdempotencyStore;
   clock?: Clock;
   idGenerator?: IdGenerator;
@@ -64,4 +67,5 @@ export type V1RouterServices = {
   spark: SparkService;
   social: SocialService;
   chat: ChatService;
+  rooms: RoomService;
 };

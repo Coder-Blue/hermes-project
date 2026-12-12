@@ -276,4 +276,58 @@ export type DomainEvent =
       messageIds: string[];
       readBy: string;
       readAt: string;
+    }
+  | {
+      type: "room.participant.joined";
+      roomId: string;
+      userId: string;
+      role: RoomParticipantRole;
+      recipientIds: string[];
+      occurredAt: string;
+    }
+  | {
+      type: "room.participant.left";
+      roomId: string;
+      userId: string;
+      reason: Extract<RoomLeaveReason, "left" | "blocked">;
+      nextOwnerId: string | null;
+      recipientIds: string[];
+      occurredAt: string;
+    }
+  | {
+      type: "room.ended";
+      roomId: string;
+      endedBy: string;
+      recipientIds: string[];
+      occurredAt: string;
     };
+
+export type RoomState = "created" | "active" | "ended";
+
+export type RoomParticipantRole = "owner" | "member";
+
+export type RoomLeaveReason = "left" | "blocked" | "room_ended";
+
+export type RoomRecord = {
+  id: string;
+  ownerId: string | null;
+  title: string | null;
+  state: RoomState;
+  maxParticipants: number;
+  createdAt: string;
+  endedAt: string | null;
+  endedBy: string | null;
+};
+
+export type RoomParticipantRecord = {
+  roomId: string;
+  userId: string;
+  role: RoomParticipantRole;
+  joinedAt: string;
+  leftAt: string | null;
+  leaveReason: RoomLeaveReason | null;
+};
+
+export type RoomJoinEvaluation =
+  | { ok: true; alreadyJoined: boolean }
+  | { ok: false; reason: "ROOM_ENDED" | "ROOM_FULL" };

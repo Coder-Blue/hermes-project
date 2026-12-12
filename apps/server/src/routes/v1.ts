@@ -6,6 +6,7 @@ import { createFriendsRoutes } from "./friends.js";
 import { createProfileRoutes } from "./profile.js";
 import { createProtectedRouter } from "./protected.js";
 import { createReportRoutes } from "./reports.js";
+import { createRoomRoutes } from "./rooms.js";
 import { createSparkRoutes } from "./spark.js";
 
 export type { V1RouterServices };
@@ -28,6 +29,7 @@ export function createV1Router(
   api.route("/friends", createFriendsRoutes(services.social));
   api.route("/reports", createReportRoutes(services.social));
   api.route("/conversations", createChatRoutes(services.chat));
+  api.route("/rooms", createRoomRoutes(services.rooms));
 
   v1.route("/", api);
 

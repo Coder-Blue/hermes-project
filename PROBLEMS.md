@@ -382,22 +382,24 @@ and Firestore adapters.
 
 ### P-20 Data and cursor issues
 
-`evaluateRoomJoin` compares against the stored `room.maxParticipants`. A
-corrupt or client-created room can raise its own cap. The cap must be
-`Math.min(room.maxParticipants, MAX_ROOM_PARTICIPANTS)` and enforced in the
-repository transaction.
+`evaluateRoomJoin` trusted stored `room.maxParticipants` instead of clamping
+to `Math.min(room.maxParticipants, MAX_ROOM_PARTICIPANTS)`, and the message
+cursor used `sent_at` alone rather than a stable `(sentAt, id)` pair.
 
-The in-memory message cursor encodes a message id, while the Firestore adapter
-encodes `sent_at` and calls `startAfter(sentAt)`. Two messages with the same
-timestamp can skip or repeat. A cursor must identify a stable `(sentAt, id)`
-pair.
+M5 follow-up: `domain/conversation.ts` and `message-repository.ts` use a
+strictly validated base64url cursor over `(sentAt, messageId)` ordered
+descending without skipping equal timestamps. F7 owns the Firestore index.
 
-M5 follow-up: `domain/conversation.ts` and `message-repository.ts` encode and
-decode an opaque base64url cursor over `(sentAt, messageId)` with strict
-Valibot validation, ordering messages descending by `(sentAt, id)` without
-skipping or repeating equal timestamps. The message-cursor half of P-20 is
-closed for M5; the room-cap half remains M6, and F7 owns the Firestore
-composite index.
+M6 follow-up: `domain/room.ts` and `room-repository.ts` clamp positive room
+capacity between `MIN_ROOM_PARTICIPANTS` (3) and `MAX_ROOM_PARTICIPANTS` (5) and
+reject the 6th participant with `ROOM_FULL`. Non-positive or non-finite stored
+values resolve to `0` and accept no joins. P-20 is closed for M6; F8 owns the
+Firestore transaction.
+
+M6 review follow-up: the in-memory adapter demotes an `active` room to `created`
+when fewer than three active participants remain, and `getRoom` authorizes only
+active participants, so a blocked or departed member cannot keep reading the
+participant list.
 
 ### P-21 Age data
 
@@ -459,8 +461,8 @@ closed for M1; the Firestore adapter remains the open handoff.
 | 8   | Friend message and direct call                              | Partial, in-memory          | Carliouz M5, M8          |
 | 9   | Block prevents matching and messaging immediately           | Partial, in-memory          | Carliouz M4 + iamzyzy F6 |
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
-| 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | Partial, in-memory          | Carliouz M6 + iamzyzy F8 |
-| 12  | Block removes the blocked person from a Room immediately    | Partial, one direction only | Carliouz M4, M6          |
+| 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8         |
+| 12  | Block removes the blocked person from a Room immediately    | M6 in-memory, F8 storage pending | iamzyzy F8         |
 | 13  | Request-level tests for every transition                    | 15 tests for twelve areas   | All slices               |
 
 Rows 2 and 4 require the Windows client, WebView2, WebRTC, and SFU/TURN tracks,
