@@ -30,9 +30,8 @@ were removed. They return as small slices in `PROBLEMS-TASKS.md`. The WinForms
 
 ## Verification of the submitted commit
 
-The commit passed lint, typecheck, and 15 tests across 7 files, but that covers
-only a fraction of roughly 4,000 server lines. Passing checks do not mean the
-behavior matches the brief; the findings below are about behavior and design.
+The commit passed lint, typecheck, and 15 tests across 7 files, a fraction of
+roughly 4,000 server lines; the findings below are about behavior and design.
 
 ## Findings
 
@@ -359,10 +358,10 @@ adapters.
 
 F2 follow-up: the Firebase Auth adapter lives under `src/repositories/firebase`,
 with the provider-neutral `TokenVerifier` still in domain and no Hono type in the
-adapter. P-18 remains open for Firestore/data adapters and SFU movement.
+adapter.
 
 F3 follow-up: the user/profile Firestore adapters are isolated in
-`src/repositories/firebase`; P-18 remains open for room/call/SFU files.
+`src/repositories/firebase`.
 
 F4 follow-up: the Realtime Database queue and presence adapter is isolated in
 `src/repositories/firebase/queue-repository.ts` and `realtime-records.ts`,
@@ -375,6 +374,9 @@ F5 follow-up: the Firestore Spark and decision adapters are isolated in
 F6 follow-up: the Firestore friendship, block, conversation, report, and
 cross-collection transaction adapters are isolated in `src/repositories/firebase/*`
 backed by `src/schemas/firestore-social.schema.ts`.
+
+M8 follow-up: `CallRepository` and `src/realtime/sfu.ts` complete the split, and
+services import no Hono types. P-18 is closed; F8 owns Firestore persistence.
 
 ### P-19 Vitest
 
@@ -479,18 +481,16 @@ closed for M1; the Firestore adapter remains the open handoff.
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
 | 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8         |
 | 12  | Block removes the blocked person from a Room immediately    | M6 in-memory, F8 storage pending | iamzyzy F8         |
-| 13  | Request-level tests for every transition                    | 364 server tests, 61 emulator | All slices               |
+| 13  | Request-level tests for every transition                    | 389 server tests, 61 emulator | All slices               |
 
-Rows 2 and 4 require the Windows client, WebView2, WebRTC, and SFU/TURN tracks,
-which are outside this server and Firebase plan. The plan in
-`PROBLEMS-TASKS.md` covers the server and Firebase contracts those tracks will
-consume; it does not claim end-to-end media coverage.
+Rows 2 and 4 need the Windows client, WebView2, WebRTC, and SFU/TURN tracks,
+which this server and Firebase plan does not cover; `PROBLEMS-TASKS.md` covers
+the contracts those tracks consume, not end-to-end media.
 
 ## What changed in this revision
 
-- Removed Firebase adapters, Auth verification, environment variables, rules,
-  indexes, Postman artifacts, and the `firebase-admin` dependency; upgraded
-  Hono to 5.0.1 and kept the Node adapter current.
+- Removed Firebase adapters, rules, indexes, Postman artifacts, and the
+  `firebase-admin` dependency; upgraded Hono to 5.0.1.
 - Added the typed `AppEnv` context, `AppError`, a bounded logger, a validated
   request id, a structured 404, one protected-router boundary, and Valibot body,
   path, and query parsing with Vietnamese issue messages.
