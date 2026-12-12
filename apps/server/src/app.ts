@@ -8,6 +8,8 @@ import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { requestIdMiddleware } from "./middleware/request-id.js";
 import { createRealtimeHub } from "./realtime/hub.js";
 import { createDevSfuTokenIssuer } from "./realtime/sfu.js";
+import { createLiveKitController } from "./realtime/livekit.js";
+import { loadLiveKitConfig } from "./lib/livekit-env.js";
 import { createInMemoryBlockRepository } from "./repositories/block-repository.js";
 import { createInMemoryCallRepository } from "./repositories/call-repository.js";
 import { createInMemoryConversationRepository } from "./repositories/conversation-repository.js";
@@ -35,7 +37,14 @@ import type { AppDependencies, RealtimeServerRuntime } from "./types/http.js";
 export type { AppDependencies, RealtimeServerRuntime };
 
 export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeServerRuntime {
-  const env = loadServerEnv(deps.envSource ?? process.env);
+  const envSource = deps.envSource ?? process.env;
+  const env = loadServerEnv(envSource);
+  const liveKitConfig = loadLiveKitConfig(envSource);
+
+  const liveKit =
+    liveKitConfig !== null && deps.sfuTokenIssuer === undefined
+      ? createLiveKitController(liveKitConfig)
+      : null;
 
   const tokenVerifier =
     deps.tokenVerifier !== undefined
@@ -66,9 +75,11 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   const sfuTokenIssuer =
     deps.sfuTokenIssuer !== undefined
       ? deps.sfuTokenIssuer
-      : env.allowDevAuth
-        ? createDevSfuTokenIssuer({ clock })
-        : null;
+      : liveKit !== null
+        ? liveKit
+        : env.allowDevAuth
+          ? createDevSfuTokenIssuer({ clock })
+          : null;
 
   const realtimeHub =
     deps.realtimeHub ??
@@ -87,6 +98,10 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
     });
 
   async function publishDomainEvent(event: DomainEvent): Promise<void> {
+    if (liveKit !== null) {
+      await liveKit.handleDomainEvent(event);
+    }
+
     await realtimeHub.publishDomainEvent(event);
 
     if (deps.onEvent !== undefined) {

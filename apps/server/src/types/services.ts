@@ -376,6 +376,7 @@ export type SfuTokenIssueInput = {
 };
 
 export type SfuTokenGrant = {
+  serverUrl?: string;
   token: string;
   expiresAt: string;
   ttlSeconds: number;

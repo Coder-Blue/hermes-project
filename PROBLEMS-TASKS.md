@@ -387,12 +387,13 @@ Evidence and limits: `docs/verification/firebase-chat-f7.md`, `docs/verification
 
 ### F8: rooms, participants, calls
 
-- [ ] Store rooms and participants; enforce the five-person cap in a
+- [x] Store rooms and participants; enforce the five-person cap in a
       transaction.
-- [ ] Store direct calls with one active call per user.
-- [ ] Test sixth-participant rejection and block eviction.
-- [ ] Add the SFU signer for the selected provider.
+- [x] Store direct calls with one active call per user.
+- [x] Test sixth-participant rejection and block eviction.
+- [x] Add the SFU signer for the selected provider.
 
+Implemented on `feat/firebase-f8` (`docs/FIREBASE-SESSIONS.md`, `docs/verification/firebase-sessions-f8.md`).
 Handoff: when F8 merges, Carliouz runs M6 and M8 against the emulator.
 
 ### F9: security rules and emulator coverage

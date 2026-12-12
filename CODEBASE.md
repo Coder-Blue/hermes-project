@@ -158,13 +158,13 @@ apps/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
       domain/        auth.ts, call.ts, conversation.ts, decision.ts, matching.ts, profile.ts, realtime.ts, room.ts, social.ts, user.ts
-      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, logger.ts
+      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, livekit-env.ts, logger.ts
       middleware/    auth.ts, error.ts, request-id.ts, validate.ts
-      realtime/      hub.ts, node-websocket.ts, sfu.ts, signaling.ts
+      realtime/      hub.ts, livekit.ts, node-websocket.ts, sfu.ts, signaling.ts
       repositories/  block-, call-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/*
       routes/        auth.ts, calls.ts, chat.ts, friends.ts, profile.ts, realtime.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
-      schemas/       *.schema.ts (auth, call, chat, env, firebase-auth, firebase-env, firestore, firestore-chat, firestore-social, firestore-spark, idempotency, profile, realtime, realtime-database, room, social, spark), text.ts
-      services/      auth-service.ts, call-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ call-services.ts, domain.ts, firebase.ts, http.ts, realtime.ts, repositories.ts, runtime.ts, services.ts, index.ts
+      schemas/       *.schema.ts (auth, call, chat, env, firebase-auth, firebase-env, firestore, firestore-call, firestore-chat, firestore-room, firestore-social, firestore-spark, idempotency, livekit-env, livekit-token, profile, realtime, realtime-database, room, social, spark), text.ts
+      services/      auth-service.ts, call-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ call-services.ts, domain.ts, firebase*.ts, http.ts, livekit.ts, realtime.ts, repositories.ts, runtime.ts, services.ts, index.ts
     tests/
       app/, domain/, firebase/, lib/, middleware/, realtime/, repositories/, routes/, schemas/, services/, support/, types/
     package.json, tsconfig.json, tsconfig.test.json
