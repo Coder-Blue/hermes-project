@@ -190,16 +190,16 @@ unique with a deterministic document id and a transaction.
 
 ### M5: chat
 
-- [ ] Add `ConversationRepository` and `MessageRepository` ports with
+- [x] Add `ConversationRepository` and `MessageRepository` ports with
       in-memory adapters and contract tests.
-- [ ] Filter conversations by active friendship and block state in the query.
-- [ ] Use an opaque cursor over `(sentAt, messageId)`; test equal timestamps.
-- [ ] Mark messages read only for the recipient; emit `chat.read`.
-- [ ] Add delivery state when the recipient acknowledges receipt.
-- [ ] Enforce membership, friendship, and block on every read and write.
-- [ ] Test pagination, invalid cursors, non-member access, and blocked sends.
+- [x] Filter conversations by active friendship and block state before returning.
+- [x] Use an opaque cursor over `(sentAt, messageId)`; test equal timestamps.
+- [x] Mark messages read only for the recipient; emit `chat.read`.
+- [x] Add delivery state when the recipient acknowledges receipt.
+- [x] Enforce membership, friendship, and block on every read and write.
+- [x] Test pagination, invalid cursors, non-member access, and blocked sends.
 
-Handoff: when M5 merges, iamzyzy starts F7 and adds the composite message index.
+Handoff: when M5 merges, iamzyzy starts F7 with the composite index and the Firestore conversation filter.
 
 ### M6: rooms
 

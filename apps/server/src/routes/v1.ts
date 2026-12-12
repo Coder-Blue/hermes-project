@@ -1,6 +1,7 @@
 import { type AppMiddleware, type AppRouter, appFactory } from "../context/app-context.js";
 import type { V1RouterServices } from "../types/http.js";
 import { createAuthRoutes } from "./auth.js";
+import { createChatRoutes } from "./chat.js";
 import { createFriendsRoutes } from "./friends.js";
 import { createProfileRoutes } from "./profile.js";
 import { createProtectedRouter } from "./protected.js";
@@ -26,6 +27,7 @@ export function createV1Router(
   api.route("/spark", createSparkRoutes(services.spark));
   api.route("/friends", createFriendsRoutes(services.social));
   api.route("/reports", createReportRoutes(services.social));
+  api.route("/conversations", createChatRoutes(services.chat));
 
   v1.route("/", api);
 

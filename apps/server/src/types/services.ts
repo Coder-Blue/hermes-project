@@ -5,6 +5,7 @@ import type {
   DomainEvent,
   FriendUser,
   IdGenerator,
+  MessageRecord,
   ProfilePatch,
   PublicDecisionReceipt,
   PublicSparkSession,
@@ -19,6 +20,7 @@ import type {
   ConversationRepository,
   DecisionRepository,
   FriendshipRepository,
+  MessageRepository,
   ProfileRepository,
   QueueRepository,
   ReportRepository,
@@ -268,4 +270,79 @@ export type SparkService = {
     principal: AuthPrincipal,
     params: { sessionId: string; decision: DecisionChoice; idempotencyKey: string },
   ): Promise<SubmitDecisionResult>;
+};
+
+export type ChatFailureReason =
+  | "ACCOUNT_SUSPENDED"
+  | "AGE_VERIFICATION_REQUIRED"
+  | "CONVERSATION_NOT_FOUND"
+  | "NOT_CONVERSATION_MEMBER"
+  | "PAIR_BLOCKED"
+  | "FRIENDSHIP_INACTIVE"
+  | "INVALID_CURSOR"
+  | "MESSAGE_NOT_FOUND"
+  | "CANNOT_ACKNOWLEDGE_OWN_MESSAGE"
+  | "CANNOT_READ_OWN_MESSAGE"
+  | "IDEMPOTENCY_KEY_REUSED";
+
+export type ConversationSummary = {
+  id: string;
+  friendshipId: string;
+  partner: FriendUser;
+  partnerAvatarUrl: string | null;
+  createdAt: string;
+  lastMessageAt: string | null;
+};
+
+export type ListConversationsResult =
+  | { ok: true; conversations: ConversationSummary[] }
+  | { ok: false; reason: ChatFailureReason };
+
+export type ListMessagesResult =
+  | { ok: true; messages: MessageRecord[]; nextCursor: string | null }
+  | { ok: false; reason: ChatFailureReason };
+
+export type SendMessageResult =
+  | { ok: true; message: MessageRecord }
+  | { ok: false; reason: ChatFailureReason };
+
+export type AcknowledgeDeliveryResult =
+  | { ok: true; messages: MessageRecord[] }
+  | { ok: false; reason: ChatFailureReason };
+
+export type MarkMessagesReadResult =
+  | { ok: true; messages: MessageRecord[] }
+  | { ok: false; reason: ChatFailureReason };
+
+export type ChatServiceDependencies = {
+  users: UserRepository;
+  profiles: ProfileRepository;
+  friendships: FriendshipRepository;
+  blocks: BlockRepository;
+  conversations: ConversationRepository;
+  messages: MessageRepository;
+  idempotency: IdempotencyStore;
+  clock: Clock;
+  idGenerator: IdGenerator;
+  onEvent?: DomainEventPublisher | undefined;
+};
+
+export type ChatService = {
+  listConversations(principal: AuthPrincipal): Promise<ListConversationsResult>;
+  listMessages(
+    principal: AuthPrincipal,
+    params: { conversationId: string; cursor?: string | undefined; limit?: number | undefined },
+  ): Promise<ListMessagesResult>;
+  sendMessage(
+    principal: AuthPrincipal,
+    params: { conversationId: string; body: string; idempotencyKey: string },
+  ): Promise<SendMessageResult>;
+  acknowledgeDelivery(
+    principal: AuthPrincipal,
+    params: { conversationId: string; messageIds: readonly string[] },
+  ): Promise<AcknowledgeDeliveryResult>;
+  markMessagesRead(
+    principal: AuthPrincipal,
+    params: { conversationId: string; messageIds: readonly string[] },
+  ): Promise<MarkMessagesReadResult>;
 };

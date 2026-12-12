@@ -233,6 +233,11 @@ M4 follow-up: `social-service.ts` emits a `friend.removed` domain event on both
 unfriend and block; conversation list filtering and WebSocket frame delivery
 remain open for M5 and M7. P-10 is closed for M4.
 
+M5 follow-up: `chat-service.ts` hides conversations whose friendship is removed
+or whose pair is blocked, and refuses every read, send, delivery, and read
+receipt after unfriend or block. P-10 is closed for M5; WebSocket delivery of
+`friend.removed` remains open for M7.
+
 ### P-11 Direct calls
 
 `inviteCall` does not check whether either user already has a ringing or
@@ -323,7 +328,7 @@ P-17 remains open for room and conversation persistence.
 
 F6 follow-up: the friendship, block, conversation, and report physical schemas
 live in `src/schemas/firestore-social.schema.ts` and map explicitly to the domain
-records. P-17 now remains open only for room persistence.
+records. P-17 remains open for message and room persistence; F7 adds the message schema.
 
 ### P-18 File structure
 
@@ -386,6 +391,13 @@ encodes `sent_at` and calls `startAfter(sentAt)`. Two messages with the same
 timestamp can skip or repeat. A cursor must identify a stable `(sentAt, id)`
 pair.
 
+M5 follow-up: `domain/conversation.ts` and `message-repository.ts` encode and
+decode an opaque base64url cursor over `(sentAt, messageId)` with strict
+Valibot validation, ordering messages descending by `(sentAt, id)` without
+skipping or repeating equal timestamps. The message-cursor half of P-20 is
+closed for M5; the room-cap half remains M6, and F7 owns the Firestore
+composite index.
+
 ### P-21 Age data
 
 `verifyAge` accepts a new date of birth on every call and returns the whole
@@ -426,10 +438,11 @@ closed for M1; the Firestore adapter remains the open handoff.
   `onDisconnect().remove()` before writing online state. M7 still owns the
   heartbeat, WebSocket renewal, and idle timeout that keep a live lease fresh, so
   P-29 is addressed at the adapter layer but not closed end to end.
-- P-30: batch friend profiles and presence; conversation filtering is the
-  separate gap in P-10.
+- P-30: batch friend profiles, presence, and conversation block checks.
   P-30 follow-up: `listFriends` batches user and profile lookups with
-  `findByIds` and `findByUserIds`; presence batching remains open for M7.
+  `findByIds` and `findByUserIds`; presence batching remains M7. M5
+  `listConversations` still calls `blocks.isBlocked` once per conversation;
+  F7 batches it into the conversation query.
 
 ## Target comparison
 

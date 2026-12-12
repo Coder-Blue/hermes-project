@@ -10,6 +10,7 @@ import { createInMemoryBlockRepository } from "./repositories/block-repository.j
 import { createInMemoryConversationRepository } from "./repositories/conversation-repository.js";
 import { createInMemoryDecisionRepository } from "./repositories/decision-repository.js";
 import { createInMemoryFriendshipRepository } from "./repositories/friendship-repository.js";
+import { createInMemoryMessageRepository } from "./repositories/message-repository.js";
 import { createInMemoryProfileRepository } from "./repositories/profile-repository.js";
 import { createInMemoryQueueRepository } from "./repositories/queue-repository.js";
 import { createInMemoryReportRepository } from "./repositories/report-repository.js";
@@ -17,6 +18,7 @@ import { createInMemorySparkRepository } from "./repositories/spark-repository.j
 import { createInMemoryUserRepository } from "./repositories/user-repository.js";
 import { createV1Router } from "./routes/v1.js";
 import { createAuthService } from "./services/auth-service.js";
+import { createChatService } from "./services/chat-service.js";
 import { createProfileService } from "./services/profile-service.js";
 import { createSocialService } from "./services/social-service.js";
 import { createSparkService } from "./services/spark-service.js";
@@ -45,6 +47,7 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
   const conversationRepository =
     deps.conversationRepository ?? createInMemoryConversationRepository();
 
+  const messageRepository = deps.messageRepository ?? createInMemoryMessageRepository();
   const reportRepository = deps.reportRepository ?? createInMemoryReportRepository();
   const clock = deps.clock ?? systemClock;
   const idGenerator = deps.idGenerator ?? (() => randomUUID());
@@ -89,6 +92,19 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
     onEvent: deps.onEvent,
   });
 
+  const chatService = createChatService({
+    users: userRepository,
+    profiles: profileRepository,
+    friendships: friendshipRepository,
+    blocks: blockRepository,
+    conversations: conversationRepository,
+    messages: messageRepository,
+    idempotency: idempotencyStore,
+    clock,
+    idGenerator,
+    onEvent: deps.onEvent,
+  });
+
   const authMiddleware: AppMiddleware = createAuthMiddleware(tokenVerifier);
 
   const app = appFactory.createApp();
@@ -110,6 +126,7 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
       profile: profileService,
       spark: sparkService,
       social: socialService,
+      chat: chatService,
     }),
   );
 

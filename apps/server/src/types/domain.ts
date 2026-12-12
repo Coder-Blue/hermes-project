@@ -199,6 +199,29 @@ export type ConversationRecord = {
   lastMessageAt: string | null;
 };
 
+export type MessageRecord = {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  body: string;
+  sentAt: string;
+  deliveredAt: string | null;
+  readAt: string | null;
+};
+
+export type MessageCursor = {
+  sentAt: string;
+  messageId: string;
+};
+
+export type ApplyDeliveryOutcome =
+  | { ok: true; message: MessageRecord; changed: boolean }
+  | { ok: false; reason: "CANNOT_ACKNOWLEDGE_OWN_MESSAGE" };
+
+export type ApplyReadOutcome =
+  | { ok: true; message: MessageRecord; changed: boolean }
+  | { ok: false; reason: "CANNOT_READ_OWN_MESSAGE" };
+
 export type FriendUser = {
   id: string;
   displayName: string | null;
@@ -232,4 +255,25 @@ export type DomainEvent =
       removedBy: string;
       reason: "unfriended" | "blocked";
       occurredAt: string;
+    }
+  | {
+      type: "chat.message.sent";
+      conversationId: string;
+      message: MessageRecord;
+      recipientId: string;
+      occurredAt: string;
+    }
+  | {
+      type: "chat.delivered";
+      conversationId: string;
+      messageIds: string[];
+      deliveredTo: string;
+      deliveredAt: string;
+    }
+  | {
+      type: "chat.read";
+      conversationId: string;
+      messageIds: string[];
+      readBy: string;
+      readAt: string;
     };
