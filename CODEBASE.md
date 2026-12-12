@@ -214,8 +214,7 @@ Thin Hono route modules. Each route validates input, resolves the authenticated
 user, calls a service, and maps the result to a response. Route modules do not
 contain business rules.
 
-Planned route groups; `auth`, `profile`, `spark`, `friends`, `reports`, and `chat`
-are implemented behind the protected router:
+Implemented protected route groups: `auth`, `profile`, `spark`, `friends`, `reports`, `chat`, `rooms`:
 
 | Group     | Responsibility                                             |
 | --------- | ---------------------------------------------------------- |
@@ -428,6 +427,7 @@ Rules:
 - The server rejects a sixth participant with `ROOM_FULL`.
 - A block removes the blocked participant immediately and records the action.
 - `ended` is terminal and closes the media session and side chat.
+- Owner leave transfers ownership to the earliest-joined active member, or ends the room if empty.
 - A reconnect may rejoin an `active` room inside the grace window.
 
 ### Date mode match

@@ -13,6 +13,7 @@ import type { MessageRepository } from "../../src/repositories/message-repositor
 import type { ProfileRepository } from "../../src/repositories/profile-repository.js";
 import type { QueueRepository } from "../../src/repositories/queue-repository.js";
 import type { ReportRepository } from "../../src/repositories/report-repository.js";
+import type { RoomRepository } from "../../src/repositories/room-repository.js";
 import type { SparkRepository } from "../../src/repositories/spark-repository.js";
 import type { UserRepository } from "../../src/repositories/user-repository.js";
 import type { RoomBlockEvictor } from "../../src/services/social-service.js";
@@ -32,6 +33,7 @@ export type TestAppOptions = {
   conversationRepository?: ConversationRepository;
   messageRepository?: MessageRepository;
   reportRepository?: ReportRepository;
+  roomRepository?: RoomRepository;
   idempotencyStore?: IdempotencyStore;
   clock?: Clock;
   idGenerator?: IdGenerator;
@@ -96,6 +98,10 @@ export function createTestApp(options: TestAppOptions = {}): AppRouter {
 
   if (options.reportRepository !== undefined) {
     deps.reportRepository = options.reportRepository;
+  }
+
+  if (options.roomRepository !== undefined) {
+    deps.roomRepository = options.roomRepository;
   }
 
   if (options.idempotencyStore !== undefined) {

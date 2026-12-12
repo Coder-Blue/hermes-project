@@ -13,6 +13,8 @@ import type {
   QueueEntry,
   ReportCategory,
   ReportRecord,
+  RoomParticipantRole,
+  RoomState,
   UserProfile,
 } from "./domain.js";
 import type {
@@ -24,6 +26,7 @@ import type {
   ProfileRepository,
   QueueRepository,
   ReportRepository,
+  RoomRepository,
   SparkRepository,
   UserRepository,
 } from "./repositories.js";
@@ -345,4 +348,81 @@ export type ChatService = {
     principal: AuthPrincipal,
     params: { conversationId: string; messageIds: readonly string[] },
   ): Promise<MarkMessagesReadResult>;
+};
+
+export type RoomFailureReason =
+  | "ACCOUNT_SUSPENDED"
+  | "AGE_VERIFICATION_REQUIRED"
+  | "ROOM_NOT_FOUND"
+  | "ROOM_ENDED"
+  | "ROOM_FULL"
+  | "NOT_ROOM_PARTICIPANT"
+  | "NOT_ROOM_OWNER"
+  | "ROOM_BLOCKED_CONFLICT";
+
+export type RoomParticipantView = {
+  userId: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  role: RoomParticipantRole;
+  joinedAt: string;
+};
+
+export type RoomDetails = {
+  id: string;
+  ownerId: string | null;
+  title: string | null;
+  state: RoomState;
+  maxParticipants: number;
+  participantCount: number;
+  participants: RoomParticipantView[];
+  createdAt: string;
+  endedAt: string | null;
+};
+
+export type ListRoomsResult =
+  | { ok: true; rooms: RoomDetails[] }
+  | { ok: false; reason: RoomFailureReason };
+
+export type CreateRoomResult =
+  | { ok: true; room: RoomDetails }
+  | { ok: false; reason: RoomFailureReason };
+
+export type GetRoomResult =
+  | { ok: true; room: RoomDetails }
+  | { ok: false; reason: RoomFailureReason };
+
+export type JoinRoomResult =
+  | { ok: true; room: RoomDetails }
+  | { ok: false; reason: RoomFailureReason };
+
+export type LeaveRoomResult =
+  | { ok: true; room: RoomDetails }
+  | { ok: false; reason: RoomFailureReason };
+
+export type EndRoomResult =
+  | { ok: true; room: RoomDetails }
+  | { ok: false; reason: RoomFailureReason };
+
+export type RoomServiceDependencies = {
+  users: UserRepository;
+  profiles: ProfileRepository;
+  blocks: BlockRepository;
+  rooms: RoomRepository;
+  clock: Clock;
+  idGenerator: IdGenerator;
+  onEvent?: DomainEventPublisher | undefined;
+};
+
+export type RoomService = {
+  listMyRooms(principal: AuthPrincipal): Promise<ListRoomsResult>;
+  createRoom(
+    principal: AuthPrincipal,
+    input: { title?: string | null | undefined; maxParticipants?: number | undefined },
+  ): Promise<CreateRoomResult>;
+  getRoom(principal: AuthPrincipal, roomId: string): Promise<GetRoomResult>;
+  joinRoom(principal: AuthPrincipal, roomId: string): Promise<JoinRoomResult>;
+  leaveRoom(principal: AuthPrincipal, roomId: string): Promise<LeaveRoomResult>;
+  endRoom(principal: AuthPrincipal, roomId: string): Promise<EndRoomResult>;
+  evictBlockedPair(blockerId: string, blockedUserId: string): Promise<void>;
 };

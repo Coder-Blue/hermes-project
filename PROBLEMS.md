@@ -382,22 +382,18 @@ and Firestore adapters.
 
 ### P-20 Data and cursor issues
 
-`evaluateRoomJoin` compares against the stored `room.maxParticipants`. A
-corrupt or client-created room can raise its own cap. The cap must be
-`Math.min(room.maxParticipants, MAX_ROOM_PARTICIPANTS)` and enforced in the
-repository transaction.
+`evaluateRoomJoin` trusted stored `room.maxParticipants` instead of clamping
+to `Math.min(room.maxParticipants, MAX_ROOM_PARTICIPANTS)`, and the message
+cursor used `sent_at` alone rather than a stable `(sentAt, id)` pair.
 
-The in-memory message cursor encodes a message id, while the Firestore adapter
-encodes `sent_at` and calls `startAfter(sentAt)`. Two messages with the same
-timestamp can skip or repeat. A cursor must identify a stable `(sentAt, id)`
-pair.
+M5 follow-up: `domain/conversation.ts` and `message-repository.ts` use a
+strictly validated base64url cursor over `(sentAt, messageId)` ordered
+descending without skipping equal timestamps. F7 owns the Firestore index.
 
-M5 follow-up: `domain/conversation.ts` and `message-repository.ts` encode and
-decode an opaque base64url cursor over `(sentAt, messageId)` with strict
-Valibot validation, ordering messages descending by `(sentAt, id)` without
-skipping or repeating equal timestamps. The message-cursor half of P-20 is
-closed for M5; the room-cap half remains M6, and F7 owns the Firestore
-composite index.
+M6 follow-up: `domain/room.ts` and `room-repository.ts` clamp room capacity
+with `Math.min(room.maxParticipants, MAX_ROOM_PARTICIPANTS)` and reject the 6th
+participant with `ROOM_FULL`. P-20 is closed for M6; F8 owns the Firestore
+transaction.
 
 ### P-21 Age data
 

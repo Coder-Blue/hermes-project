@@ -203,15 +203,11 @@ Handoff: when M5 merges, iamzyzy starts F7 with the composite index and the Fire
 
 ### M6: rooms
 
-- [ ] Add `RoomRepository` with room and participant operations and contract
-      tests.
-- [ ] Enforce `Math.min(room.maxParticipants, MAX_ROOM_PARTICIPANTS)`.
-- [ ] Reject the sixth participant with `ROOM_FULL`.
-- [ ] Emit join and leave events only to joined participants.
-- [ ] Evict a blocked participant in the same path as the block.
-- [ ] Test five joins, sixth rejection, owner-only end, ended-room join, and
-      blocked conflict.
-- [ ] Decide and document owner-leave behavior.
+- [x] Add `RoomRepository` with room/participant operations and contract tests.
+- [x] Enforce `Math.min(room.maxParticipants, MAX_ROOM_PARTICIPANTS)` and reject 6th with `ROOM_FULL`.
+- [x] Emit join/leave events only to joined participants and evict blocked pairs on block.
+- [x] Test 5 joins, 6th rejection, owner-only end, ended-room join, and blocked conflict.
+- [x] Owner leave transfers ownership to earliest active member, or ends room when last leaves.
 
 Handoff: when M6 merges, iamzyzy starts F8 room and participant storage.
 
@@ -481,8 +477,10 @@ These need a product owner decision before the matching slice closes:
 4. Rate-limit backend. In-memory is acceptable locally; staging needs a shared
    store.
 5. Message and report retention periods.
-6. Owner leave behavior in a Room: transfer ownership, end the room, or keep it
-   ownerless until the last participant leaves.
+6. Owner leave behavior in a Room: decided in M6 -- transfer ownership
+   deterministically to the earliest-joined active participant when active
+   members remain, and automatically end the room when the last participant
+   leaves.
 7. Direct call ring timeout and missed-call behavior.
 
 ## Definition of done for every milestone

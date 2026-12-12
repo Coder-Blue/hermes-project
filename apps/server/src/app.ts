@@ -14,12 +14,14 @@ import { createInMemoryMessageRepository } from "./repositories/message-reposito
 import { createInMemoryProfileRepository } from "./repositories/profile-repository.js";
 import { createInMemoryQueueRepository } from "./repositories/queue-repository.js";
 import { createInMemoryReportRepository } from "./repositories/report-repository.js";
+import { createInMemoryRoomRepository } from "./repositories/room-repository.js";
 import { createInMemorySparkRepository } from "./repositories/spark-repository.js";
 import { createInMemoryUserRepository } from "./repositories/user-repository.js";
 import { createV1Router } from "./routes/v1.js";
 import { createAuthService } from "./services/auth-service.js";
 import { createChatService } from "./services/chat-service.js";
 import { createProfileService } from "./services/profile-service.js";
+import { createRoomService } from "./services/room-service.js";
 import { createSocialService } from "./services/social-service.js";
 import { createSparkService } from "./services/spark-service.js";
 import type { AppDependencies } from "./types/http.js";
@@ -49,6 +51,7 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
 
   const messageRepository = deps.messageRepository ?? createInMemoryMessageRepository();
   const reportRepository = deps.reportRepository ?? createInMemoryReportRepository();
+  const roomRepository = deps.roomRepository ?? createInMemoryRoomRepository();
   const clock = deps.clock ?? systemClock;
   const idGenerator = deps.idGenerator ?? (() => randomUUID());
   const idempotencyStore = deps.idempotencyStore ?? createIdempotencyStore({ clock });
@@ -78,6 +81,16 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
     onEvent: deps.onEvent,
   });
 
+  const roomService = createRoomService({
+    users: userRepository,
+    profiles: profileRepository,
+    blocks: blockRepository,
+    rooms: roomRepository,
+    clock,
+    idGenerator,
+    onEvent: deps.onEvent,
+  });
+
   const socialService = createSocialService({
     users: userRepository,
     profiles: profileRepository,
@@ -88,7 +101,13 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
     idempotency: idempotencyStore,
     clock,
     idGenerator,
-    evictFromRooms: deps.evictFromRooms,
+    async evictFromRooms(userA, userB) {
+      await roomService.evictBlockedPair(userA, userB);
+
+      if (deps.evictFromRooms !== undefined) {
+        await deps.evictFromRooms(userA, userB);
+      }
+    },
     onEvent: deps.onEvent,
   });
 
@@ -127,6 +146,7 @@ export function createApp(deps: AppDependencies = {}): AppRouter {
       spark: sparkService,
       social: socialService,
       chat: chatService,
+      rooms: roomService,
     }),
   );
 
