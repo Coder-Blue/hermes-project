@@ -53,7 +53,7 @@ one-to-one chat, and call-back loop.
 | Validation         | Valibot at every server boundary                                       |
 | Client HTTP        | `HttpClient` and `System.Text.Json` source generation                  |
 | Backend tests      | Vitest                                                                 |
-| Client tests       | xUnit when the first test project lands                                |
+| Client tests       | xUnit under `apps/client/Tests`                                        |
 | TypeScript tooling | oxlint, oxfmt, vendored anti-slop rules                                |
 | C# tooling         | `dotnet format`, analyzers, warnings as errors                         |
 | Git hooks          | Lefthook                                                               |
@@ -75,9 +75,10 @@ apps/
     Core/                 theme, icons, and pure validation
     Main/                 shell and rooms, chats, friends views
     Tests/                xUnit project and STA test helpers
-  server/                 Hono 5 HTTP API baseline
-    src/app.ts            app factory, middleware, and health route
-    src/routes/           v1 router and auth session probe
+  server/                 Hono 5 API with the M1-M9 slices
+    src/app.ts            app factory, middleware, health, ready, and metrics
+    src/routes/           auth, profile, spark, friends, chat, rooms, calls, reports, realtime
+    src/repositories/     ports and in-memory/Firebase adapters
     src/middleware/       request id, error, auth, and Valibot parsing
 docs/
   DEVELOPMENT.md          local setup, commands, graphify, skills
@@ -126,6 +127,13 @@ dotnet restore apps/client/client.csproj
 dotnet run --project apps/client/client.csproj
 ```
 
+The client reads `HERMES_API_URL` (default `http://localhost:3000`) and
+`HERMES_AUTH_MODE` (`dev` or `firebase`). With the default `dev` mode, the
+server must run with `NODE_ENV=development` and `ALLOW_DEV_AUTH=true`. Firebase
+mode requires `HERMES_FIREBASE_API_KEY`. The release workflow passes
+`HERMES_API_URL`, `HERMES_AUTH_MODE`, and `HERMES_FIREBASE_API_KEY` as build
+properties. See [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
 Repository tooling:
 
 ```bash
@@ -152,16 +160,20 @@ dotnet format apps/client/client.csproj --verify-no-changes
 dotnet build apps/client/client.csproj -warnaserror
 ```
 
-CI runs the lint gates and the server test gates:
+CI runs the lint gates, the server and emulator test gates, and the release
+pipelines:
 
 - `.github/workflows/ts-lint.yml`
 - `.github/workflows/csharp-lint.yml`
 - `.github/workflows/vitest.yml`
 - `.github/workflows/firebase-emulator-tests.yml`
+- `.github/workflows/client-build.yml` (tag `v*` builds the portable zip and
+  Windows installer, then publishes a GitHub Release)
 
 All workflows publish their status through named GitHub environments, so the
-results also appear in the repository Deployments section. Packaging workflows
-will be added when a release target is chosen.
+results also appear in the repository Deployments section. Release tags look
+like `v1.0.0`. VPS deployment is deferred; the optional deployment assets are
+kept in an open pull request until hosting is chosen.
 
 ## Documentation
 
@@ -172,23 +184,35 @@ Start with the document that matches your role:
 - [CODING_CONVENTION.md](CODING_CONVENTION.md): TypeScript, C#, and WinForms rules.
 - [CODEBASE.md](CODEBASE.md): what exists now and the planned boundaries.
 - [TARGET.md](TARGET.md): product brief and acceptance criteria.
-- [PROBLEMS.md](PROBLEMS.md): PR 26 review findings and target comparison.
-- [PROBLEMS-TASKS.md](PROBLEMS-TASKS.md): contributor milestones and handoffs.
 - [SKILL.md](SKILL.md): installed skills and routing.
 - [CI_CD_PIPELINE.md](CI_CD_PIPELINE.md): gates, evidence, and review.
 - [CONTRIBUTE.md](CONTRIBUTE.md): contribution entry point.
 - [SECURITY.md](SECURITY.md): threat model and reporting.
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): local workflow.
+- [docs/INTEGRATION.md](docs/INTEGRATION.md): client-server wiring and runtime
+  configuration.
+- [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md): metrics and the smoke command.
+- [docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md): Windows release pipeline.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md): evidence record.
 - [docs/GITHUB.md](docs/GITHUB.md): language statistics policy.
 
 ## Status
 
-This repository is at the initial scaffold stage. The server has a runnable
-Hono 5 base with health, request-id, error, auth, and Valibot boundaries. The
-client has the demo WinForms shell. The documentation, agent runtime wiring,
-skill set, Graphify integration, lint rules, Lefthook hooks, and lint workflows
-are ready for the first product slice.
+The server implements the M1-M9 slices (auth and age gate, profile and Date
+mode, queue and matching, decisions and friendship, chat, rooms, realtime
+signaling, direct calls, SFU boundary, and hardening) with in-memory adapters
+and Firebase adapters behind the same ports. `PERSISTENCE=firestore` composes
+Firebase Auth, Firestore, and the Realtime Database queue; the default stays
+in memory for tests and local work.
+
+The Windows client now talks to the server for sign-in, age verification,
+profiles, friends/presence, conversations/messages, read receipts, queue and
+Date mode, rooms, decisions, reports, blocks, direct-call invites, and realtime
+domain events over an authenticated WebSocket. The WebView2/WebRTC media
+surface, TURN credentials, and group SFU media rendering remain the next
+release blockers; the server-side signaling and token contracts are in place.
+`GET /metrics` exposes latency and status counters for a future monitoring
+backend.
 
 ## License
 

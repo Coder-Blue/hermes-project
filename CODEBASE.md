@@ -6,31 +6,36 @@ the implementation.
 
 ## Current state
 
-The repository is an initial scaffold:
-
 - `apps/server` is a Hono 5 app factory with request-id, structured errors,
   session bootstrap, and the M1-M9 slices: age gate, profile/Date mode,
   queue/matching, decisions/friendship/block/reports, chat, group rooms,
   WebSocket presence and signaling, direct calls and the SFU boundary, and
-  perimeter hardening with rate limits and readiness.
+  perimeter hardening with rate limits and readiness. `PERSISTENCE=firestore`
+  composes Firebase Auth, Firestore, and the Realtime Database queue.
 - `apps/client` is the .NET 10 WinForms client: auth flows, the main shell,
-  rooms, chats, and friends views, with shared components, theme, validation
-  helpers, and 119 xUnit tests under `apps/client/Tests`; `dotnet format` and a
+  rooms, chats, and friends views, shared components, theme, validation, an
+  Application layer (contracts, ports, session), and an Infrastructure layer
+  (typed HTTP client, auth gateways, realtime WebSocket, composition root). It
+  has 144 xUnit tests under `apps/client/Tests`; `dotnet format` and a
   warnings-as-errors build gate it.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
-  file and emoji checks, lint workflows, and server/emulator CI tests.
+  file and emoji checks, lint workflows, server/emulator CI tests, and the
+  Windows release pipeline.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
 F1 provides emulators. F2 Auth, F3 Firestore user/profile, F4 Realtime Database
 queue/presence, F5-F8 Firestore and LiveKit adapters, and F9 security rules are
 implemented; see `docs/FIREBASE-CHAT.md`, `docs/FIREBASE-SESSIONS.md`, and
-`docs/FIREBASE-RULES.md`. Staging access is verified; composition remains pending.
+`docs/FIREBASE-RULES.md`. `PERSISTENCE=firestore` completes the composition.
+`GET /metrics` and `pnpm --dir apps/server smoke` cover the local F10
+observability work; the live staging token run is blocked on hosting.
 
 M3 queue/matching, M4 social rules, M5 chat, M6 room lifecycle, and M8 direct
 calls/SFU boundary are implemented in memory behind their ports. F8 adds
 Firestore room/call adapters and the LiveKit Cloud signer; the default runtime
-still selects in-memory storage and the dev SFU issuer. The client screens are
-demo UI over local validation; planned paths below remain contracts, not code.
+still selects in-memory storage and the dev SFU issuer. The Windows client now
+talks to the server for the product flows listed in `docs/INTEGRATION.md`.
+WebView2/WebRTC media remains the next release blocker.
 
 ## Runtime shape
 
@@ -61,6 +66,18 @@ apps/
     Program.cs
     client.csproj
     client.slnx
+    Application/
+      Contracts/   auth, social, chat, spark, room, call, and realtime DTOs
+      Ports/       IHermesApi, IAuthGateway, IRealtimeClient, ISessionTokenStore
+      Session/     HermesSession, ISessionService, HermesSessionService
+    Infrastructure/
+      Auth/        Firebase and dev gateways, SessionTokenStore
+      Composition/ HermesClientComposition
+      Configuration/ HermesClientOptions
+      Http/        HermesApiClient partials, JSON context, error mapping
+      Realtime/    HermesRealtimeClient, frame parsing, heartbeat
+    installer/
+      hermes.iss
     Assets/
       Favicons/
         hermes.ico
@@ -73,6 +90,8 @@ apps/
         BeVietnamPro-Regular.ttf
       Icons/*.svg
     Auth/
+      AgeVerification/
+        AgeVerificationForm.cs
       Login/
         LoginForm.cs
         LoginForm.Designer.cs
@@ -127,6 +146,7 @@ apps/
           RoomJoinSummary.cs
           RoomsView.cs
           RoomsView.Designer.cs
+          SparkSessionDialog.cs
         Chats/
           ChatDialogs.cs
           ChatSampleData.cs
@@ -137,6 +157,7 @@ apps/
           ChatsView.Feed.cs
           ChatsView.Scroll.cs
           ChatsView.Search.cs
+          ChatsView.Server.cs
           ChatsView.Sidebar.cs
         Friends/
           FriendDialogs.cs
@@ -150,7 +171,10 @@ apps/
       client.Tests.csproj
       Helpers/
         ControlTestHelper.cs
+        FakeHermesApi.cs
         StaTestRunner.cs
+        StubHttpMessageHandler.cs
+        TestSessionService.cs
         WinFormsCollection.cs
       *Tests.cs
   server/
@@ -158,13 +182,14 @@ apps/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
       domain/        auth.ts, call.ts, conversation.ts, decision.ts, matching.ts, profile.ts, realtime.ts, room.ts, social.ts, user.ts
-      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, livekit-env.ts, logger.ts, rate-limiter.ts
+      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, livekit-env.ts, logger.ts, metrics.ts, rate-limiter.ts
       middleware/    auth.ts, error.ts, rate-limit.ts, request-hardening.ts, request-id.ts, request-logger.ts, validate.ts
       realtime/      hub.ts, livekit.ts, node-websocket.ts, sfu.ts, signaling.ts
-      repositories/  block-, call-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/*
+      repositories/  block-, call-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/* (composition.ts selects the Firebase set)
       routes/        auth.ts, calls.ts, chat.ts, friends.ts, profile.ts, realtime.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
       schemas/       *.schema.ts (auth, call, chat, env, firebase-auth, firebase-env, firestore, firestore-call, firestore-chat, firestore-room, firestore-social, firestore-spark, idempotency, livekit-env, livekit-token, profile, realtime, realtime-database, room, social, spark), text.ts
       services/      auth-service.ts, call-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ call-services.ts, domain.ts, firebase*.ts, http.ts, livekit.ts, realtime.ts, repositories.ts, runtime.ts, services.ts, index.ts
+    scripts/          smoke.ts
     tests/
       app/, domain/, firebase/, lib/, middleware/, realtime/, repositories/, routes/, schemas/, services/, support/, types/
     package.json, tsconfig.json, tsconfig.test.json
@@ -173,6 +198,9 @@ apps/
     .env.example, .env.emulator.example
 .firebaserc, firebase.json, firestore.rules
 firestore.indexes.json, database.rules.json
+.github/workflows/
+  ts-lint.yml, csharp-lint.yml, vitest.yml, firebase-emulator-tests.yml,
+  client-build.yml
 docs/
   adr/
     0001-initial-stack.md
@@ -255,9 +283,12 @@ events. They must be idempotent where a retry is possible.
 ### `src/repositories/`
 
 Ports and adapters for users, profiles, queue, sparks, decisions, friendships,
-blocks, conversations, messages, reports, and rooms; every port has an
+blocks, conversations, messages, reports, rooms, and calls; every port has an
 in-memory adapter and a contract suite under `apps/server/tests/repositories`.
-F2-F7 add the Firebase adapters; F8 owns Firestore rooms, participants, the
+`firebase/composition.ts` builds the Firebase verifier, Firestore adapters, and
+Realtime Database queue when `PERSISTENCE=firestore`. `ProfileRepository.applyPatch`
+runs in a Firestore transaction, and `BlockRepository.blockedPeerIds` resolves
+both directions in one batch. F8 owns Firestore rooms, participants, the
 transactional 3-to-5 capacity check, and block eviction.
 
 Firebase adapters keep collection paths, Realtime Database paths, rules
@@ -306,8 +337,11 @@ component.
 ### `Auth/`
 
 Authentication flows grouped by feature. `Login/`, `Register/`, and
-`PasswordRecovery/` each own their form, designer file, and resources. The shared
-brand column lives in `Components/Auth/AuthPreviewPane`.
+`PasswordRecovery/` each own their form, designer file, and resources;
+`AgeVerification/` collects the display name and date of birth when the server
+reports `needsAgeVerification`. The shared brand column lives in
+`Components/Auth/AuthPreviewPane`. Forms call `ISessionService`; they do not
+create HTTP clients.
 
 ### `Main/`
 
@@ -316,8 +350,12 @@ profile and notification menus. `Views/Rooms` keeps its pure
 `RoomJoinSummary`; `Views/Chats` and `Views/Friends` split their entry point,
 feed or list, actions, search, sample data, and dialogs across partial files.
 Chats support reply, reaction, recall, forward, pin, voice notes, and a
-searchable settings sidebar. Friends support search, sort, filter, grouping,
-request acceptance and recall, and themed profile dialogs.
+searchable settings sidebar. `ChatsView.Server.cs` maps server conversations
+and messages, sends messages, marks receipts, blocks, reports, and invites a
+direct call. Friends support search, sort, filter, grouping, themed profile
+dialogs, server-loaded presence, unfriend, and block. `RoomsView` raises a
+join request; `SparkSessionDialog` polls the server, shows a match, and submits
+a private Connect, Skip, or End decision.
 
 ### `Tests/`
 
@@ -326,134 +364,34 @@ ship together. The main project excludes `Tests/**`. Tests run through the
 `StaTestRunner`, use `ControlTestHelper.Find` for named controls, and need the
 `WinForms` collection because MaterialSkin theme state is process-wide.
 
-### Planned layers
+### `Application/` and `Infrastructure/`
 
-| Layer             | Responsibility                                                 |
-| ----------------- | -------------------------------------------------------------- |
-| `Application/`    | use cases, command handlers, validation of local input         |
-| `Domain/`         | client models and display rules, no network or WinForms types  |
-| `Infrastructure/` | typed HTTP clients, WebSocket client, WebView2 bridge, storage |
+| Layer              | Responsibility                                                        |
+| ------------------ | --------------------------------------------------------------------- |
+| `Application/`     | contracts, ports, session state, and use-case orchestration           |
+| `Domain/`          | planned client models and display rules, no network or WinForms types |
+| `Infrastructure/`  | typed HTTP client, auth gateways, token refresh, composition root     |
+
+`IHermesApi` is the narrow port the views use; `HermesApiClient` is the
+source-generated JSON implementation. `HermesSessionService` owns the current
+session and never exposes a token to a form. `HermesClientComposition` is the
+only place that builds `HttpClient` instances, through `IHttpClientFactory`.
+`HermesRealtimeClient` keeps the authenticated WebSocket, sends a 20-second
+ping, and surfaces `domain.event` frames to the shell. The WebView2 media
+bridge is the remaining Infrastructure piece.
 
 The media surface is a WebView2 control. The native client owns navigation,
 chat, friendship, and settings; the embedded page owns camera and microphone
 capture for peer-to-peer Sparks and SFU Rooms through a narrow contract. See
 `docs/adr/0002-media-surface.md` and `docs/adr/0004-group-call-topology.md`.
 
-## Data model
+## Data model and state machines
 
-Firestore owns durable records, Realtime Database owns queue and presence,
-Firebase Auth owns identity, and Cloud Storage owns avatars. See
-`docs/adr/0003-firebase-data-platform.md`.
-
-Planned Firestore collections:
-
-| Collection        | Key fields                                                            |
-| ----------------- | --------------------------------------------------------------------- |
-| `users`           | id, phone or email hash, age_verified_at, status, created_at          |
-| `profiles`        | user_id, display_name, bio, avatar_key, languages, interests, date_mode_enabled, matchable_fields, date_preferences |
-| `sessions`        | id, user_id, refresh_hash, device, expires_at, revoked_at             |
-| `spark_sessions`  | id, user_a, user_b, state, started_at, ended_at                       |
-| `spark_decisions` | spark_id, user_id, decision, decided_at                               |
-| `rooms`           | id, owner_id, state, max_participants, created_at, ended_at           |
-| `room_participants` | room_id, user_id, joined_at, left_at, role                          |
-| `calls`           | id, caller_id, callee_id, state, created_at, ring_expires_at, accepted_at, ended_at, ended_by, end_reason |
-| `friendships`     | id, user_low, user_high, created_at, removed_at                       |
-| `blocks`          | blocker_id, blocked_id, created_at                                    |
-| `conversations`   | id, friendship_id, last_message_at                                    |
-| `messages`        | id, conversation_id, sender_id, body, sent_at, delivered_at, read_at  |
-| `reports`         | id, reporter_id, reported_id, spark_id, category, description, status |
-
-Use canonical friendship ids and transactional creation, keep messages in a
-subcollection with a stable ordering field, and add composite indexes for real
-queries; never scan a collection in application code.
-
-Realtime Database paths are limited to queue entries, presence leases, and
-short-lived signaling metadata. Durable history never lives there.
-
-Date mode keeps its opt-in flag, matchable field list, and explicit preferences
-on the profile. The matcher reads only those fields. It never infers a trait or
-writes a private score to a public document.
-
-Rooms and room participants are durable records. The server enforces the
-five-person cap and removes a blocked participant in the same transaction or
-realtime action that records the block.
-
-## State machines
-
-### Spark
-
-```text
-queued -> matched -> active -> ended
-any state -> cancelled
-```
-
-Rules:
-
-- `matched` requires two eligible users.
-- `active` starts when both clients are in the session; media and side chat are
-  live immediately.
-- Either user can mute, turn off camera, or leave during `active`.
-- `ended` is terminal and records who ended and why.
-- A reconnect may resume `active` inside the grace window; it may not resume
-  `ended`.
-
-### Connect decision
-
-```text
-pending -> accepted
-        -> declined
-        -> expired
-```
-
-A decision is private. The service may publish a friendship event only when
-both decisions are `accepted` and the friendship insert succeeds.
-
-### Room
-
-```text
-created -> active -> ended
-participant: invited -> joined -> left
-```
-
-Rules:
-
-- `active` requires at least three participants.
-- The server rejects a sixth participant with `ROOM_FULL`.
-- A block removes the blocked participant immediately and records the action.
-- `ended` is terminal and closes the media session and side chat.
-- Owner leave transfers ownership to the earliest-joined active member, or ends the room if empty.
-- A reconnect may rejoin an `active` room inside the grace window.
-
-### Date mode match
-
-```text
-idle -> searching -> matched -> active -> ended
-                 -> cancelled
-```
-
-A date match is still a one-to-one Spark. The server filters the queue by the
-user's explicit preferences, scores only the fields the user marked as
-matchable, and never sends a rejection reason to the other person.
-
-### Direct call
-
-```text
-ringing -> accepted -> ended
-        -> declined
-        -> missed
-ringing -> ended (caller cancels)
-active  -> ended (block or unfriend)
-```
-
-Rules:
-
-- One ringing or accepted call per user; another invite is `CALLER_BUSY` or
-  `CALLEE_BUSY`.
-- `acceptCall` rechecks block and friendship; an expired invite is `CALL_MISSED`.
-- A scheduled sweep moves an expired ring to `missed` and publishes
-  `call.missed`.
-- A block, unfriend, or either participant ends it with a recorded reason.
-- A media signal is authorized only while the call is `accepted`.
+See [docs/DATA-AND-STATE.md](docs/DATA-AND-STATE.md) for the Firestore
+collections, the Realtime Database paths, and the Spark, connect-decision,
+room, Date mode, and direct-call state machines. Firestore owns durable state;
+the Realtime Database owns queue entries, presence leases, and short-lived
+signaling metadata.
 
 ## API conventions
 
@@ -477,12 +415,14 @@ Server tests use Vitest at `apps/server/tests`, grouped by layer. Route tests us
 suite lives in `tests/firebase`. Add a test for every state transition and
 refusal path; WebSocket tests start a real `ws` server and assert frames.
 
-Client tests use xUnit at `apps/client/Tests`. Pure helpers such as
-`InputValidation`, `AgeGate`, and `RoomJoinSummary` are table-tested. Form tests
-run on an STA thread through `StaTestRunner` and assert named controls,
-Vietnamese copy, navigation, DPI layout, validation, the age gate, date-mode,
-and the chat view's layout, search, sending, and sidebar. Keep view models free
-of WinForms types.
+The current suite is 515 server unit/request tests, 88 Firebase emulator tests,
+and 144 client tests (including API client, auth, token refresh, session,
+realtime frames, and server-backed view tests). Client tests use xUnit at `apps/client/Tests`. Pure
+helpers such as `InputValidation`, `AgeGate`, and `RoomJoinSummary` are
+table-tested. Form tests run on an STA thread through `StaTestRunner` and assert
+named controls, Vietnamese copy, navigation, DPI layout, validation, the age
+gate, date mode, and the chat view's layout, search, sending, and sidebar. Keep
+view models free of WinForms types.
 
 ## Known risks
 

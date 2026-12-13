@@ -28,6 +28,25 @@ Keep a Changelog and the project uses Conventional Commits.
 - Date mode and group Rooms for three to five participants.
 - Removed `.github/CODEOWNERS`; the project is a student group, not a
   single-owner repository.
+- Server M1-M9 slices: age gate, profile and Date mode, queue and matching,
+  decisions and friendship, chat, rooms, realtime signaling, direct calls, SFU
+  boundary, rate limits, body limits, security headers, and structured logs.
+- Firebase F1-F10 adapters, security rules, emulator coverage, staging
+  deployment, and the Firestore/Realtime Database composition behind
+  `PERSISTENCE=firestore`.
+- Windows client Application and Infrastructure layers: typed HTTP client,
+  Firebase and dev auth gateways, token refresh, server-backed sign-in, age
+  verification, friends/presence, chats and read receipts, queue/Date mode,
+  rooms, decisions, reports, blocks, direct-call invites, and authenticated
+  realtime domain events.
+- Prometheus `/metrics`, the `smoke` command, and an optional
+  Prometheus/Grafana overlay for latency and error-code dashboards.
+- `client-build.yml` release pipeline that produces a portable zip and an Inno
+  Setup `.exe` installer on `v*` tags and publishes a GitHub Release.
+- `server-image.yml` GHCR image pipeline, Dockerfile, compose stack, Caddy
+  reverse proxy, systemd unit, and VPS runbooks.
+- Integration and release documentation in `docs/INTEGRATION.md`,
+  `docs/DEPLOY.md`, and `docs/RELEASE-CLIENT.md`.
 
 ### Changed
 
@@ -36,6 +55,7 @@ Keep a Changelog and the project uses Conventional Commits.
   unfinished feature routes removed, Valibot body, path, and query parsing
   added, and 26 focused tests with coverage thresholds.
 - Upgraded Hono to 5, refreshed TypeScript, Vitest, oxlint, oxfmt, Lefthook,
-  and pnpm, and removed `firebase-admin` from the server baseline.
-- Recorded the pull request review in `PROBLEMS.md` and the contributor
-  milestones in `PROBLEMS-TASKS.md`.
+  and pnpm.
+- Completed the PR 26 review actions and removed the working records
+  `PROBLEMS.md` and `PROBLEMS-TASKS.md`; their durable outcomes now live in
+  `CODEBASE.md`, `CI_CD_PIPELINE.md`, and `docs/VERIFICATION.md`.
