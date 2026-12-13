@@ -149,10 +149,9 @@ public sealed class HermesRealtimeClient(
             using JsonDocument document = JsonDocument.Parse(payload);
             JsonElement root = document.RootElement;
 
-            if (!root.TryGetProperty("type", out JsonElement frameType) ||
-                frameType.GetString() != "domain.event" ||
+            if (ReadString(root, "type") != "domain.event" ||
                 !root.TryGetProperty("event", out JsonElement domainEvent) ||
-                !domainEvent.TryGetProperty("type", out JsonElement eventType))
+                ReadString(domainEvent, "type") is not string eventType)
             {
                 return null;
             }
@@ -183,7 +182,7 @@ public sealed class HermesRealtimeClient(
             }
 
             return new RealtimeDomainEvent(
-                eventType.GetString() ?? string.Empty,
+                eventType,
                 conversationId,
                 senderId,
                 userIds,

@@ -108,7 +108,7 @@ public partial class MainForm : HermesForm
         if (realtime is not null)
         {
             realtime.DomainEventReceived -= RealtimeDomainEventReceived;
-            _ = realtime.DisposeAsync();
+            _ = realtime.DisconnectAsync(CancellationToken.None);
         }
 
         base.OnFormClosed(e);
@@ -344,72 +344,6 @@ public partial class MainForm : HermesForm
             $"Thành viên: {room.ParticipantCount}/{room.MaxParticipants}\n" +
             $"Người tham gia: {participants}\n\n" +
             "Chia sẻ mã phòng để mời bạn bè tham gia.");
-    }
-
-    private async Task ConnectRealtimeAsync()
-    {
-        if (realtime is null)
-        {
-            return;
-        }
-
-        realtime.DomainEventReceived += RealtimeDomainEventReceived;
-
-        try
-        {
-            await realtime.ConnectAsync(CancellationToken.None);
-        }
-        catch (HermesApiException)
-        {
-            // The HTTP flows still work while the socket is unavailable.
-        }
-        catch (HttpRequestException)
-        {
-            // The HTTP flows still work while the socket is unavailable.
-        }
-        catch (System.Net.WebSockets.WebSocketException)
-        {
-            // The HTTP flows still work while the socket is unavailable.
-        }
-    }
-
-    private async void RealtimeDomainEventReceived(object? sender, RealtimeDomainEvent domainEvent)
-    {
-        if (IsDisposed || !IsHandleCreated)
-        {
-            return;
-        }
-
-        try
-        {
-            await InvokeAsync(
-                async _ => await ApplyRealtimeEventAsync(domainEvent),
-                CancellationToken.None);
-        }
-        catch (InvalidOperationException)
-        {
-            // The form closed while the event was in flight.
-        }
-    }
-
-    private async Task ApplyRealtimeEventAsync(RealtimeDomainEvent domainEvent)
-    {
-        if (api is null || session is null)
-        {
-            return;
-        }
-
-        switch (domainEvent.Type)
-        {
-            case "chat.message.sent":
-                await chatsView.LoadAsync(api, session.UserId, CancellationToken.None);
-                break;
-            case "friendship.created":
-            case "friend.removed":
-            case "presence.updated":
-                await ReloadFriendsAsync();
-                break;
-        }
     }
 
     private async Task ReloadFriendsAsync()
