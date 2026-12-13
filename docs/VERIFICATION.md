@@ -1,10 +1,8 @@
 # Verification Record
+Integration: `docs/verification/server-firestore-composition.md`, `docs/verification/client-server-integration.md`, `docs/verification/server-observability.md`; release: `client-build.yml`, `server-image.yml`. The PR 26 working records `PROBLEMS.md` and `PROBLEMS-TASKS.md` were completed and removed on 2026-12-13; historical files below may mention them. Staging smoke: BLOCKED on VPS hosting plus a staging Firebase ID token; the local dev smoke passed 14/14 (see `docs/verification/server-observability.md`).
 
 Latest F10: `docs/verification/pr-53-f10.md` and `docs/verification/firebase-staging-f10.md`; F9: `docs/verification/pr-52-f9.md` and `docs/verification/firebase-rules-f9.md`; M9: `docs/verification/pr-50-m9.md` and `docs/verification/pr-m9-hardening.md`; F8: `docs/verification/pr-49-f8.md` and `docs/verification/firebase-sessions-f8.md`; server cleanup: `docs/verification/server-cleanup.md`; M8: `docs/verification/pr-48-m8.md`; M7: `docs/verification/pr-47-m7.md`; M6: `docs/verification/pr-45-m6.md`; F7: `docs/verification/firebase-chat-f7.md`; M5: `docs/verification/pr-43-m5.md`; F6: `docs/verification/firebase-social-f6.md`; F5: `docs/verification/firebase-spark-f5.md`; M4: `docs/verification/pr-39-m4.md`; F4: `docs/verification/firebase-queue-f4.md`; F3: `docs/verification/firebase-persistence-f3.md`; F2 Auth: `docs/verification/firebase-auth-current.md`; M3: `docs/verification/pr-36-m3.md`; context/schema: `docs/verification/context-schemas-refactor.md`; M2: `docs/verification/pr-31-profile.md`.
-Latest test layout and CI split: `docs/verification/pr-28-test-layout.md`.
-Latest shared-branch review: `docs/verification/pr-28-review.md`.
-F1 integration evidence: `docs/verification/firebase-shared-branch.md`.
-The 2026-12-10 F1 record below predates integration onto the shared M1 branch.
+F1 integration evidence: `docs/verification/firebase-shared-branch.md`; the 2026-12-10 F1 record below predates integration onto the shared M1 branch.
 
 ## 2026-12-10: F1 Firebase local foundation
 
@@ -109,8 +107,6 @@ this file when the result matters beyond one pull request.
 | pnpm             | `pnpm --version`            | `12.28.0`                             |
 | .NET SDK         | `dotnet --version`          | `11.0.101`                            |
 | client target    | `apps/client/client.csproj` | `net10.0-windows`                     |
-| installed skills | `npx skills list`           | 21 managed skills in `.agents/skills` |
-| Graphify CLI     | `graphify --version`        | `0.9.71`                              |
 
 ## TypeScript and repository gates
 
@@ -479,9 +475,13 @@ The workflows are:
 - `.github/workflows/ts-lint.yml`, environment `TypeScript Lint`
 - `.github/workflows/csharp-lint.yml`, environment `C# Lint`
 - `.github/workflows/vitest.yml`, environment `Vitest Server Tests`
+- `.github/workflows/firebase-emulator-tests.yml`, environment `Firebase Emulator Tests`
+- `.github/workflows/client-build.yml`, environment `Client Release`
+- `.github/workflows/server-image.yml`, environment `Server Image`
 
 All publish status in the repository Deployments section. The Vitest workflow
-also uploads the coverage summary artifact.
+also uploads the coverage summary artifact. The release workflows run on `v*`
+tags.
 
 ## Manual checks
 

@@ -2,7 +2,6 @@ import { deleteApp, getApps } from "firebase-admin/app";
 import * as v from "valibot";
 import { afterAll, describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
-import { createDevTokenVerifier } from "../../src/middleware/auth.js";
 import { authHeaders } from "../support/helpers.js";
 
 const emulatorEnv = {
@@ -30,7 +29,7 @@ afterAll(async () => {
 
 describe("Firestore and Realtime Database composition", () => {
   it("boots the default runtime against emulators and survives a restart", async () => {
-    const app = createApp({ envSource: emulatorEnv, tokenVerifier: createDevTokenVerifier() });
+    const app = createApp({ envSource: emulatorEnv });
 
     const ready = await app.request("/ready");
 
@@ -104,10 +103,7 @@ describe("Firestore and Realtime Database composition", () => {
 
     expect(roomRead.status).toBe(200);
 
-    const restarted = createApp({
-      envSource: emulatorEnv,
-      tokenVerifier: createDevTokenVerifier(),
-    });
+    const restarted = createApp({ envSource: emulatorEnv });
 
     const session = await restarted.request("/api/v1/auth/session", {
       headers: authHeaders("dev-composition-alice"),

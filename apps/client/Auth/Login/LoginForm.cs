@@ -1,15 +1,23 @@
+using client.Application.Ports;
+using client.Application.Session;
+using client.Auth.AgeVerification;
 using client.Auth.PasswordRecovery;
 using client.Auth.Register;
 using client.Components.Buttons;
 using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
+using client.Infrastructure.Http;
 using client.Main;
 
 namespace client.Auth.Login;
 
 public partial class LoginForm : HermesForm
 {
+    private readonly ISessionService? sessionService;
+    private readonly IHermesApi? api;
+    private readonly IRealtimeClient? realtime;
+
     private Bitmap? mailIcon;
     private Bitmap? lockIcon;
     private Bitmap? eyeIcon;
@@ -20,7 +28,19 @@ public partial class LoginForm : HermesForm
     private bool resourcesDisposed;
 
     public LoginForm()
+        : this(null, null, null)
     {
+    }
+
+    public LoginForm(
+        ISessionService? sessionService,
+        IHermesApi? api,
+        IRealtimeClient? realtime = null)
+    {
+        this.sessionService = sessionService;
+        this.api = api;
+        this.realtime = realtime;
+
         InitializeComponent();
         ApplyMaterialTheme(isDateMode: false);
         ApplyCustomLayoutStyles();
@@ -47,7 +67,16 @@ public partial class LoginForm : HermesForm
 
     public MainForm OpenMainForm(string userIdentifier)
     {
-        var mainForm = new MainForm(this, userIdentifier);
+        return ShowMainForm(new MainForm(this, userIdentifier));
+    }
+
+    public MainForm OpenMainForm(HermesSession session)
+    {
+        return ShowMainForm(new MainForm(this, session, sessionService, api, realtime));
+    }
+
+    private MainForm ShowMainForm(MainForm mainForm)
+    {
         WindowPlacement.CopyBoundsTo(this, mainForm);
 
         mainForm.FormClosed += (_, _) =>
@@ -69,7 +98,7 @@ public partial class LoginForm : HermesForm
 
     public ForgotPasswordForm OpenForgotPasswordForm()
     {
-        var forgotPasswordForm = new ForgotPasswordForm(this);
+        var forgotPasswordForm = new ForgotPasswordForm(this, sessionService);
         WindowPlacement.CopyBoundsTo(this, forgotPasswordForm);
 
         forgotPasswordForm.FormClosed += (_, _) =>
@@ -88,13 +117,13 @@ public partial class LoginForm : HermesForm
 
     public RegisterForm OpenRegisterForm()
     {
-        var registerForm = new RegisterForm(this);
+        var registerForm = new RegisterForm(this, sessionService);
         WindowPlacement.CopyBoundsTo(this, registerForm);
 
         registerForm.FormClosed += (_, _) =>
         {
             // Exit the application cleanly if the user closed RegisterForm instead of returning to Sign In.
-            if (!registerForm.IsReturningToLogin && !IsDisposed)
+            if (!registerForm.IsReturningToLogin && !registerForm.IsOpeningMainForm && !IsDisposed)
             {
                 Close();
             }
@@ -172,7 +201,7 @@ public partial class LoginForm : HermesForm
         TogglePasswordVisibility();
     }
 
-    private void btnLogin_Click(object? sender, EventArgs e)
+    private async void btnLogin_Click(object? sender, EventArgs e)
     {
         string email = txtEmail.Text.Trim();
         string password = txtPassword.Text;
@@ -191,10 +220,61 @@ public partial class LoginForm : HermesForm
             return;
         }
 
-        // Replace this demo navigation with the real authentication request later.
+        if (sessionService is null)
+        {
+            ShowStatusMessage(
+                "Máy chủ Hermes chưa được cấu hình. Vui lòng kiểm tra HERMES_API_URL.",
+                isError: true);
+            return;
+        }
+
         lblError.Visible = false;
         lblError.Text = string.Empty;
-        OpenMainForm(email);
+        btnLogin.Enabled = false;
+
+        try
+        {
+            AuthResult result = await sessionService.SignInAsync(
+                email,
+                password,
+                CancellationToken.None);
+
+            if (result.Status == AuthStatus.NeedsAgeVerification)
+            {
+                using var ageDialog = new AgeVerificationForm(sessionService);
+
+                if (ageDialog.ShowDialog(this) != DialogResult.OK || ageDialog.Session is null)
+                {
+                    return;
+                }
+
+                result = new AuthResult(AuthStatus.Ready, result.User, ageDialog.Session);
+            }
+
+            if (result.Session is null)
+            {
+                ShowStatusMessage("Không thể tải phiên đăng nhập. Vui lòng thử lại.", isError: true);
+                return;
+            }
+
+            OpenMainForm(result.Session);
+        }
+        catch (HermesApiException error)
+        {
+            ShowStatusMessage(error.Message, isError: true);
+        }
+        catch (HttpRequestException)
+        {
+            ShowStatusMessage("Không thể kết nối máy chủ Hermes. Vui lòng thử lại.", isError: true);
+        }
+        catch (TaskCanceledException)
+        {
+            ShowStatusMessage("Máy chủ phản hồi quá lâu. Vui lòng thử lại.", isError: true);
+        }
+        finally
+        {
+            btnLogin.Enabled = true;
+        }
     }
 
     private void txtInput_TextChanged(object? sender, EventArgs e)
