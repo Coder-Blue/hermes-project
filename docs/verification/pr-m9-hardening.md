@@ -18,3 +18,8 @@
 - `pnpm quality` (pass: oxlint, oxfmt, typecheck, check:lines, check:emoji)
 - `pnpm --dir apps/server test:coverage` (pass: 66 test files, 405 tests)
 - `pnpm --dir apps/server build` (pass)
+
+## Review head re-run
+
+After the rebase onto F8 and the readiness fixes, the gates pass at 74 test
+files / 500 unit tests (92.27% statements). See `docs/verification/pr-50-m9.md`.

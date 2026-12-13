@@ -9,10 +9,10 @@ the implementation.
 The repository is an initial scaffold:
 
 - `apps/server` is a Hono 5 app factory with request-id, structured errors,
-  session bootstrap, and the M1-M8 slices: age gate, profile/Date mode,
+  session bootstrap, and the M1-M9 slices: age gate, profile/Date mode,
   queue/matching, decisions/friendship/block/reports, chat, group rooms,
-  WebSocket presence and signaling relay, direct calls, and SFU token boundary.
-  Vitest covers every layer.
+  WebSocket presence and signaling, direct calls and the SFU boundary, and
+  perimeter hardening with rate limits and readiness.
 - `apps/client` is the .NET 10 WinForms client: auth flows, the main shell,
   rooms, chats, and friends views, with shared components, theme, validation
   helpers, and 119 xUnit tests under `apps/client/Tests`; `dotnet format` and a
@@ -158,8 +158,8 @@ apps/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
       domain/        auth.ts, call.ts, conversation.ts, decision.ts, matching.ts, profile.ts, realtime.ts, room.ts, social.ts, user.ts
-      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, livekit-env.ts, logger.ts
-      middleware/    auth.ts, error.ts, request-id.ts, validate.ts
+      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, livekit-env.ts, logger.ts, rate-limiter.ts
+      middleware/    auth.ts, error.ts, rate-limit.ts, request-hardening.ts, request-id.ts, request-logger.ts, validate.ts
       realtime/      hub.ts, livekit.ts, node-websocket.ts, sfu.ts, signaling.ts
       repositories/  block-, call-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/*
       routes/        auth.ts, calls.ts, chat.ts, friends.ts, profile.ts, realtime.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
@@ -213,6 +213,14 @@ Implemented protected route groups: `auth`, `profile`, `spark`, `friends`,
 | `realtime` | authenticated WebSocket handshake, presence, signaling relay |
 
 `health` lives on the root app.
+
+### `src/middleware/`
+
+The perimeter: request ids and auth run once; `request-logger.ts` records id,
+method, path, status, duration, and user id only; `request-hardening.ts` adds
+security headers plus the body-size and JSON gates; `rate-limit.ts` applies the
+policies in `routes/v1.ts`. The limiter (`lib/rate-limiter.ts`) is in-memory
+behind the `RateLimiter` port; F10 adds a shared store.
 
 ### `src/domain/`
 
@@ -328,15 +336,13 @@ ship together. The main project excludes `Tests/**`. Tests run through the
 
 The media surface is a WebView2 control. The native client owns navigation,
 chat, friendship, and settings; the embedded page owns camera and microphone
-capture for peer-to-peer Sparks and SFU Rooms through a narrow message
-contract. See `docs/adr/0002-media-surface.md` and
-`docs/adr/0004-group-call-topology.md`.
+capture for peer-to-peer Sparks and SFU Rooms through a narrow contract. See
+`docs/adr/0002-media-surface.md` and `docs/adr/0004-group-call-topology.md`.
 
 ## Data model
 
-Firebase is the primary data platform. Firestore owns durable records;
-Realtime Database owns ephemeral queue and presence state; Firebase Auth owns
-phone and email identity; Cloud Storage owns avatars. See
+Firestore owns durable records, Realtime Database owns queue and presence,
+Firebase Auth owns identity, and Cloud Storage owns avatars. See
 `docs/adr/0003-firebase-data-platform.md`.
 
 Planned Firestore collections:
@@ -357,11 +363,9 @@ Planned Firestore collections:
 | `messages`        | id, conversation_id, sender_id, body, sent_at, delivered_at, read_at  |
 | `reports`         | id, reporter_id, reported_id, spark_id, category, description, status |
 
-Use a canonical ordering for friendship pairs so a pair has one document. Make
-friendship creation a transaction with a deterministic document id, not a
-check-then-insert race. Keep message history in a subcollection with a stable
-ordering field. Add composite indexes for the queries the client actually
-runs; do not scan a collection in application code.
+Use canonical friendship ids and transactional creation, keep messages in a
+subcollection with a stable ordering field, and add composite indexes for real
+queries; never scan a collection in application code.
 
 Realtime Database paths are limited to queue entries, presence leases, and
 short-lived signaling metadata. Durable history never lives there.
@@ -453,10 +457,12 @@ Rules:
 
 ## API conventions
 
-- JSON over HTTPS.
-- `Authorization: Bearer <access token>` for authenticated routes.
-- Request id header accepted and echoed.
+- JSON over HTTPS with `Authorization: Bearer <token>`, an echoed request id,
+  and a 64 KiB default body limit (`MAX_BODY_BYTES`).
 - Idempotency key required for decision, message send, block, and call invite.
+- Mutating routes require `Content-Type: application/json` (`415`) and return
+  `413` over the body limit; rate-limited routes return `429` with
+  `Retry-After` and `X-RateLimit-*`.
 - Errors use a stable shape: `{ "error": { "code", "message", "requestId" } }`
   with a Vietnamese message and an English code.
 - User-facing messages are Vietnamese. Codes and logs are English.
@@ -468,31 +474,26 @@ Rules:
 
 Server tests use Vitest at `apps/server/tests`, grouped by layer. Route tests use
 `app.request()`; domain tests are pure and table-driven. The Firebase emulator
-suite lives in `tests/firebase` and runs in its own workflow. Add a test for
-every state transition and every refusal path. WebSocket tests start a real
-`ws` server and assert frames end to end.
+suite lives in `tests/firebase`. Add a test for every state transition and
+refusal path; WebSocket tests start a real `ws` server and assert frames.
 
 Client tests use xUnit at `apps/client/Tests`. Pure helpers such as
 `InputValidation`, `AgeGate`, and `RoomJoinSummary` are table-tested. Form tests
 run on an STA thread through `StaTestRunner` and assert named controls,
 Vietnamese copy, navigation, DPI layout, validation, the age gate, date-mode,
-the icon navbar, and the chat view's layout, search, sending, and sidebar. Keep
-future view models free of WinForms types.
+and the chat view's layout, search, sending, and sidebar. Keep view models free
+of WinForms types.
 
 ## Known risks
 
-- Group rooms need an SFU; mesh does not hold a five-person call on home
-  upload bandwidth.
-- Date mode can encode bias if it infers traits. Restrict it to explicit,
-  user-editable fields and preferences.
+- Group rooms need an SFU; mesh does not hold a five-person call on home upload.
+- Date mode can encode bias if it infers traits; keep it to explicit fields.
 - Firestore document design is the main data risk: avoid unbounded arrays, hot
   documents, and collection scans; keep messages in a subcollection.
 - Security rules are production code; deny direct client writes by default and
   cover them with emulator tests before launch.
-- WebRTC in a WinForms host is the highest technical risk; WebView2 is the
-  mitigation.
+- WebRTC in a WinForms host is the highest technical risk; WebView2 mitigates it.
 - Serverless platforms may not support long-lived WebSocket signaling; see
   `docs/adr/0001-initial-stack.md`.
-- Moderation of live media is expensive and privacy-sensitive. Start with
-  report-and-block, clear media controls, and human review; do not promise
-  automatic detection before it exists.
+- Live media moderation is expensive and privacy-sensitive; start with
+  report-and-block and human review, not promised detection.

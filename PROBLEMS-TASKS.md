@@ -247,8 +247,7 @@ token signer if the provider is selected. Evidence:
 - [x] Add `secureHeaders`, a JSON content-type policy, and a body-size limit.
 - [x] Add request duration and outcome logging with ids only.
 - [x] Add a health check that reports dependency readiness without secrets.
-- [x] Run a privacy review of every log line and every response DTO. Evidence:
-      `docs/verification/pr-m9-hardening.md`.
+- [x] Privacy review of every log line and response DTO (`docs/verification/pr-m9-hardening.md`).
 
 ## iamzyzy TODO
 

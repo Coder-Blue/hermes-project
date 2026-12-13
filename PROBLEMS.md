@@ -9,24 +9,15 @@ the API in the vertical slices recorded in `PROBLEMS-TASKS.md`.
 
 ## Why this revision exists
 
-The pull request adds 7,671 lines across 64 files and seven product areas at
-once: auth, profile, Spark matching, Date mode, friendship, chat, rooms, direct
-calls, reports, realtime signaling, Firebase rules, and a WinForms control fix.
-The repository rule is one complete vertical slice per branch with evidence. A
-change of this size cannot be reviewed against `TARGET.md`, and most of its
-behavior is not yet connected to a database or a client.
+The pull request added 7,671 lines across 64 files and seven product areas at
+once, with most behavior not yet connected to a database or a client, which
+cannot be reviewed against `TARGET.md` under the one-slice-per-branch rule.
 
-This revision therefore keeps only the parts that are safe to own today:
-
-- a Hono 5 application factory;
-- request ids, structured errors, and a single authentication boundary;
-- a Valibot request parser for body, path, and query;
-- a development-only token verifier so the base can be exercised locally;
-- tests for every one of those boundaries.
-
-Feature code, Firebase adapters, realtime signaling, and Firebase configuration
-were removed. They return as small slices in `PROBLEMS-TASKS.md`. The WinForms
-`RoundedSelect` dispose fix is kept because it is independent and useful.
+This revision kept only the Hono 5 factory, request ids, structured errors, one
+authentication boundary, Valibot body/path/query parsing, a development-only
+token verifier, and tests for those boundaries. Feature code, Firebase, and
+realtime signaling returned as slices in `PROBLEMS-TASKS.md`; the unrelated
+WinForms dispose fix was reverted.
 
 ## Verification of the submitted commit
 
@@ -490,7 +481,7 @@ closed for M1; the Firestore adapter remains the open handoff.
 | 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05          | Carliouz M3 + iamzyzy F4 |
 | 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8               |
 | 12  | Block removes the blocked person from a Room immediately    | M6 in-memory, F8 storage pending | iamzyzy F8               |
-| 13  | Request-level tests for every transition                    | 405 server tests, 61 emulator    | All slices               |
+| 13  | Request-level tests for every transition                    | 500 server tests, 81 emulator    | All slices               |
 
 Rows 2 and 4 need the Windows client, WebView2, WebRTC, and SFU/TURN tracks,
 which this server and Firebase plan does not cover; `PROBLEMS-TASKS.md` covers
