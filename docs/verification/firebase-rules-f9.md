@@ -55,3 +55,10 @@ The 84 emulator tests cover F1-F8 plus F9 security rules
 - all direct Firestore client writes denied (`403`) across 17 collection/subcollection/fallback paths;
 - owner/participant-scoped Firestore reads (`200` for owners and active participants, `403` for outsiders, partners on `spark_decisions`, `blocked_id` on `blocks`, `reported_user_id` on `reports`, and left/evicted room participants);
 - Realtime Database `presence/$uid` owner-only read (`200` owner, `401` outsider/unauthenticated), `queue` completely denied (`401`), and all client writes denied (`401`).
+
+## Review head
+
+The independent review added the departed-seat read case: an active
+participant could read a left seat and its `leave_reason`. The rule now
+requires the target seat to be active too. Re-run: 13 emulator files / 84
+tests, including the new assertion. See `docs/verification/pr-52-f9.md`.

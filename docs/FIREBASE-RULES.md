@@ -21,7 +21,7 @@ SDK, which bypasses client rules.
 | `conversations/{conversationId}`                 | Participant (`user_low` or `user_high`)                          | `false`    |
 | `conversations/{conversationId}/messages/{msgId}`| Parent conversation participant                                  | `false`    |
 | `conversation_friendships/{lockId}`              | `false` (server lock pointer)                                    | `false`    |
-| `rooms/{roomId}` and `.../participants/{uid}`    | Active room participant (`participants/$(uid).data.left_at == null`) | `false`|
+| `rooms/{roomId}` and `.../participants/{uid}`    | Active caller; a participant seat only while that seat is active (`left_at == null`) | `false`|
 | `room_memberships/{userId}/rooms/{roomId}`       | Owner (`request.auth.uid == userId`)                             | `false`    |
 | `calls/{callId}`                                 | Participant (`caller_id` or `callee_id`)                         | `false`    |
 | `active_call_users/{userId}`                     | Owner (`request.auth.uid == userId`)                             | `false`    |
@@ -31,7 +31,9 @@ Privacy invariants enforced by rules:
 - Partner connect decisions in `spark_decisions` cannot be read by the partner.
 - Block records in `blocks` cannot be read by `blocked_id`.
 - Reports in `reports` cannot be read by `reported_user_id`.
-- Left or evicted room participants (`left_at != null`) lose room read access immediately.
+- Left or evicted room participants lose room access immediately, and their
+  seat document (including `left_at` and `leave_reason`, for example "blocked")
+  cannot be read by remaining participants.
 
 ## Realtime Database rules (`database.rules.json`)
 
