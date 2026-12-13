@@ -1,0 +1,259 @@
+name: client-build
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'SemVer to build, for example 1.2.3; defaults to 0.0.0-dev.<run number>'
+        required: false
+        type: string
+
+concurrency:
+  group: client-build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: client-build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    environment:
+      name: Client Release
+      url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Use .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Resolve the release version
+        id: version
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $semverPattern = '^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$'
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -like 'refs/tags/*') {
+            $tag = $env:GITHUB_REF_NAME
+            if ($tag -match '^v(?<semver>[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)$') {
+              $version = $Matches.semver
+            }
+            else {
+              throw "Tag '$tag' is not v<major>.<minor>.<patch>."
+            }
+          }
+          elseif ($env:INPUT_VERSION) {
+            $version = $env:INPUT_VERSION.Trim() -replace '^v', ''
+            if ($version -notmatch $semverPattern) {
+              throw "Input version '$version' is not SemVer."
+            }
+          }
+          else {
+            $version = "0.0.0-dev.$env:GITHUB_RUN_NUMBER"
+          }
+          $fileVersion = "$(($version -split '-')[0]).0"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$version"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "fileVersion=$fileVersion"
+          Write-Host "Release version: $version"
+          Write-Host "File version: $fileVersion"
+
+      - name: Restore the client
+        run: dotnet restore apps/client/client.csproj
+
+      - name: Test the client
+        run: dotnet test apps/client/client.slnx
+
+      - name: Verify formatting with dotnet format
+        run: dotnet format apps/client/client.csproj --verify-no-changes --no-restore
+
+      - name: Build with warnings as errors
+        run: dotnet build apps/client/client.csproj --no-restore -warnaserror
+
+      - name: Check the client configuration
+        shell: pwsh
+        env:
+          HERMES_API_URL: ${{ vars.HERMES_API_URL }}
+          HERMES_AUTH_MODE: ${{ vars.HERMES_AUTH_MODE }}
+          HERMES_FIREBASE_API_KEY: ${{ vars.HERMES_FIREBASE_API_KEY }}
+          IS_RELEASE: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          foreach ($name in @('HERMES_API_URL', 'HERMES_AUTH_MODE', 'HERMES_FIREBASE_API_KEY')) {
+            if (-not [Environment]::GetEnvironmentVariable($name)) {
+              if ($env:IS_RELEASE -eq 'true') {
+                throw "$name must be configured as a repository Variable for a release tag."
+              }
+              Write-Host "::warning::$name is not set; this manual build uses the client default."
+            }
+          }
+          if ($env:IS_RELEASE -eq 'true' -and $env:HERMES_AUTH_MODE -ne 'firebase') {
+            throw 'HERMES_AUTH_MODE must be firebase for a release tag.'
+          }
+          if ($env:IS_RELEASE -eq 'true' -and $env:HERMES_API_URL -notmatch '^https://') {
+            throw 'HERMES_API_URL must use https for a release tag.'
+          }
+
+      - name: Publish the self-contained client
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          FILE_VERSION: ${{ steps.version.outputs.fileVersion }}
+          HERMES_API_URL: ${{ vars.HERMES_API_URL }}
+          HERMES_AUTH_MODE: ${{ vars.HERMES_AUTH_MODE }}
+          HERMES_FIREBASE_API_KEY: ${{ vars.HERMES_FIREBASE_API_KEY }}
+        run: |
+          $publishArgs = @(
+            'publish', 'apps/client/client.csproj',
+            '-c', 'Release',
+            '-r', 'win-x64',
+            '--self-contained', 'true',
+            '-p:PublishSingleFile=true',
+            '-p:IncludeNativeLibrariesForSelfExtract=true',
+            "-p:Version=$env:VERSION",
+            "-p:FileVersion=$env:FILE_VERSION",
+            "-p:InformationalVersion=$env:VERSION",
+            "-p:HermesApiUrl=$env:HERMES_API_URL",
+            "-p:HermesAuthMode=$env:HERMES_AUTH_MODE",
+            "-p:HermesFirebaseApiKey=$env:HERMES_FIREBASE_API_KEY",
+            '-o', 'artifacts/client'
+          )
+          dotnet @publishArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "dotnet publish failed with exit code $LASTEXITCODE."
+          }
+
+      - name: Stage the runtime assets
+        shell: pwsh
+        run: |
+          $fontTarget = 'artifacts/client/Assets/Font'
+          New-Item -ItemType Directory -Path $fontTarget -Force | Out-Null
+          Copy-Item -Path 'apps/client/Assets/Font/*.ttf' -Destination $fontTarget -Force
+
+      - name: Verify the publish output
+        shell: pwsh
+        run: |
+          $required = @(
+            'artifacts/client/client.exe',
+            'artifacts/client/Assets/Icons',
+            'artifacts/client/Assets/Font'
+          )
+          foreach ($path in $required) {
+            if (-not (Test-Path -Path $path)) {
+              throw "The publish output is missing $path."
+            }
+          }
+          Get-ChildItem -Path artifacts/client | Select-Object Name, Length
+
+      - name: Compile the installer
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path -Path $iscc)) {
+            $command = Get-Command iscc.exe -ErrorAction SilentlyContinue
+            if (-not $command) {
+              throw 'Inno Setup 6 is not installed. Expected ISCC.exe under C:\Program Files (x86)\Inno Setup 6.'
+            }
+            $iscc = $command.Source
+          }
+          $publishDir = (Resolve-Path -Path 'artifacts/client').Path.TrimEnd([char[]]@('\', '/'))
+          New-Item -ItemType Directory -Path 'artifacts' -Force | Out-Null
+          & $iscc "/DAppVersion=$env:VERSION" "/DPublishDir=$publishDir" 'apps\client\installer\hermes.iss'
+          if ($LASTEXITCODE -ne 0) {
+            throw "ISCC failed with exit code $LASTEXITCODE."
+          }
+
+      - name: Verify the installer
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $installer = "artifacts/Hermes-$env:VERSION-win-x64-setup.exe"
+          if (-not (Test-Path -Path $installer)) {
+            throw "The installer was not created at $installer."
+          }
+          Get-Item -Path $installer | Select-Object Name, Length
+
+      - name: Create the release archive
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $zipPath = "artifacts/Hermes-$env:VERSION-win-x64.zip"
+          if (Test-Path -Path $zipPath) {
+            Remove-Item -Path $zipPath -Force
+          }
+          Compress-Archive -Path 'artifacts/client/*', 'LICENSE' -DestinationPath $zipPath -CompressionLevel Optimal
+          Write-Host "Created $zipPath"
+
+      - name: Verify the release archive
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $zipPath = (Resolve-Path -Path "artifacts/Hermes-$env:VERSION-win-x64.zip").Path
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            $entries = $archive.Entries.FullName
+            foreach ($required in @('client.exe', 'LICENSE')) {
+              if ($entries -notcontains $required) {
+                throw "The release archive is missing $required."
+              }
+            }
+            foreach ($prefix in @('Assets/Icons/', 'Assets/Font/')) {
+              if (-not ($entries | Where-Object { $_ -like "$prefix*" })) {
+                throw "The release archive is missing $prefix."
+              }
+            }
+            Write-Host "Release archive entries: $($entries.Count)"
+          }
+          finally {
+            $archive.Dispose()
+          }
+
+      - name: Upload the workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Hermes-${{ steps.version.outputs.version }}-win-x64
+          path: |
+            artifacts/Hermes-${{ steps.version.outputs.version }}-win-x64.zip
+            artifacts/Hermes-${{ steps.version.outputs.version }}-win-x64-setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish the GitHub Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $zipPath = "artifacts/Hermes-$env:VERSION-win-x64.zip"
+          $installerPath = "artifacts/Hermes-$env:VERSION-win-x64-setup.exe"
+          foreach ($path in @($zipPath, $installerPath)) {
+            if (-not (Test-Path -Path $path)) {
+              throw "The release asset is missing: $path"
+            }
+          }
+          gh release view $env:TAG --json tagName *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG --title "Hermes $env:VERSION" --generate-notes --verify-tag
+            if ($LASTEXITCODE -ne 0) {
+              throw "gh release create failed with exit code $LASTEXITCODE."
+            }
+          }
+          gh release upload $env:TAG $zipPath $installerPath --clobber
+          if ($LASTEXITCODE -ne 0) {
+            throw "gh release upload failed with exit code $LASTEXITCODE."
+          }
