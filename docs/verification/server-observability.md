@@ -12,10 +12,9 @@ Branch: `feat/server-observability` (stacked on `feat/server-firestore-compositi
 - Dynamic path ids normalize to `:id`, so route labels stay bounded.
 - The metrics registry caps the number of series.
 - `pnpm --dir apps/server smoke` checks a running server through the public API.
-- `compose.observability.yaml`, a Prometheus scrape config, and a provisioned
-  Grafana dashboard add optional latency and error-code dashboards.
-- `docs/OBSERVABILITY.md` records the metrics, PromQL, SSH tunnel, and alerting
-  guidance.
+- `docs/OBSERVABILITY.md` records the metrics, PromQL, and alerting guidance.
+- Prometheus/Grafana deployment and dashboards are deferred until VPS hosting
+  and a monitoring backend are chosen; no Prometheus container is included.
 
 ## Test evidence
 
@@ -70,10 +69,10 @@ hermes_http_request_duration_seconds_bucket{method="DELETE",route="/api/v1/spark
 hermes_http_request_duration_seconds_bucket{method="GET",route="/api/v1/rooms/:id",status="200",le="0.05"} 1
 ```
 
-## Unverified
+## Blocked
 
-- The Grafana container, Prometheus container, and dashboard rendering were not
-  started locally because Docker is not installed on this host. The dashboard
-  JSON, scrape config, and overlay are validated by inspection only.
 - A staging smoke run needs a Firebase ID token and a reachable staging URL;
-  both are deployment environment inputs, not repository files.
+  both are deployment environment inputs, not repository files. VPS hosting is
+  deferred, so the staging item is BLOCKED, not done.
+- Dashboards are deferred with the hosting decision. The metrics endpoint and
+  PromQL queries are ready for a future Prometheus/Grafana backend.

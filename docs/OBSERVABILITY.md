@@ -14,33 +14,18 @@ birth dates.
 | `hermes_http_request_duration_seconds_sum`         | histogram | `method`, `route`, `status` |
 | `hermes_http_request_duration_seconds_count`       | histogram | `method`, `route`, `status` |
 
-Dynamic path ids are replaced with `:id`, so `GET /api/v1/rooms/<id>` is one
-series. The registry caps the series count.
+Every path segment that is not a known static route segment is replaced with
+`:id`, so `GET /api/v1/rooms/<id>` is one series and arbitrary short ids cannot
+create new labels. The registry caps the series count.
 
-## Start the stack
+`/metrics` is meant for an internal scraper. Do not publish it through the
+public reverse proxy without an access rule.
 
-```bash
-docker compose -f compose.yaml -f compose.observability.yaml up -d
-```
+## Dashboards
 
-The endpoints bind to localhost only:
-
-- Prometheus: `http://127.0.0.1:9090`
-- Grafana: `http://127.0.0.1:3001` with `admin` and
-  `GRAFANA_ADMIN_PASSWORD` (default `change-me`; set it in `.env`)
-
-Use an SSH tunnel from a workstation:
-
-```bash
-ssh -L 3001:127.0.0.1:3001 -L 9090:127.0.0.1:9090 user@vps
-```
-
-The `Hermes server` dashboard is provisioned from
-`deploy/grafana/dashboards/hermes.json` and shows request rate by route, p95
-latency, 4xx/5xx rate by status and route, and the 5xx count for the selected
-range.
-
-## Useful PromQL
+A Grafana/Prometheus deployment is not included. The dashboard and alerting
+work is deferred until VPS hosting and a monitoring backend are chosen. The
+metrics above are ready for Prometheus when that happens:
 
 ```promql
 # Request rate by route
@@ -71,3 +56,6 @@ It checks health, readiness, session bootstrap, age verification, profile read
 and patch, friends, presence, conversations, room create/get/end, and queue
 join/leave. It prints a JSON summary and never prints the token. A local run
 against dev auth produced 14 checks and 0 failures.
+
+The staging run is blocked until VPS hosting and a staging Firebase ID token
+are available. Record that run in `docs/VERIFICATION.md` when it happens.

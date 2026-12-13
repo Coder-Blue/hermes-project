@@ -59,6 +59,8 @@ describe("HTTP metrics", () => {
       "/api/v1/rooms/:id/sfu-token",
     );
     expect(normalizeMetricsRoute("/api/v1/friends/blocked-user-1")).toBe("/api/v1/friends/:id");
+    expect(normalizeMetricsRoute("/api/v1/friends/ab")).toBe("/api/v1/friends/:id");
+    expect(normalizeMetricsRoute("/api/v1/rooms/abc")).toBe("/api/v1/rooms/:id");
     expect(normalizeMetricsRoute("/health")).toBe("/health");
   });
 

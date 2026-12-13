@@ -46,13 +46,7 @@ export function normalizeMetricsRoute(path: string): string {
   }
 
   return `/${segments
-    .map((segment) => {
-      if (STATIC_SEGMENTS.has(segment) || segment.length <= 4) {
-        return segment;
-      }
-
-      return ":id";
-    })
+    .map((segment) => (STATIC_SEGMENTS.has(segment) ? segment : ":id"))
     .join("/")}`;
 }
 
