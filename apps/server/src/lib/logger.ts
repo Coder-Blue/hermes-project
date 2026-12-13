@@ -4,6 +4,8 @@ type LogFields = {
   requestId?: string | undefined;
   userId?: string | undefined;
   connectionId?: string | undefined;
+  eventType?: string | undefined;
+  roomId?: string | undefined;
   frameType?: string | undefined;
   targetType?: string | undefined;
   targetId?: string | undefined;

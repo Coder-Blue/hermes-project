@@ -24,6 +24,9 @@ export type FirebaseEnvSource = {
 };
 
 export type EnvSource = FirebaseEnvSource & {
+  LIVEKIT_URL?: string | undefined;
+  LIVEKIT_API_KEY?: string | undefined;
+  LIVEKIT_API_SECRET?: string | undefined;
   PORT?: string | undefined;
   NODE_ENV?: string | undefined;
   ALLOW_DEV_AUTH?: string | undefined;

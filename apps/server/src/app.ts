@@ -3,11 +3,14 @@ import { type AppMiddleware, type AppRouter, appFactory } from "./context/app-co
 import { systemClock } from "./lib/clock.js";
 import { loadServerEnv } from "./lib/env.js";
 import { createIdempotencyStore } from "./lib/idempotency.js";
+import { logger } from "./lib/logger.js";
 import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { requestIdMiddleware } from "./middleware/request-id.js";
 import { createRealtimeHub } from "./realtime/hub.js";
 import { createDevSfuTokenIssuer } from "./realtime/sfu.js";
+import { createLiveKitController } from "./realtime/livekit.js";
+import { loadLiveKitConfig } from "./lib/livekit-env.js";
 import { createInMemoryBlockRepository } from "./repositories/block-repository.js";
 import { createInMemoryCallRepository } from "./repositories/call-repository.js";
 import { createInMemoryConversationRepository } from "./repositories/conversation-repository.js";
@@ -35,7 +38,14 @@ import type { AppDependencies, RealtimeServerRuntime } from "./types/http.js";
 export type { AppDependencies, RealtimeServerRuntime };
 
 export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeServerRuntime {
-  const env = loadServerEnv(deps.envSource ?? process.env);
+  const envSource = deps.envSource ?? process.env;
+  const env = loadServerEnv(envSource);
+  const liveKitConfig = loadLiveKitConfig(envSource);
+
+  const liveKit =
+    liveKitConfig !== null && deps.sfuTokenIssuer === undefined
+      ? createLiveKitController(liveKitConfig)
+      : null;
 
   const tokenVerifier =
     deps.tokenVerifier !== undefined
@@ -66,9 +76,11 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   const sfuTokenIssuer =
     deps.sfuTokenIssuer !== undefined
       ? deps.sfuTokenIssuer
-      : env.allowDevAuth
-        ? createDevSfuTokenIssuer({ clock })
-        : null;
+      : liveKit !== null
+        ? liveKit
+        : env.allowDevAuth
+          ? createDevSfuTokenIssuer({ clock })
+          : null;
 
   const realtimeHub =
     deps.realtimeHub ??
@@ -88,6 +100,19 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
 
   async function publishDomainEvent(event: DomainEvent): Promise<void> {
     await realtimeHub.publishDomainEvent(event);
+
+    if (liveKit !== null) {
+      try {
+        await liveKit.handleDomainEvent(event);
+      } catch {
+        // Media revocation is best-effort; the durable state change must succeed.
+        logger.warn("livekit.event.failed", {
+          eventType: event.type,
+          roomId: "roomId" in event ? event.roomId : undefined,
+          code: "LIVEKIT_EVENT_FAILED",
+        });
+      }
+    }
 
     if (deps.onEvent !== undefined) {
       await deps.onEvent(event);
