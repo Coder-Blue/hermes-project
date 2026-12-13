@@ -55,6 +55,7 @@ Configure staging dashboards and alerts over these log fields:
 3. Join queue, match, end Spark, submit mutual `accept`, send chat message,
    create Room, request `/api/v1/rooms/:id/sfu-token` (`verifiable: true`), and
    test direct call + block eviction.
-4. Record the live run output in `docs/VERIFICATION.md`. The F10 working
-   checklist was completed and removed with `PROBLEMS-TASKS.md`; record new
-   staging runs in the verification record.
+4. BLOCKED: record the live run output in `docs/VERIFICATION.md`. VPS hosting
+   and a staging Firebase ID token were not available, so the staging smoke has
+   not run. The local dev smoke passed 14/14. The F10 working checklist was
+   completed and removed with `PROBLEMS-TASKS.md`.
