@@ -21,6 +21,8 @@ import {
   makeFriendshipDocumentId,
 } from "./social-documents.js";
 
+export type { AtomicSessionBlockOutcome } from "../../types/firebase-session.js";
+
 export function createFirestoreSessionTransactions(db: Firestore) {
   return {
     async blockAndEvictSessions(params: {

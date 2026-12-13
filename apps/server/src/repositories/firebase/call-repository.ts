@@ -25,6 +25,12 @@ import {
 import { withFirestoreBoundary } from "./firestore-boundary.js";
 import { decodeBlock, makeBlockDocumentId } from "./social-documents.js";
 
+export type {
+  CallFirestoreClient,
+  CallFirestoreRefLike,
+  CallFirestoreTransaction,
+} from "../../types/firebase-call.js";
+
 export function createFirestoreCallRepository<TRef extends CallFirestoreRefLike>(
   db: CallFirestoreClient<TRef>,
 ): CallRepository {

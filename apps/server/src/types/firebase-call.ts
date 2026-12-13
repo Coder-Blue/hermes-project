@@ -5,6 +5,11 @@ import type {
 } from "../schemas/firestore-call.schema.js";
 import type { FirestoreDocumentSnapshotLike } from "./firebase.js";
 
+export type {
+  FirestoreActiveCallPointer,
+  FirestoreCallDocument,
+} from "../schemas/firestore-call.schema.js";
+
 export type CallFirestoreRefLike = { id: string; path: string };
 
 export type CallFirestoreQueryLike = {

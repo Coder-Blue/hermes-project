@@ -29,6 +29,12 @@ import {
   validateRoomUserId,
 } from "./room-documents.js";
 
+export type {
+  RoomFirestoreClient,
+  RoomFirestoreDocRefLike,
+  RoomFirestoreQueryLike,
+} from "../../types/firebase-room.js";
+
 export function createFirestoreRoomRepository<
   TRef extends RoomFirestoreDocRefLike,
   TQuery extends RoomFirestoreQueryLike,

@@ -6,6 +6,12 @@ import type {
 } from "../schemas/firestore-room.schema.js";
 import type { FirestoreDocumentSnapshotLike } from "./firebase.js";
 
+export type {
+  FirestoreRoomDocument,
+  FirestoreRoomMembershipDocument,
+  FirestoreRoomParticipantDocument,
+} from "../schemas/firestore-room.schema.js";
+
 export type RoomFirestoreDocRefLike = { id: string; path: string };
 
 export type RoomFirestoreQueryLike = {

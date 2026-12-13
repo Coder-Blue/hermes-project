@@ -3,6 +3,7 @@ import { type AppMiddleware, type AppRouter, appFactory } from "./context/app-co
 import { systemClock } from "./lib/clock.js";
 import { loadServerEnv } from "./lib/env.js";
 import { createIdempotencyStore } from "./lib/idempotency.js";
+import { logger } from "./lib/logger.js";
 import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { requestIdMiddleware } from "./middleware/request-id.js";
@@ -98,11 +99,20 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
     });
 
   async function publishDomainEvent(event: DomainEvent): Promise<void> {
-    if (liveKit !== null) {
-      await liveKit.handleDomainEvent(event);
-    }
-
     await realtimeHub.publishDomainEvent(event);
+
+    if (liveKit !== null) {
+      try {
+        await liveKit.handleDomainEvent(event);
+      } catch {
+        // Media revocation is best-effort; the durable state change must succeed.
+        logger.warn("livekit.event.failed", {
+          eventType: event.type,
+          roomId: "roomId" in event ? event.roomId : undefined,
+          code: "LIVEKIT_EVENT_FAILED",
+        });
+      }
+    }
 
     if (deps.onEvent !== undefined) {
       await deps.onEvent(event);

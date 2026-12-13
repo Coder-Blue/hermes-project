@@ -142,4 +142,54 @@ describe("LiveKit Cloud selection through the Hono composition", () => {
     expect(output).not.toContain(source.LIVEKIT_API_SECRET);
     expect(output).not.toContain("private-provider-details");
   });
+
+  it("keeps a block successful when LiveKit token revocation fails", async () => {
+    vi.spyOn(RoomServiceClient.prototype, "removeParticipant").mockRejectedValue(
+      new Error(`revoke failed ${source.LIVEKIT_API_SECRET}`),
+    );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const app = createHarness();
+
+    expect(
+      (await post(app, "/api/v1/rooms", "u1", JSON.stringify({ title: "Phòng thử nghiệm" })))
+        .status,
+    ).toBe(201);
+    expect((await post(app, "/api/v1/rooms/livekit-room/join", "u2")).status).toBe(200);
+
+    const block = await post(app, "/api/v1/friends/blocks", "u1", JSON.stringify({ userId: "u2" }));
+
+    expect(block.status).toBe(200);
+
+    const room = await app.request("/api/v1/rooms/livekit-room", {
+      headers: { Authorization: "Bearer u1" },
+    });
+
+    const roomBody = await room.json();
+
+    expect(JSON.stringify(roomBody)).toContain('"participantCount":1');
+    const output = JSON.stringify([warn.mock.calls, error.mock.calls]);
+    expect(output).not.toContain(source.LIVEKIT_API_SECRET);
+    expect(output).not.toContain("revoke failed");
+  });
+
+  it("keeps a room end successful when LiveKit room deletion fails", async () => {
+    vi.spyOn(RoomServiceClient.prototype, "deleteRoom").mockRejectedValue(
+      new Error(`delete failed ${source.LIVEKIT_API_SECRET}`),
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const app = createHarness();
+
+    expect(
+      (await post(app, "/api/v1/rooms", "u1", JSON.stringify({ title: "Phòng thử nghiệm" })))
+        .status,
+    ).toBe(201);
+    expect((await post(app, "/api/v1/rooms/livekit-room/join", "u2")).status).toBe(200);
+
+    const end = await post(app, "/api/v1/rooms/livekit-room/end", "u1");
+
+    expect(end.status).toBe(200);
+    expect(await end.json()).toMatchObject({ room: { state: "ended" } });
+  });
 });

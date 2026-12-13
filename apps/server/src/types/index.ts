@@ -5,6 +5,12 @@ export type * from "./domain.js";
 
 export type * from "./firebase.js";
 
+export type * from "./firebase-call.js";
+
+export type * from "./firebase-room.js";
+
+export type * from "./firebase-session.js";
+
 export type * from "./http.js";
 
 export type * from "./realtime.js";
