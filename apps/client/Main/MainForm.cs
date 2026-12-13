@@ -19,6 +19,7 @@ public partial class MainForm : HermesForm
     private readonly HermesSession? session;
     private readonly ISessionService? sessionService;
     private readonly IHermesApi? api;
+    private readonly IRealtimeClient? realtime;
 
     private Bitmap? menuUserIcon;
     private Bitmap? menuSettingsIcon;
@@ -32,7 +33,7 @@ public partial class MainForm : HermesForm
     }
 
     public MainForm(LoginForm? parentLoginForm, string signedInUser)
-        : this(parentLoginForm, signedInUser, null, null, null)
+        : this(parentLoginForm, signedInUser, null, null, null, null)
     {
     }
 
@@ -40,8 +41,9 @@ public partial class MainForm : HermesForm
         LoginForm? parentLoginForm,
         HermesSession session,
         ISessionService? sessionService,
-        IHermesApi? api)
-        : this(parentLoginForm, session.DisplayName, session, sessionService, api)
+        IHermesApi? api,
+        IRealtimeClient? realtime)
+        : this(parentLoginForm, session.DisplayName, session, sessionService, api, realtime)
     {
     }
 
@@ -50,12 +52,14 @@ public partial class MainForm : HermesForm
         string signedInUser,
         HermesSession? session,
         ISessionService? sessionService,
-        IHermesApi? api)
+        IHermesApi? api,
+        IRealtimeClient? realtime)
     {
         loginForm = parentLoginForm;
         this.session = session;
         this.sessionService = sessionService;
         this.api = api;
+        this.realtime = realtime;
         currentUser = string.IsNullOrWhiteSpace(signedInUser) ? "demo@hermes.app" : signedInUser;
 
         InitializeComponent();
@@ -96,6 +100,18 @@ public partial class MainForm : HermesForm
         }
 
         await LoadServerDataAsync();
+        await ConnectRealtimeAsync();
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        if (realtime is not null)
+        {
+            realtime.DomainEventReceived -= RealtimeDomainEventReceived;
+            _ = realtime.DisconnectAsync(CancellationToken.None);
+        }
+
+        base.OnFormClosed(e);
     }
 
     public void SignOutToLogin()

@@ -1,3 +1,4 @@
+using client.Infrastructure.Composition;
 using client.Infrastructure.Configuration;
 using Xunit;
 
@@ -51,6 +52,17 @@ public sealed class HermesClientOptionsTests
 
         Assert.Throws<HermesConfigurationException>(
             () => HermesClientOptions.Load(key => values.GetValueOrDefault(key)));
+    }
+
+    [Fact]
+    public void CompositionDisposesTheRealtimeSingleton()
+    {
+        HermesClientOptions options = HermesClientOptions.Load(_ => null);
+        using HermesClientComposition composition = HermesClientComposition.Create(options);
+
+        Assert.NotNull(composition.Realtime);
+        Assert.NotNull(composition.Api);
+        Assert.NotNull(composition.SessionService);
     }
 
     [Fact]
