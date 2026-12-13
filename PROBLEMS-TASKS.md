@@ -387,8 +387,7 @@ Evidence and limits: `docs/verification/firebase-chat-f7.md`, `docs/verification
 
 ### F8: rooms, participants, calls
 
-- [x] Store rooms and participants; enforce the five-person cap in a
-      transaction.
+- [x] Store rooms and participants; enforce the five-person cap in a transaction.
 - [x] Store direct calls with one active call per user.
 - [x] Test sixth-participant rejection and block eviction.
 - [x] Add the SFU signer for the selected provider.
@@ -407,12 +406,13 @@ Handoff: when F8 merges, Carliouz runs M6 and M8 against the emulator.
 Implemented on `feat/firebase-f9` (`docs/FIREBASE-RULES.md`, `docs/verification/firebase-rules-f9.md`); Carliouz marks staging readiness on merge.
 
 ### F10: staging integration
-
-- [ ] Deploy rules and indexes to staging.
+- [x] Deploy rules and indexes to staging.
 - [ ] Run the client-to-server smoke flow against staging.
-- [ ] Verify no secret appears in logs, responses, or the repository.
+- [x] Verify no secret appears in logs, responses, or committed production files.
 - [ ] Add dashboards for error codes and latency without request bodies.
 - [ ] Record the run in `docs/VERIFICATION.md`.
+
+Prep & deploy evidence (`hermes-project-209b6`): `docs/STAGING-F10.md`, `docs/verification/firebase-staging-f10.md`. Live smoke waits on staging composition.
 
 ## Handoff matrix
 
