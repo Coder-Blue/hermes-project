@@ -25,8 +25,9 @@ New tests:
   HermesApiClientTests                5
   AuthInfrastructureTests             4
   HermesSessionServiceTests           2
-  HermesClientOptionsTests            5
+  HermesClientOptionsTests            6
   ServerBackedViewsTests              2
+  RealtimeClientTests                 5
 ```
 
 The earlier failure observed while building the API client:
@@ -49,7 +50,7 @@ dotnet format apps/client/client.csproj --verify-no-changes --no-restore
 EXIT 0
 
 dotnet test apps/client/client.slnx
-Passed!  - Failed: 0, Passed: 137, Skipped: 0, Total: 137
+Passed!  - Failed: 0, Passed: 143, Skipped: 0, Total: 143
 ```
 
 ## Repository gates
