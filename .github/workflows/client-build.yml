@@ -82,13 +82,20 @@ jobs:
         shell: pwsh
         env:
           HERMES_API_URL: ${{ vars.HERMES_API_URL }}
+          HERMES_AUTH_MODE: ${{ vars.HERMES_AUTH_MODE }}
           HERMES_FIREBASE_API_KEY: ${{ vars.HERMES_FIREBASE_API_KEY }}
+          IS_RELEASE: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') }}
         run: |
-          if (-not $env:HERMES_API_URL) {
-            Write-Host '::warning::HERMES_API_URL is not set; the client is published with an empty API URL.'
+          foreach ($name in @('HERMES_API_URL', 'HERMES_AUTH_MODE', 'HERMES_FIREBASE_API_KEY')) {
+            if (-not [Environment]::GetEnvironmentVariable($name)) {
+              if ($env:IS_RELEASE -eq 'true') {
+                throw "$name must be configured as a repository Variable for a release tag."
+              }
+              Write-Host "::warning::$name is not set; this manual build uses the client default."
+            }
           }
-          if (-not $env:HERMES_FIREBASE_API_KEY) {
-            Write-Host '::warning::HERMES_FIREBASE_API_KEY is not set; the client is published with an empty Firebase web API key.'
+          if ($env:IS_RELEASE -eq 'true' -and $env:HERMES_AUTH_MODE -ne 'firebase') {
+            throw 'HERMES_AUTH_MODE must be firebase for a release tag.'
           }
 
       - name: Publish the self-contained client
@@ -96,6 +103,9 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           FILE_VERSION: ${{ steps.version.outputs.fileVersion }}
+          HERMES_API_URL: ${{ vars.HERMES_API_URL }}
+          HERMES_AUTH_MODE: ${{ vars.HERMES_AUTH_MODE }}
+          HERMES_FIREBASE_API_KEY: ${{ vars.HERMES_FIREBASE_API_KEY }}
         run: |
           $publishArgs = @(
             'publish', 'apps/client/client.csproj',
@@ -107,8 +117,9 @@ jobs:
             "-p:Version=$env:VERSION",
             "-p:FileVersion=$env:FILE_VERSION",
             "-p:InformationalVersion=$env:VERSION",
-            "-p:HermesApiUrl=${{ vars.HERMES_API_URL }}",
-            "-p:HermesFirebaseApiKey=${{ vars.HERMES_FIREBASE_API_KEY }}",
+            "-p:HermesApiUrl=$env:HERMES_API_URL",
+            "-p:HermesAuthMode=$env:HERMES_AUTH_MODE",
+            "-p:HermesFirebaseApiKey=$env:HERMES_FIREBASE_API_KEY",
             '-o', 'artifacts/client'
           )
           dotnet @publishArgs
