@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+tests
+.env
+.env.*
+*.log
+*.md
+.git
+vitest.config.ts
+vitest.emulator.config.ts
+tsconfig.test.json
+Dockerfile
+.dockerignore
