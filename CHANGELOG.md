@@ -37,7 +37,10 @@ Keep a Changelog and the project uses Conventional Commits.
 - Windows client Application and Infrastructure layers: typed HTTP client,
   Firebase and dev auth gateways, token refresh, server-backed sign-in, age
   verification, friends/presence, chats and read receipts, queue/Date mode,
-  rooms, decisions, reports, blocks, and direct-call invites.
+  rooms, decisions, reports, blocks, direct-call invites, and authenticated
+  realtime domain events.
+- Prometheus `/metrics`, the `smoke` command, and an optional
+  Prometheus/Grafana overlay for latency and error-code dashboards.
 - `client-build.yml` release pipeline that produces a portable zip and an Inno
   Setup `.exe` installer on `v*` tags and publishes a GitHub Release.
 - `server-image.yml` GHCR image pipeline, Dockerfile, compose stack, Caddy

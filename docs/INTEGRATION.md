@@ -102,9 +102,19 @@ explains a duplicate or expired transition, and `429` asks the user to wait.
 - Logs carry ids and outcomes, never tokens, SDP, ICE candidates, message
   bodies, or media.
 
+## Realtime events
+
+After sign-in the shell opens `/api/v1/realtime/ws` with the bearer token,
+sends a ping every 20 seconds, and listens for `domain.event` frames. It
+refreshes the friend list on `friendship.created`, `friend.removed`, and
+`presence.updated`, and refreshes the chat list on `chat.message.sent`. Frame
+payloads are parsed; tokens, SDP, ICE candidates, and message bodies are never
+logged.
+
 ## Remaining integration work
 
-The server-backed Spark and Room lifecycle is wired. The media path is not:
+The server-backed Spark and Room lifecycle and the realtime event stream are
+wired. The media path is not:
 
 - the WebView2 camera/microphone surface and its JavaScript bridge;
 - WebRTC offer/answer/ICE exchange over the existing realtime frames;

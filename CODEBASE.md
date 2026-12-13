@@ -15,9 +15,9 @@ the implementation.
 - `apps/client` is the .NET 10 WinForms client: auth flows, the main shell,
   rooms, chats, and friends views, shared components, theme, validation, an
   Application layer (contracts, ports, session), and an Infrastructure layer
-  (typed HTTP client, auth gateways, composition root). It has 137 xUnit tests
-  under `apps/client/Tests`; `dotnet format` and a warnings-as-errors build gate
-  it.
+  (typed HTTP client, auth gateways, realtime WebSocket, composition root). It
+  has 142 xUnit tests under `apps/client/Tests`; `dotnet format` and a
+  warnings-as-errors build gate it.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
   file and emoji checks, lint workflows, server/emulator CI tests, the Windows
   release pipeline, and the server image pipeline.
@@ -26,8 +26,10 @@ the implementation.
 F1 provides emulators. F2 Auth, F3 Firestore user/profile, F4 Realtime Database
 queue/presence, F5-F8 Firestore and LiveKit adapters, and F9 security rules are
 implemented; see `docs/FIREBASE-CHAT.md`, `docs/FIREBASE-SESSIONS.md`, and
-`docs/FIREBASE-RULES.md`. `PERSISTENCE=firestore` completes the composition;
-F10 staging smoke and dashboards remain deployment operations.
+`docs/FIREBASE-RULES.md`. `PERSISTENCE=firestore` completes the composition.
+`GET /metrics`, `pnpm --dir apps/server smoke`, and the optional
+Prometheus/Grafana overlay cover the F10 observability work; the live staging
+token run remains a deployment input.
 
 M3 queue/matching, M4 social rules, M5 chat, M6 room lifecycle, and M8 direct
 calls/SFU boundary are implemented in memory behind their ports. F8 adds
@@ -66,14 +68,15 @@ apps/
     client.csproj
     client.slnx
     Application/
-      Contracts/   auth, social, chat, spark, room, and call DTOs
-      Ports/       IHermesApi, IAuthGateway, ISessionTokenStore
+      Contracts/   auth, social, chat, spark, room, call, and realtime DTOs
+      Ports/       IHermesApi, IAuthGateway, IRealtimeClient, ISessionTokenStore
       Session/     HermesSession, ISessionService, HermesSessionService
     Infrastructure/
       Auth/        Firebase and dev gateways, SessionTokenStore
       Composition/ HermesClientComposition
       Configuration/ HermesClientOptions
       Http/        HermesApiClient partials, JSON context, error mapping
+      Realtime/    HermesRealtimeClient, frame parsing, heartbeat
     installer/
       hermes.iss
     Assets/
@@ -182,13 +185,14 @@ apps/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
       domain/        auth.ts, call.ts, conversation.ts, decision.ts, matching.ts, profile.ts, realtime.ts, room.ts, social.ts, user.ts
-      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, livekit-env.ts, logger.ts, rate-limiter.ts
+      lib/           app-error.ts, clock.ts, env.ts, firebase-env.ts, idempotency.ts, livekit-env.ts, logger.ts, metrics.ts, rate-limiter.ts
       middleware/    auth.ts, error.ts, rate-limit.ts, request-hardening.ts, request-id.ts, request-logger.ts, validate.ts
       realtime/      hub.ts, livekit.ts, node-websocket.ts, sfu.ts, signaling.ts
       repositories/  block-, call-, conversation-, decision-, friendship-, message-, profile-, queue-, report-, room-, spark-, user-repository.ts, firebase/* (composition.ts selects the Firebase set)
       routes/        auth.ts, calls.ts, chat.ts, friends.ts, profile.ts, realtime.ts, reports.ts, rooms.ts, spark.ts, protected.ts, v1.ts
       schemas/       *.schema.ts (auth, call, chat, env, firebase-auth, firebase-env, firestore, firestore-call, firestore-chat, firestore-room, firestore-social, firestore-spark, idempotency, livekit-env, livekit-token, profile, realtime, realtime-database, room, social, spark), text.ts
       services/      auth-service.ts, call-service.ts, chat-service.ts, eligibility.ts, profile-service.ts, room-service.ts, social-service.ts, spark-decision.ts, spark-service.ts; types/ call-services.ts, domain.ts, firebase*.ts, http.ts, livekit.ts, realtime.ts, repositories.ts, runtime.ts, services.ts, index.ts
+    scripts/          smoke.ts
     tests/
       app/, domain/, firebase/, lib/, middleware/, realtime/, repositories/, routes/, schemas/, services/, support/, types/
     package.json, tsconfig.json, tsconfig.test.json
@@ -198,8 +202,9 @@ apps/
 .firebaserc, firebase.json, firestore.rules
 firestore.indexes.json, database.rules.json
 compose.yaml                  server and Caddy VPS stack
+compose.observability.yaml    optional Prometheus and Grafana overlay
 deploy/
-  Caddyfile, hermes-server.service
+  Caddyfile, hermes-server.service, prometheus.yml, grafana/
 .github/workflows/
   ts-lint.yml, csharp-lint.yml, vitest.yml, firebase-emulator-tests.yml,
   client-build.yml, server-image.yml
@@ -378,8 +383,9 @@ ship together. The main project excludes `Tests/**`. Tests run through the
 source-generated JSON implementation. `HermesSessionService` owns the current
 session and never exposes a token to a form. `HermesClientComposition` is the
 only place that builds `HttpClient` instances, through `IHttpClientFactory`.
-The WebSocket client and WebView2 media bridge are the remaining
-Infrastructure pieces.
+`HermesRealtimeClient` keeps the authenticated WebSocket, sends a 20-second
+ping, and surfaces `domain.event` frames to the shell. The WebView2 media
+bridge is the remaining Infrastructure piece.
 
 The media surface is a WebView2 control. The native client owns navigation,
 chat, friendship, and settings; the embedded page owns camera and microphone
@@ -416,9 +422,9 @@ Server tests use Vitest at `apps/server/tests`, grouped by layer. Route tests us
 suite lives in `tests/firebase`. Add a test for every state transition and
 refusal path; WebSocket tests start a real `ws` server and assert frames.
 
-The current suite is 511 server unit/request tests, 88 Firebase emulator tests,
-and 137 client tests (including API client, auth, token refresh, session, and
-server-backed view tests). Client tests use xUnit at `apps/client/Tests`. Pure
+The current suite is 515 server unit/request tests, 88 Firebase emulator tests,
+and 142 client tests (including API client, auth, token refresh, session,
+realtime frames, and server-backed view tests). Client tests use xUnit at `apps/client/Tests`. Pure
 helpers such as `InputValidation`, `AgeGate`, and `RoomJoinSummary` are
 table-tested. Form tests run on an STA thread through `StaTestRunner` and assert
 named controls, Vietnamese copy, navigation, DPI layout, validation, the age

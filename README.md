@@ -192,6 +192,8 @@ Start with the document that matches your role:
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): client-server wiring and runtime
   configuration.
 - [docs/DEPLOY.md](docs/DEPLOY.md): VPS deployment runbook.
+- [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md): metrics, dashboards, and the
+  smoke command.
 - [docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md): Windows release pipeline.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md): evidence record.
 - [docs/GITHUB.md](docs/GITHUB.md): language statistics policy.
@@ -207,10 +209,12 @@ in memory for tests and local work.
 
 The Windows client now talks to the server for sign-in, age verification,
 profiles, friends/presence, conversations/messages, read receipts, queue and
-Date mode, rooms, decisions, reports, blocks, and direct-call invites. The
-WebView2/WebRTC media surface, TURN credentials, and group SFU media rendering
-remain the next release blockers; the server-side signaling and token contracts
-are in place.
+Date mode, rooms, decisions, reports, blocks, direct-call invites, and realtime
+domain events over an authenticated WebSocket. The WebView2/WebRTC media
+surface, TURN credentials, and group SFU media rendering remain the next
+release blockers; the server-side signaling and token contracts are in place.
+`GET /metrics` and the optional Prometheus/Grafana overlay cover latency and
+error-code dashboards.
 
 ## License
 
