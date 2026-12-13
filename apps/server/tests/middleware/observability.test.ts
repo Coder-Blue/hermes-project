@@ -106,4 +106,64 @@ describe("HTTP observability and readiness probe (M9.3)", () => {
     });
     expect(parsed.durationMs).toBeGreaterThanOrEqual(0);
   });
+
+  it("logs status and duration for rejected requests too", async () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const app = createTestApp();
+
+    const response = await app.request("/api/v1/auth/session", {
+      headers: { "X-Request-Id": "req-obs-rejected" },
+    });
+
+    expect(response.status).toBe(401);
+
+    const completedLine = logSpy.mock.calls
+      .map((call) => String(call[0] ?? ""))
+      .find((line) => line.includes('"message":"http.request.completed"'));
+
+    expect(completedLine).toBeDefined();
+
+    const parsed = v.parse(completedLogSchema, JSON.parse(completedLine ?? "{}"));
+
+    expect(parsed).toMatchObject({
+      requestId: "req-obs-rejected",
+      method: "GET",
+      path: "/api/v1/auth/session",
+      status: 401,
+    });
+    expect(parsed.durationMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it("does not let a readiness probe mask a missing auth verifier", async () => {
+    const app = createTestApp({
+      allowDevAuth: false,
+      tokenVerifier: null,
+      readinessProbe: async () => ({ authVerifier: true }),
+    });
+
+    const response = await app.request("/ready");
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      status: "not_ready",
+      checks: { authVerifier: false },
+    });
+  });
+
+  it("reports not_ready when a readiness probe throws", async () => {
+    const app = createTestApp({
+      readinessProbe: async () => {
+        throw new Error("store unavailable");
+      },
+    });
+
+    const response = await app.request("/ready");
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      status: "not_ready",
+      service: "hermes-server",
+      checks: { authVerifier: true, readinessProbe: false },
+    });
+  });
 });

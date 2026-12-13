@@ -239,11 +239,14 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   });
 
   app.get("/ready", async (c) => {
-    const customChecks = deps.readinessProbe !== undefined ? await deps.readinessProbe() : {};
+    const customChecks =
+      deps.readinessProbe === undefined
+        ? {}
+        : await deps.readinessProbe().catch(() => ({ readinessProbe: false }));
 
     const checks = {
-      authVerifier: tokenVerifier !== null,
       ...customChecks,
+      authVerifier: tokenVerifier !== null,
     };
 
     const allReady = Object.values(checks).every(Boolean);

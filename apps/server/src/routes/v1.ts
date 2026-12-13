@@ -26,7 +26,7 @@ export const V1_RATE_LIMITS = {
 export function createV1Router(
   authMiddleware: AppMiddleware,
   services: V1RouterServices,
-  rateLimiter?: RateLimiter,
+  rateLimiter: RateLimiter,
 ): AppRouter {
   const v1 = appFactory.createApp();
 
@@ -36,20 +36,18 @@ export function createV1Router(
 
   const api = createProtectedRouter(authMiddleware);
 
-  if (rateLimiter !== undefined) {
-    api.use("/auth/*", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.auth));
-    api.post("/spark/queue", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.sparkQueueJoin));
-    api.post(
-      "/spark/sessions/:sessionId/decision",
-      createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.sparkDecision),
-    );
-    api.post(
-      "/conversations/:conversationId/messages",
-      createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.chatMessageSend),
-    );
-    api.post("/reports", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.reportCreate));
-    api.post("/calls", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.callInvite));
-  }
+  api.use("/auth/*", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.auth));
+  api.post("/spark/queue", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.sparkQueueJoin));
+  api.post(
+    "/spark/sessions/:sessionId/decision",
+    createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.sparkDecision),
+  );
+  api.post(
+    "/conversations/:conversationId/messages",
+    createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.chatMessageSend),
+  );
+  api.post("/reports", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.reportCreate));
+  api.post("/calls", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.callInvite));
 
   api.route("/auth", createAuthRoutes(services.auth));
   api.route("/profile", createProfileRoutes(services.profile));
