@@ -39,3 +39,13 @@ receives `room.participant.left` and `room.ended` domain events via
 
 Full gate and emulator evidence is recorded in
 `docs/verification/firebase-sessions-f8.md`.
+
+## Composition handoff
+
+The adapters and the LiveKit controller are implemented and tested, but the
+default runtime still selects in-memory rooms/calls and the development SFU
+issuer. Switching `createFirestoreRoomRepository`, `createFirestoreCallRepository`,
+and `createFirestoreSessionTransactions` into composition, and emitting
+`room.participant.left`/`call.ended` from `blockAndEvictSessions`, is the next
+integration step. LiveKit is selected automatically when all three `LIVEKIT_*`
+variables are set.

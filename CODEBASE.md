@@ -22,15 +22,15 @@ The repository is an initial scaffold:
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
 F1 provides emulators/rules. F2 Auth, F3 Firestore user/profile, F4 Realtime
-Database queue/presence, and F5-F7 Firestore adapters sit behind ports; see
-`docs/FIREBASE-CHAT.md`. Staging access is verified; automatic composition and
-smoke runs remain pending.
+Database queue/presence, and F5-F8 Firestore and LiveKit adapters sit behind
+ports; see `docs/FIREBASE-CHAT.md` and `docs/FIREBASE-SESSIONS.md`. Staging
+access is verified; automatic composition and smoke runs remain pending.
 
 M3 queue/matching, M4 social rules, M5 chat, M6 room lifecycle, and M8 direct
-calls/SFU boundary are implemented in memory behind their ports. F8 owns
-Firestore room and call persistence plus the production SFU signer. The client
-screens are demo UI over local validation; planned paths below remain contracts,
-not existing code.
+calls/SFU boundary are implemented in memory behind their ports. F8 adds
+Firestore room/call adapters and the LiveKit Cloud signer; the default runtime
+still selects in-memory storage and the dev SFU issuer. The client screens are
+demo UI over local validation; planned paths below remain contracts, not code.
 
 ## Runtime shape
 

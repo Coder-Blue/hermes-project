@@ -43,3 +43,9 @@ end-to-end M6/M8 HTTP routes (`/api/v1/rooms`, `/api/v1/calls`,
 `/api/v1/friends/blocks`, `/api/v1/rooms/:id/sfu-token`).
 LiveKit-Hono integration is verified in `tests/realtime/livekit.test.ts` (29
 tests) and `tests/realtime/livekit-hono.test.ts`.
+
+## Review head re-run
+
+After the independent review fixes (best-effort LiveKit revocation, public type
+barrel exports), the same gates pass at 69 test files / 481 unit tests and 12
+emulator files / 81 tests. See `docs/verification/pr-49-f8.md`.

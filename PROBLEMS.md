@@ -333,11 +333,11 @@ F5 follow-up: the Spark and decision physical schemas live in
 `src/schemas/firestore-spark.schema.ts` and map explicitly to the domain records
 in `src/repositories/firebase/spark-documents.ts`. The default decision window is
 defined once in `domain/decision.ts` and reused by env parsing and the adapter.
-P-17 remains open for room and conversation persistence.
+P-17 remained open for room persistence.
 
 F6 follow-up: the friendship, block, conversation, and report physical schemas
 live in `src/schemas/firestore-social.schema.ts` and map explicitly to the domain
-records. F7 adds shared message storage schemas; P-17 remains open for room persistence.
+records. F7 adds message schemas; F8 adds room and call schemas, so P-17 is closed.
 F7 review follow-up: the message SDK types and `FirestoreMessageDocument` surface through `src/types/firebase.ts` and the barrel, and the Firestore query reuses `MessageCursorSchema`.
 
 ### P-18 File structure
@@ -375,8 +375,8 @@ F6 follow-up: the Firestore friendship, block, conversation, report, and
 cross-collection transaction adapters are isolated in `src/repositories/firebase/*`
 backed by `src/schemas/firestore-social.schema.ts`.
 
-M8 follow-up: `CallRepository` and `src/realtime/sfu.ts` complete the split, and
-services import no Hono types. P-18 is closed; F8 owns Firestore persistence.
+M8 follow-up: `CallRepository` and `src/realtime/sfu.ts` complete the split; F8
+adds the Firestore room/call adapters. P-18 is closed.
 
 ### P-19 Vitest
 
