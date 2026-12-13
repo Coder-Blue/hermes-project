@@ -5,9 +5,11 @@ ports 80 and 443, terminates TLS, and proxies to the Hono server on the private
 Compose network. The server is the only process that receives Firebase and
 LiveKit credentials.
 
-Reference material lives in [DEPLOY-REFERENCE.md](DEPLOY-REFERENCE.md): GHCR
-publishing, upgrades and rollback, the systemd unit, backups, client build
-configuration, and troubleshooting.
+Oracle Cloud Always Free + DuckDNS is covered step by step in
+[DEPLOY-ORACLE.md](DEPLOY-ORACLE.md). Reference material lives in
+[DEPLOY-REFERENCE.md](DEPLOY-REFERENCE.md): GHCR publishing, upgrades and
+rollback, the systemd unit, backups, client build configuration, and
+troubleshooting.
 
 ## Deployment assets
 
@@ -25,11 +27,11 @@ configuration, and troubleshooting.
 
 | Resource | Minimum                                       |
 | -------- | --------------------------------------------- |
-| OS       | Ubuntu 24.04 LTS, x86_64                      |
-| CPU/RAM  | 2 vCPU, 2 GB RAM                              |
+| OS       | Ubuntu 24.04 LTS, x86_64 or aarch64           |
+| CPU/RAM  | 1 vCPU, 1 GB RAM minimum; 2 GB recommended    |
 | Disk     | 20 GB SSD                                     |
 | Network  | Public IPv4, ports 22, 80, 443 reachable      |
-| DNS      | One A record, for example `api.example.com`   |
+| DNS      | One A record, for example `api.example.com` or a DuckDNS hostname |
 
 Keep port 3000 closed to the internet. Only Caddy publishes ports.
 
@@ -128,7 +130,34 @@ cd /opt/hermes
 git checkout main
 ```
 
-## 5. Create the environment file
+## 5. Install the Firebase service account
+
+The Compose stack mounts a service-account JSON file as a Docker secret. Create
+the local secret directory on the VPS:
+
+```bash
+cd /opt/hermes
+mkdir -p secrets
+chmod 700 secrets
+```
+
+Upload the service-account JSON from your workstation:
+
+```bash
+scp -i ~/.ssh/hermes service-account.json \
+  deploy@YOUR_VPS_IP:/opt/hermes/secrets/firebase-service-account.json
+```
+
+On the VPS, make it readable by the container's `node` user while keeping the
+directory private:
+
+```bash
+chmod 644 /opt/hermes/secrets/firebase-service-account.json
+```
+
+The file is ignored by Git. Do not commit it or paste it into an issue.
+
+## 6. Create the environment file
 
 The `.env` file is created on the VPS only. It is ignored by Git and must never
 be committed, pasted into an issue, or baked into an image.
@@ -150,15 +179,14 @@ PERSISTENCE=firestore
 FIREBASE_MODE=production
 FIREBASE_PROJECT_ID=your-production-project
 FIREBASE_DATABASE_URL=https://your-production-project-default-rtdb.asia-southeast1.firebasedatabase.app
-FIREBASE_CLIENT_EMAIL=<service-account-email>
-FIREBASE_PRIVATE_KEY=<service-account-private-key-with-newline-escapes>
+GOOGLE_APPLICATION_CREDENTIALS=/run/secrets/firebase_service_account
 
 LIVEKIT_URL=wss://your-project.livekit.cloud
 LIVEKIT_API_KEY=<livekit-api-key>
 LIVEKIT_API_SECRET=<livekit-api-secret>
 
 HERMES_DOMAIN=api.example.com
-HERMES_SERVER_IMAGE=hermes-server:local
+HERMES_SERVER_IMAGE=ghcr.io/OWNER/REPOSITORY/server:latest
 ```
 
 Rules for this file:
@@ -168,8 +196,9 @@ Rules for this file:
 - `ALLOW_DEV_AUTH` must be absent or `false`. The server refuses to start when
   it is `true` and `NODE_ENV=production`, and Firebase production mode rejects
   it as well. Never enable it on a public host.
-- Keep the `\n` escapes in `FIREBASE_PRIVATE_KEY`. The Firebase adapter converts
-  them to newlines. Real multi-line values are fragile in environment files.
+- The service-account JSON is mounted at
+  `/run/secrets/firebase_service_account`; `GOOGLE_APPLICATION_CREDENTIALS`
+  points at that path. Do not put the private key itself in `.env`.
 - `FIREBASE_DATABASE_URL` is required for the Realtime Database queue and
   presence adapter and for the `database` readiness check.
 - `HERMES_DOMAIN` and `HERMES_SERVER_IMAGE` are read by Compose. The value
@@ -192,7 +221,7 @@ Expected output:
 600 deploy deploy /opt/hermes/.env
 ```
 
-## 6. Validate and start
+## 7. Validate and start
 
 ```bash
 cd /opt/hermes
@@ -210,9 +239,13 @@ caddy
 Do not paste the full `docker compose config` output into a ticket; it expands
 secrets from `.env`.
 
-Start the stack:
+Start the stack. Pull the multi-arch GHCR image when available, otherwise build
+on the VPS:
 
 ```bash
+docker compose pull
+docker compose up -d
+# or, when building locally on the VPS:
 docker compose up -d --build
 ```
 
@@ -256,7 +289,7 @@ docker compose logs --tail=50 hermes-server
 {"level":"info","message":"server.listening","time":"...","port":3000,"environment":"production"}
 ```
 
-## 7. Verify the endpoints
+## 8. Verify the endpoints
 
 ```bash
 curl -fsS https://api.example.com/health
@@ -311,7 +344,7 @@ endpoint is `wss://api.example.com/api/v1/realtime/ws`. Prefer the
 `token` query parameter, but a token in the query string can leak into proxy
 logs; Caddy access logging is intentionally not enabled.
 
-## 8. TLS with Caddy
+## 9. TLS with Caddy
 
 Caddy obtains and renews certificates for `HERMES_DOMAIN` automatically when
 DNS and ports 80/443 are correct. Watch the first issuance:
@@ -348,7 +381,7 @@ notAfter=...
 Certificate state lives in the `caddy_data` volume. Keep the volume across
 upgrades; deleting it forces reissuance on startup.
 
-## 9. Logs
+## 10. Logs
 
 Server logs are JSON on stdout and are collected by Docker:
 

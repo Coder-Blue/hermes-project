@@ -169,11 +169,14 @@ pipelines:
 - `.github/workflows/firebase-emulator-tests.yml`
 - `.github/workflows/client-build.yml` (tag `v*` builds the portable zip and
   Windows installer, then publishes a GitHub Release)
+- `.github/workflows/server-image.yml` (tag `v*` publishes a multi-arch server
+  image to GHCR)
 
 All workflows publish their status through named GitHub environments, so the
 results also appear in the repository Deployments section. Release tags look
-like `v1.0.0`. VPS deployment is deferred; the optional deployment assets are
-kept in an open pull request until hosting is chosen.
+like `v1.0.0`. The Oracle Cloud + DuckDNS runbook is
+[docs/DEPLOY-ORACLE.md](docs/DEPLOY-ORACLE.md); the general VPS runbook is
+[docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Documentation
 
@@ -191,6 +194,9 @@ Start with the document that matches your role:
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): local workflow.
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): client-server wiring and runtime
   configuration.
+- [docs/DEPLOY-ORACLE.md](docs/DEPLOY-ORACLE.md): Oracle Cloud Always Free and
+  DuckDNS deployment.
+- [docs/DEPLOY.md](docs/DEPLOY.md): general Docker Compose VPS runbook.
 - [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md): metrics and the smoke command.
 - [docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md): Windows release pipeline.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md): evidence record.

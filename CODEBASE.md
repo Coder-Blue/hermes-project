@@ -19,8 +19,8 @@ the implementation.
   has 144 xUnit tests under `apps/client/Tests`; `dotnet format` and a
   warnings-as-errors build gate it.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
-  file and emoji checks, lint workflows, server/emulator CI tests, and the
-  Windows release pipeline.
+  file and emoji checks, lint workflows, server/emulator CI tests, the Windows
+  release pipeline, and the multi-arch server image pipeline.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
 F1 provides emulators. F2 Auth, F3 Firestore user/profile, F4 Realtime Database
@@ -178,6 +178,8 @@ apps/
         WinFormsCollection.cs
       *Tests.cs
   server/
+    Dockerfile
+    .dockerignore
     src/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
@@ -198,9 +200,12 @@ apps/
     .env.example, .env.emulator.example
 .firebaserc, firebase.json, firestore.rules
 firestore.indexes.json, database.rules.json
+compose.yaml                  server and Caddy Docker Compose stack
+deploy/
+  Caddyfile, hermes-server.service
 .github/workflows/
   ts-lint.yml, csharp-lint.yml, vitest.yml, firebase-emulator-tests.yml,
-  client-build.yml
+  client-build.yml, server-image.yml
 docs/
   adr/
     0001-initial-stack.md
