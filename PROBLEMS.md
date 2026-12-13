@@ -108,10 +108,10 @@ entry:
 Presence leaks online state across all users. The queue path is not covered.
 Rules are production code and need emulator tests before they are merged.
 
-F1 follow-up: the new local baseline denies all Firestore and Database client
-reads and writes, including presence and queue, and has four emulator-backed
-rule tests. Feature-specific read grants and full coverage remain F9; P-03 is
-not closed by this baseline.
+F1/F9 follow-up: F1 set deny-all rules and four baseline emulator tests; F9
+scopes `firestore.rules` and `database.rules.json` reads to owners and active
+participants, keeps queue/blocks/reports/partner decisions private, denies all
+client writes, and passes `security-rules.emulator.test.ts` (P-03 closed for F9).
 
 ### P-04 Hardcoded age
 

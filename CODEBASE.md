@@ -21,10 +21,10 @@ The repository is an initial scaffold:
   file and emoji checks, lint workflows, and server/emulator CI tests.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
-F1 provides emulators/rules. F2 Auth, F3 Firestore user/profile, F4 Realtime
-Database queue/presence, and F5-F8 Firestore and LiveKit adapters sit behind
-ports; see `docs/FIREBASE-CHAT.md` and `docs/FIREBASE-SESSIONS.md`. Staging
-access is verified; automatic composition and smoke runs remain pending.
+F1 provides emulators. F2 Auth, F3 Firestore user/profile, F4 Realtime Database
+queue/presence, F5-F8 Firestore and LiveKit adapters, and F9 security rules are
+implemented; see `docs/FIREBASE-CHAT.md`, `docs/FIREBASE-SESSIONS.md`, and
+`docs/FIREBASE-RULES.md`. Staging access is verified; composition remains pending.
 
 M3 queue/matching, M4 social rules, M5 chat, M6 room lifecycle, and M8 direct
 calls/SFU boundary are implemented in memory behind their ports. F8 adds
@@ -490,8 +490,8 @@ of WinForms types.
 - Date mode can encode bias if it infers traits; keep it to explicit fields.
 - Firestore document design is the main data risk: avoid unbounded arrays, hot
   documents, and collection scans; keep messages in a subcollection.
-- Security rules are production code; deny direct client writes by default and
-  cover them with emulator tests before launch.
+- Security rules are production code; keep the F9 deny-by-default rules covered
+  by the emulator suite.
 - WebRTC in a WinForms host is the highest technical risk; WebView2 mitigates it.
 - Serverless platforms may not support long-lived WebSocket signaling; see
   `docs/adr/0001-initial-stack.md`.

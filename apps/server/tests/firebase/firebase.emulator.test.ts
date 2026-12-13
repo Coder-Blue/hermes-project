@@ -43,9 +43,9 @@ beforeAll(async () => {
   expect(databaseSeed.status).toBe(200);
 });
 
-describe("F1 deny-all baseline rules", () => {
+describe("F1/F9 default-deny baseline rules", () => {
   it.each([false, true])(
-    "denies Firestore reads and writes, authenticated=%s",
+    "denies unowned Firestore reads and all direct writes, authenticated=%s",
     async (authenticated) => {
       const headers = new Headers({ "Content-Type": "application/json" });
 
@@ -53,10 +53,12 @@ describe("F1 deny-all baseline rules", () => {
         headers.set("Authorization", `Bearer ${idToken}`);
       }
 
-      for (const path of [`users/${userId}`, "profiles/other", "queue/other"]) {
+      for (const path of ["profiles/other", "queue/other"]) {
         const read = await fetch(`${firestoreUrl}/${path}`, { headers });
         expect(read.status).toBe(403);
+      }
 
+      for (const path of [`users/${userId}`, "profiles/other", "queue/other"]) {
         const write = await fetch(`${firestoreUrl}/${path}`, {
           method: "PATCH",
           headers,
@@ -69,9 +71,9 @@ describe("F1 deny-all baseline rules", () => {
   );
 
   it.each([false, true])(
-    "denies Database reads and writes, authenticated=%s",
+    "denies Database queue reads, unowned presence reads, and all writes, authenticated=%s",
     async (authenticated) => {
-      for (const path of ["", `presence/${userId}`, "presence/other", `queue/${userId}`]) {
+      for (const path of ["", "presence/other", `queue/${userId}`]) {
         const url = new URL(`${databaseUrl}/${path}.json`);
         url.searchParams.set("ns", namespace);
 
@@ -81,6 +83,15 @@ describe("F1 deny-all baseline rules", () => {
 
         const read = await fetch(url);
         expect(read.status).toBe(401);
+      }
+
+      for (const path of ["", `presence/${userId}`, "presence/other", `queue/${userId}`]) {
+        const url = new URL(`${databaseUrl}/${path}.json`);
+        url.searchParams.set("ns", namespace);
+
+        if (authenticated) {
+          url.searchParams.set("auth", idToken);
+        }
 
         const write = await fetch(url, {
           method: "PUT",

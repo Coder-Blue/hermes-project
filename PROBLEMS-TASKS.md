@@ -398,13 +398,13 @@ Handoff: when F8 merges, Carliouz runs M6 and M8 against the emulator.
 
 ### F9: security rules and emulator coverage
 
-- [ ] Deny all direct client writes.
-- [ ] Scope reads to the authenticated owner or participant.
-- [ ] Restrict Realtime Database presence to the owner and queue to the server.
-- [ ] Add emulator tests for allowed and denied reads and writes.
-- [ ] Review every rule against the repository access patterns.
+- [x] Deny all direct client writes.
+- [x] Scope reads to the authenticated owner or participant.
+- [x] Restrict Realtime Database presence to the owner and queue to the server.
+- [x] Add emulator tests for allowed and denied reads and writes.
+- [x] Review every rule against the repository access patterns.
 
-Handoff: when F9 merges, Carliouz marks the staging readiness gate.
+Implemented on `feat/firebase-f9` (`docs/FIREBASE-RULES.md`, `docs/verification/firebase-rules-f9.md`); Carliouz marks staging readiness on merge.
 
 ### F10: staging integration
 
