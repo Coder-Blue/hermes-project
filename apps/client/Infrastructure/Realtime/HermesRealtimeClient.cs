@@ -9,12 +9,13 @@ namespace client.Infrastructure.Realtime;
 
 public sealed class HermesRealtimeClient(
     HermesClientOptions options,
-    ISessionTokenSource tokens) : IRealtimeClient
+    ISessionTokenSource tokens) : IRealtimeClient, IDisposable
 {
     private static readonly byte[] PingFrame =
         Encoding.UTF8.GetBytes("""{"v":1,"type":"ping"}""");
 
     private readonly SemaphoreSlim connectLock = new(1, 1);
+    private int disposed;
     private ClientWebSocket? socket;
     private CancellationTokenSource? lifetime;
     private Task? receiveTask;
@@ -97,6 +98,11 @@ public sealed class HermesRealtimeClient(
 
     public async ValueTask DisposeAsync()
     {
+        if (Interlocked.Exchange(ref disposed, 1) != 0)
+        {
+            return;
+        }
+
         await connectLock.WaitAsync();
 
         try
@@ -108,6 +114,20 @@ public sealed class HermesRealtimeClient(
             connectLock.Release();
             connectLock.Dispose();
         }
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref disposed, 1) != 0)
+        {
+            return;
+        }
+
+        lifetime?.Cancel();
+        lifetime?.Dispose();
+        socket?.Dispose();
+        connectLock.Dispose();
+        ConnectionChanged?.Invoke(this, false);
     }
 
     internal static Uri BuildWebSocketUri(Uri apiBaseAddress)
@@ -228,6 +248,10 @@ public sealed class HermesRealtimeClient(
         {
             // The server or network closed the socket; the UI can reconnect.
         }
+        catch (ObjectDisposedException)
+        {
+            // The client is shutting down.
+        }
         finally
         {
             ConnectionChanged?.Invoke(this, false);
@@ -252,6 +276,10 @@ public sealed class HermesRealtimeClient(
         catch (WebSocketException)
         {
             ConnectionChanged?.Invoke(this, false);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The client is shutting down.
         }
     }
 
