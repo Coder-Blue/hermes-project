@@ -97,6 +97,9 @@ jobs:
           if ($env:IS_RELEASE -eq 'true' -and $env:HERMES_AUTH_MODE -ne 'firebase') {
             throw 'HERMES_AUTH_MODE must be firebase for a release tag.'
           }
+          if ($env:IS_RELEASE -eq 'true' -and $env:HERMES_API_URL -notmatch '^https://') {
+            throw 'HERMES_API_URL must use https for a release tag.'
+          }
 
       - name: Publish the self-contained client
         shell: pwsh

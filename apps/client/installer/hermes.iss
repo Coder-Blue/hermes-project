@@ -38,7 +38,34 @@ WizardStyle=modern
 CloseApplications=yes
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "vietnamese"; MessagesFile: "compiler:Default.isl"
+
+[Messages]
+SetupAppTitle=Cài đặt
+SetupWindowTitle=Cài đặt %1
+WelcomeLabel1=Chào mừng đến với trình cài đặt [name]
+WelcomeLabel2=Trình cài đặt sẽ cài [name] lên máy tính của bạn.%n%nNhấn Tiếp tục để tiếp tục.
+SelectDirLabel3=Trình cài đặt sẽ cài [name] vào thư mục sau.
+SelectDirBrowseLabel=Nhấn Tiếp tục để tiếp tục. Nếu muốn chọn thư mục khác, nhấn Duyệt.
+ReadyLabel1=[name] đã sẵn sàng được cài đặt.
+ReadyLabel2a=Nhấn Cài đặt để bắt đầu, hoặc Quay lại để xem lại cài đặt.
+InstallingLabel=Đang cài đặt [name], vui lòng chờ...
+FinishedHeadingLabel=Hoàn tất cài đặt [name]
+FinishedLabel=Hermes đã được cài đặt. Nhấn Hoàn tất để đóng.
+ButtonNext=Tiếp tục
+ButtonBack=Quay lại
+ButtonInstall=Cài đặt
+ButtonFinish=Hoàn tất
+ButtonCancel=Hủy
+ButtonBrowse=Duyệt...
+ButtonYes=Có
+ButtonNo=Không
+ButtonOK=Đồng ý
+CreateDesktopIcon=Tạo biểu tượng ngoài màn hình
+AdditionalIcons=Biểu tượng bổ sung:
+LaunchProgram=Chạy Hermes
+UninstallProgram=Gỡ cài đặt Hermes
+ConfirmUninstall=Bạn có chắc muốn gỡ cài đặt %1 và các thành phần của nó?
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
