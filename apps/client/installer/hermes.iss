@@ -1,0 +1,57 @@
+; Hermes per-user installer for the win-x64 client.
+; Build with:
+;   ISCC.exe /DAppVersion=1.2.3 /DPublishDir=<absolute publish directory> hermes.iss
+
+#ifndef AppVersion
+  #define AppVersion "0.0.0"
+#endif
+
+#ifndef PublishDir
+  #define PublishDir "..\..\..\artifacts\client"
+#endif
+
+#ifndef OutputDir
+  #define OutputDir "..\..\..\artifacts"
+#endif
+
+[Setup]
+AppId={{C43784E1-9F16-462D-9B74-0FCF37A9D7E4}
+AppName=Hermes
+AppVersion={#AppVersion}
+AppVerName=Hermes {#AppVersion}
+AppPublisher=Hermes
+DefaultDirName={localappdata}\Programs\Hermes
+DefaultGroupName=Hermes
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+OutputDir={#OutputDir}
+OutputBaseFilename=Hermes-{#AppVersion}-win-x64-setup
+SetupIconFile=..\Assets\Favicons\hermes-multi.ico
+UninstallDisplayIcon={app}\client.exe
+UninstallDisplayName=Hermes
+Compression=lzma2/max
+SolidCompression=yes
+WizardStyle=modern
+CloseApplications=yes
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[Files]
+; The publish directory already contains the staged Assets/Icons and Assets/Font trees.
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{group}\Hermes"; Filename: "{app}\client.exe"; WorkingDir: "{app}"
+Name: "{group}\{cm:UninstallProgram,Hermes}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\Hermes"; Filename: "{app}\client.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\client.exe"; Description: "{cm:LaunchProgram,Hermes}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
