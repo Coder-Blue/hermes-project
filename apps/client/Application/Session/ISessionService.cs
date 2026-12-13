@@ -29,6 +29,7 @@ public interface ISessionService
         string password,
         string birthDate,
         string displayName,
+        string? gender,
         CancellationToken cancellationToken);
 
     Task<AuthResult> CompleteAgeVerificationAsync(

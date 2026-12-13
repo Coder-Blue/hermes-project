@@ -13,6 +13,15 @@ public partial class ChatsView
 
     internal bool IsLoadedFromServer { get; private set; }
 
+    internal void ClearServerData()
+    {
+        conversations.Clear();
+        activeConversation = CreateEmptyConversation();
+        IsLoadedFromServer = false;
+        RenderConversationList();
+        LoadActiveConversation();
+    }
+
     public async Task LoadAsync(
         IHermesApi hermesApi,
         string userId,
