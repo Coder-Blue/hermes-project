@@ -77,7 +77,7 @@ partial class ChatsView
             Cursor = Cursors.Hand,
         };
 
-        EventHandler onSelect = (_, _) => SelectConversation(conv);
+        EventHandler onSelect = async (_, _) => await SelectConversationAsync(conv);
         row.Click += onSelect;
         picAvatar.Click += onSelect;
         lblName.Click += onSelect;
@@ -373,6 +373,7 @@ partial class ChatsView
         {
             Size = new Size(84, 28),
             BackColor = Color.White,
+            Visible = false,
             WrapContents = false,
             Margin = Padding.Empty,
             Padding = Padding.Empty,
@@ -427,19 +428,19 @@ partial class ChatsView
 
         var itemEdit = new ToolStripMenuItem("Chỉnh sửa", GetIcon("pencil"), (_, _) => EditMessage(msg))
         {
-            Enabled = msg.IsOutgoing && !msg.IsRecalled,
+            Enabled = false,
         };
         var itemRecall = new ToolStripMenuItem("Thu hồi", GetIcon("x"), (_, _) => RecallMessage(msg))
         {
-            Enabled = msg.IsOutgoing && !msg.IsRecalled,
+            Enabled = false,
         };
         var itemForward = new ToolStripMenuItem("Chuyển tiếp", GetIcon("reply-small"), (_, _) => ForwardMessage(msg))
         {
-            Enabled = !msg.IsRecalled,
+            Enabled = false,
         };
         var itemPin = new ToolStripMenuItem("Ghim", GetIcon("pin"), (_, _) => PinMessage(msg))
         {
-            Enabled = !msg.IsRecalled,
+            Enabled = false,
         };
 
         menu.Items.AddRange([itemEdit, itemRecall, itemForward, itemPin]);

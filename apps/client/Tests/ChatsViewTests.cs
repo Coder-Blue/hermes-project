@@ -152,17 +152,11 @@ public sealed class ChatsViewTests
             string? lastDialog = null;
             chatsView.ShowDialogOverride = (message, _) => lastDialog = message;
 
-            // Voice recording toggles recording banner then appends a voice message bubble.
+            // Attachments and voice notes are disabled until the server stores them.
             var btnVoice = ControlTestHelper.Find<Button>(chatsView, "btnVoice");
-            var voiceBanner = ControlTestHelper.Find<Panel>(chatsView, "pnlVoiceBanner");
-            Assert.False(voiceBanner.Visible);
-
-            btnVoice.PerformClick();
-            Assert.True(voiceBanner.Visible);
-
-            btnVoice.PerformClick();
-            Assert.False(voiceBanner.Visible);
-            Assert.Contains("Tin nhắn thoại", chatsView.ActiveConversationLastPreview);
+            var btnAttach = ControlTestHelper.Find<Button>(chatsView, "btnAttach");
+            Assert.False(btnVoice.Enabled);
+            Assert.False(btnAttach.Enabled);
 
             // Reply mode activates banner, sends stacked reply message, and clears banner.
             var replyBanner = ControlTestHelper.Find<Panel>(chatsView, "pnlReplyBanner");

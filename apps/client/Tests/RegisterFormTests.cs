@@ -48,7 +48,6 @@ public sealed class RegisterFormTests
             var subtitle = ControlTestHelper.Find<Label>(form, "lblSubtitle");
             var email = ControlTestHelper.Find<MaterialTextBox2>(form, "txtEmail");
             var gender = ControlTestHelper.Find<RoundedSelect>(form, "cmbGender");
-            var phone = ControlTestHelper.Find<MaterialTextBox2>(form, "txtPhone");
             var username = ControlTestHelper.Find<MaterialTextBox2>(form, "txtUsername");
             var password = ControlTestHelper.Find<MaterialTextBox2>(form, "txtPassword");
             var dobLabel = ControlTestHelper.Find<Label>(form, "lblDateOfBirth");
@@ -70,7 +69,6 @@ public sealed class RegisterFormTests
             Assert.Equal(
                 new[] { "Nam", "Nữ", "Khác", "Không muốn tiết lộ" },
                 gender.Items.Cast<string>().ToArray());
-            Assert.Equal("Số điện thoại *", phone.Hint);
             Assert.Equal("Tên đăng nhập *", username.Hint);
             Assert.Equal("Mật khẩu *", password.Hint);
             Assert.Equal("Ngày sinh *", dobLabel.Text);
@@ -112,7 +110,6 @@ public sealed class RegisterFormTests
 
             Assert.Same(createButton, form.AcceptButton);
             Assert.NotNull(email.LeadingIcon);
-            Assert.NotNull(phone.LeadingIcon);
             Assert.NotNull(username.LeadingIcon);
             Assert.NotNull(password.LeadingIcon);
             Assert.NotNull(password.TrailingIcon);
@@ -138,7 +135,6 @@ public sealed class RegisterFormTests
 
             var email = ControlTestHelper.Find<MaterialTextBox2>(form, "txtEmail");
             var gender = ControlTestHelper.Find<RoundedSelect>(form, "cmbGender");
-            var phone = ControlTestHelper.Find<MaterialTextBox2>(form, "txtPhone");
             var username = ControlTestHelper.Find<MaterialTextBox2>(form, "txtUsername");
             var password = ControlTestHelper.Find<MaterialTextBox2>(form, "txtPassword");
             var day = ControlTestHelper.Find<RoundedSelect>(form, "cmbDay");
@@ -172,15 +168,8 @@ public sealed class RegisterFormTests
             Assert.True(errorLabel.Visible);
             Assert.Contains("giới tính", errorLabel.Text, StringComparison.OrdinalIgnoreCase);
 
-            // Valid gender, invalid phone.
+            // Valid gender, empty username.
             gender.SelectedItem = "Nam";
-            phone.Text = "abc";
-            createButton.PerformClick();
-            Assert.True(errorLabel.Visible);
-            Assert.Contains("điện thoại", errorLabel.Text, StringComparison.OrdinalIgnoreCase);
-
-            // Valid phone, empty username.
-            phone.Text = "0901234567";
             createButton.PerformClick();
             Assert.True(errorLabel.Visible);
             Assert.Contains("tên đăng nhập", errorLabel.Text, StringComparison.OrdinalIgnoreCase);

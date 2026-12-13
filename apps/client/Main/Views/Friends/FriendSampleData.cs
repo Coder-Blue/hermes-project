@@ -11,6 +11,8 @@ public enum FriendsSection
 
 internal sealed class FriendItem
 {
+    public string UserId { get; set; } = string.Empty;
+
     public string Name { get; set; } = string.Empty;
 
     public string Initials { get; set; } = string.Empty;

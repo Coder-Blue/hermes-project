@@ -1,8 +1,11 @@
 using System.ComponentModel;
+using client.Application.Contracts;
+using client.Application.Ports;
 using client.Components.Dialogs;
 using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
+using client.Infrastructure.Http;
 
 namespace client.Main.Views.Friends;
 
@@ -34,6 +37,7 @@ public partial class FriendsView : UserControl
     private readonly List<Image> dynamicImages = [];
     private readonly List<string> visibleGroupHeaders = [];
 
+    private IHermesApi? api;
     private FriendsSection activeSection = FriendsSection.FriendsList;
     private bool isSyncingControls;
     private bool isRenderingList;
@@ -72,6 +76,8 @@ public partial class FriendsView : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Action<string, string>? ShowDialogOverride { get; set; }
 
+    internal bool IsLoadedFromServer { get; private set; }
+
     internal int FriendsCount => friends.Count;
 
     internal int ReceivedRequestsCount => receivedRequests.Count;
@@ -84,6 +90,60 @@ public partial class FriendsView : UserControl
         NavDefinitions.Select(def => def.Title).ToArray();
 
     internal string[] GetVisibleGroupHeaders() => [.. visibleGroupHeaders];
+
+    internal void ClearServerData()
+    {
+        friends.Clear();
+        receivedRequests.Clear();
+        sentRequests.Clear();
+        IsLoadedFromServer = false;
+        RenderActiveSection();
+    }
+
+    public async Task LoadAsync(IHermesApi hermesApi, CancellationToken cancellationToken)
+    {
+        api = hermesApi;
+
+        Task<FriendsResponse> friendsTask = hermesApi.GetFriendsAsync(cancellationToken);
+        Task<PresenceResponse> presenceTask = hermesApi.GetFriendsPresenceAsync(cancellationToken);
+
+        await Task.WhenAll(friendsTask, presenceTask);
+
+        FriendsResponse friendsResponse = await friendsTask;
+        PresenceResponse presenceResponse = await presenceTask;
+        HashSet<string> onlineUserIds = presenceResponse.Presences
+            .Where(presence => presence.Online)
+            .Select(presence => presence.UserId)
+            .ToHashSet(StringComparer.Ordinal);
+
+        friends.Clear();
+
+        foreach (FriendSummaryDto friend in friendsResponse.Friends)
+        {
+            string name = string.IsNullOrWhiteSpace(friend.User.DisplayName)
+                ? "Người dùng Hermes"
+                : friend.User.DisplayName;
+
+            friends.Add(
+                new FriendItem
+                {
+                    UserId = friend.User.Id,
+                    Name = name,
+                    Initials = FriendSampleData.BuildInitials(name),
+                    Handle = $"@{friend.User.Id}",
+                    AvatarColor = AvatarColorFor(friend.User.Id),
+                    IsOnline = onlineUserIds.Contains(friend.User.Id),
+                    IsNewFriend = false,
+                    StatusText = onlineUserIds.Contains(friend.User.Id)
+                        ? "Đang hoạt động"
+                        : "Ngoại tuyến",
+                });
+        }
+        receivedRequests.Clear();
+        sentRequests.Clear();
+        IsLoadedFromServer = true;
+        RenderActiveSection();
+    }
 
     internal void SelectSection(FriendsSection section)
     {
@@ -288,6 +348,103 @@ public partial class FriendsView : UserControl
     {
         dynamicImages.Add(bitmap);
         return bitmap;
+    }
+
+    private async Task RemoveFriendAsync(FriendItem friend)
+    {
+        bool confirmed = AppDialog.ShowConfirm(
+            this,
+            "Xóa kết bạn",
+            $"Bạn có chắc chắn muốn xóa kết bạn với {friend.Name}?");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        if (api is not null && friend.UserId.Length > 0)
+        {
+            try
+            {
+                await api.RemoveFriendAsync(friend.UserId, CancellationToken.None);
+            }
+            catch (HermesApiException error)
+            {
+                ShowInfoDialog(error.Message, "Không thể xóa kết bạn");
+                return;
+            }
+            catch (HttpRequestException)
+            {
+                ShowInfoDialog(
+                    "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.",
+                    "Không thể xóa kết bạn");
+                return;
+            }
+        }
+
+        friends.Remove(friend);
+        RenderActiveSection();
+    }
+
+    private async Task BlockFriendAsync(FriendItem friend)
+    {
+        bool confirmed = AppDialog.ShowConfirm(
+            this,
+            "Chặn người dùng",
+            $"Bạn có chắc chắn muốn chặn {friend.Name}? Hành động này cũng xóa kết bạn.");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        if (api is not null && friend.UserId.Length > 0)
+        {
+            try
+            {
+                await api.BlockUserAsync(
+                    new BlockUserRequest(friend.UserId),
+                    CancellationToken.None);
+            }
+            catch (HermesApiException error)
+            {
+                ShowInfoDialog(error.Message, "Không thể chặn");
+                return;
+            }
+            catch (HttpRequestException)
+            {
+                ShowInfoDialog(
+                    "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.",
+                    "Không thể chặn");
+                return;
+            }
+        }
+
+        friends.Remove(friend);
+        RenderActiveSection();
+        ShowInfoDialog($"Đã chặn {friend.Name}.", "Chặn");
+    }
+
+    private static Color AvatarColorFor(string userId)
+    {
+        Color[] palette =
+        [
+            Color.FromArgb(63, 81, 181),
+            Color.FromArgb(236, 72, 153),
+            Color.FromArgb(14, 165, 233),
+            Color.FromArgb(16, 185, 129),
+            Color.FromArgb(245, 158, 11),
+            Color.FromArgb(168, 85, 247),
+        ];
+
+        int hash = 17;
+
+        foreach (char character in userId)
+        {
+            hash = unchecked((hash * 31) + character);
+        }
+
+        return palette[(hash & 0x7FFFFFFF) % palette.Length];
     }
 
     private int Scale(int value) => Math.Max(1, (int)Math.Round(value * DeviceDpi / 96d));

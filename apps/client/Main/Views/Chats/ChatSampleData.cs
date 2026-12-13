@@ -21,6 +21,8 @@ internal sealed class ChatConversation
 {
     public required string Id { get; init; }
 
+    public string PartnerUserId { get; init; } = string.Empty;
+
     public required string Name { get; set; }
 
     public required string UsernameHandle { get; init; }

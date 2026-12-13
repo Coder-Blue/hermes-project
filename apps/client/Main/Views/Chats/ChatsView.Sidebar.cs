@@ -281,11 +281,11 @@ partial class ChatsView
                 {
                     rows.Add(CreateSettingActionRow("lock-dark", "Xác minh mã hóa đầu cuối", null, () => ShowInfoDialog("Đoạn chat này được bảo vệ bằng mã hóa đầu cuối.", "Mã hóa đầu cuối")));
                     rows.Add(CreateSettingActionRow("circle-slash", "Hạn chế", null, () => ShowInfoDialog($"Đã hạn chế tài khoản {activeConversation.Name} (bản thử nghiệm).", "Hạn chế")));
-                    rows.Add(CreateSettingActionRow("minus-circle", "Chặn", null, () => ShowInfoDialog($"Đã chặn {activeConversation.Name} (bản thử nghiệm).", "Chặn")));
+                    rows.Add(CreateSettingActionRow("minus-circle", "Chặn", null, async () => await BlockActiveConversationAsync()));
                 }
 
-                rows.Add(CreateSettingActionRow("alert-octagon", "Báo cáo", "Góp ý và báo cáo cuộc trò chuyện", () =>
-                    ShowInfoDialog("Đã mở biểu mẫu báo cáo cuộc trò chuyện (bản thử nghiệm).", "Báo cáo"), isDanger: true));
+                rows.Add(CreateSettingActionRow("alert-octagon", "Báo cáo", "Góp ý và báo cáo cuộc trò chuyện", async () =>
+                    await ReportActiveConversationAsync(), isDanger: true));
 
                 if (activeConversation.IsGroup)
                 {

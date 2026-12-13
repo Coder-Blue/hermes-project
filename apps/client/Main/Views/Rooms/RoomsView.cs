@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using client.Components.Buttons;
 using client.Components.Dialogs;
+using client.Components.Inputs;
 using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
@@ -15,6 +16,8 @@ public partial class RoomsView : UserControl
 
     private readonly AppFonts fonts = new();
 
+    private readonly AppTextBox txtRoomCode;
+
     private Bitmap? cameraIcon;
     private Bitmap? deviceCameraIcon;
     private Bitmap? deviceMicIcon;
@@ -27,6 +30,15 @@ public partial class RoomsView : UserControl
     {
         InitializeComponent();
         DoubleBuffered = true;
+        txtRoomCode = new AppTextBox
+        {
+            AccessibleName = "Mã phòng",
+            Dock = DockStyle.Top,
+            Hint = "Mã phòng (bỏ trống để tạo mới)",
+            Margin = new Padding(0, 8, 0, 0),
+            TabIndex = 3,
+        };
+        pnlGroupOptions.Controls.Add(txtRoomCode);
         LoadSvgIcons();
         PopulateSelectors();
         ApplyCustomLayoutStyles();
@@ -35,6 +47,8 @@ public partial class RoomsView : UserControl
     }
 
     public event EventHandler<bool>? DateModeChanged;
+
+    internal event EventHandler<RoomsJoinRequest>? JoinRequested;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Action<string, string>? ShowDialogOverride { get; set; }
@@ -161,17 +175,37 @@ public partial class RoomsView : UserControl
 
     private void btnJoinNow_Click(object? sender, EventArgs e)
     {
+        RoomsMatchMode mode = SelectedMatchMode;
+        var request = new RoomsJoinRequest(
+            mode,
+            SelectedParticipantCount(),
+            mode == RoomsMatchMode.Group ? txtRoomCode.Text.Trim() : string.Empty,
+            cmbDatePreference.SelectedItem?.ToString());
+
+        if (JoinRequested is not null)
+        {
+            JoinRequested.Invoke(this, request);
+            return;
+        }
+
         string summary = RoomJoinSummary.Format(
-            SelectedMatchMode,
+            mode,
             cmbParticipantCount.SelectedItem?.ToString(),
             cmbDatePreference.SelectedItem?.ToString(),
             cmbCamera.SelectedItem?.ToString() ?? string.Empty,
             cmbMicrophone.SelectedItem?.ToString() ?? string.Empty,
             cmbSpeaker.SelectedItem?.ToString() ?? string.Empty);
 
-        // Replace this demo dialog with the real matchmaking and room request later.
         ShowInfoDialog(summary, "Tham gia phòng");
     }
+
+    private int SelectedParticipantCount() =>
+        cmbParticipantCount.SelectedItem?.ToString() switch
+        {
+            "3 người" => 3,
+            "5 người" => 5,
+            _ => 4,
+        };
 
     private void pnlCameraPreview_Resize(object? sender, EventArgs e)
     {

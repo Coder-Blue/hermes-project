@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using client.Application.Session;
 using client.Auth.Login;
 using client.Components.Buttons;
 using client.Components.Dialogs;
@@ -6,6 +7,7 @@ using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
 using client.Core.Validation;
+using client.Infrastructure.Http;
 
 namespace client.Auth.PasswordRecovery;
 
@@ -14,6 +16,7 @@ public partial class ForgotPasswordForm : HermesForm
     private const int VerificationCodeLength = 6;
 
     private readonly LoginForm? loginForm;
+    private readonly ISessionService? sessionService;
 
     private Bitmap? mailIcon;
     private Bitmap? sendIcon;
@@ -29,13 +32,19 @@ public partial class ForgotPasswordForm : HermesForm
     private bool resourcesDisposed;
 
     public ForgotPasswordForm()
-        : this(null)
+        : this(null, null)
     {
     }
 
     public ForgotPasswordForm(LoginForm? parentLoginForm)
+        : this(parentLoginForm, null)
+    {
+    }
+
+    public ForgotPasswordForm(LoginForm? parentLoginForm, ISessionService? sessionService)
     {
         loginForm = parentLoginForm;
+        this.sessionService = sessionService;
 
         InitializeComponent();
         ApplyMaterialTheme(isDateMode: false);
@@ -208,7 +217,7 @@ public partial class ForgotPasswordForm : HermesForm
         ControlLayout.CenterIn(activePanel, pnlRightSide, minTopPadding: 20);
     }
 
-    private void btnSendCode_Click(object? sender, EventArgs e)
+    private async void btnSendCode_Click(object? sender, EventArgs e)
     {
         string email = txtEmail.Text.Trim();
         if (!InputValidation.IsValidEmail(email))
@@ -221,8 +230,40 @@ public partial class ForgotPasswordForm : HermesForm
             return;
         }
 
-        // Replace this demo step with the real verification-code request later.
-        ShowResetStep(email);
+        if (sessionService is null)
+        {
+            ShowResetStep(email);
+            return;
+        }
+
+        btnSendCode.Enabled = false;
+
+        try
+        {
+            await sessionService.SendPasswordResetAsync(email, CancellationToken.None);
+            ShowInfoDialog(
+                "Nếu email này có tài khoản Hermes, một liên kết đặt lại mật khẩu đã được gửi. Hãy kiểm tra hộp thư.",
+                "Đặt lại mật khẩu");
+            ReturnToLoginForm();
+        }
+        catch (HermesApiException error)
+        {
+            lblEmailError.ForeColor = AppPalette.Danger;
+            lblEmailError.Text = error.Message;
+            lblEmailError.Visible = true;
+            CenterActiveStepPanel();
+        }
+        catch (HttpRequestException)
+        {
+            lblEmailError.ForeColor = AppPalette.Danger;
+            lblEmailError.Text = "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.";
+            lblEmailError.Visible = true;
+            CenterActiveStepPanel();
+        }
+        finally
+        {
+            btnSendCode.Enabled = true;
+        }
     }
 
     private void btnResetPassword_Click(object? sender, EventArgs e)
