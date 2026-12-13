@@ -34,15 +34,21 @@ asset upload. The runner image includes Inno Setup 6; the workflow uses
 
 ## One-time repository setup
 
-Set two repository Variables under Settings, Secrets and variables, Actions,
+Set three repository Variables under Settings, Secrets and variables, Actions,
 Variables:
 
 | Variable                   | Value                                                        |
 | -------------------------- | ------------------------------------------------------------ |
 | `HERMES_API_URL`           | HTTPS base URL of the Hermes API, no trailing slash          |
+| `HERMES_AUTH_MODE`         | `firebase` for every release build                           |
 | `HERMES_FIREBASE_API_KEY`  | Firebase web API key for the project the client talks to     |
 
-Both are Variables, not secrets. The Firebase web API key is a public client
+A tag build fails when any of the three is missing or when the auth mode is not
+`firebase`, so a release cannot silently point at localhost or dev auth. A
+manual dispatch may omit them and gets the local development defaults with a
+workflow warning.
+
+All three are Variables, not secrets. The Firebase web API key is a public client
 identifier; access is controlled by Firebase security rules and App Check, not
 by hiding the key. The API URL is not a credential either. A secret is for a
 value that must not be readable, and a build property is not a safe place for
@@ -147,23 +153,25 @@ The publish step passes the repository Variables to the client build:
 
 ```text
 -p:HermesApiUrl=${{ vars.HERMES_API_URL }}
+-p:HermesAuthMode=${{ vars.HERMES_AUTH_MODE }}
 -p:HermesFirebaseApiKey=${{ vars.HERMES_FIREBASE_API_KEY }}
 ```
 
 MSBuild global properties override values declared in the project, so a release
-build always uses the repository Variables for these two names. Keeping them in
-the workflow means a local build can pass its own values without editing the
+build always uses the repository Variables for these three names. Keeping them
+in the workflow means a local build can pass its own values without editing the
 project.
 
 The property names are the contract between the workflow and the client
 configuration layer in `apps/client/Infrastructure/Configuration`. The client
 reads the values injected as assembly metadata; at runtime, an environment
-variable with the same name (`HERMES_API_URL` or `HERMES_FIREBASE_API_KEY`)
-takes precedence over the build-time value. Renaming one side without the other
-breaks the release configuration without failing the build.
+variable with the same name (`HERMES_API_URL`, `HERMES_AUTH_MODE`, or
+`HERMES_FIREBASE_API_KEY`) takes precedence over the build-time value. Renaming
+one side without the other breaks the release configuration without failing the
+build.
 
-The workflow prints a warning when a Variable is empty and still builds the
-release files, so a missing Variable is visible in the run log. A usable release
+A tag build fails when a Variable is empty or the auth mode is not `firebase`.
+A manual build warns and still produces the release files. A usable release
 needs both values. Do not copy a production API URL or key into code, a commit,
 or a workflow file.
 
