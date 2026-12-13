@@ -1,6 +1,120 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isActiveRoomParticipant(roomId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/rooms/$(roomId)/participants/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/rooms/$(roomId)/participants/$(request.auth.uid)).data.left_at == null;
+    }
+
+    function isConversationParticipant(conversationId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/conversations/$(conversationId)) &&
+        (
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data.user_low == request.auth.uid ||
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data.user_high == request.auth.uid
+        );
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    match /profiles/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    match /spark_sessions/{sparkId} {
+      allow read: if isSignedIn() && (
+        resource.data.user_a == request.auth.uid ||
+        resource.data.user_b == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    match /spark_active_users/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    match /spark_decisions/{decisionId} {
+      allow read: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /friendships/{friendshipId} {
+      allow read: if isSignedIn() && (
+        resource.data.user_low == request.auth.uid ||
+        resource.data.user_high == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    match /blocks/{blockId} {
+      allow read: if isSignedIn() && resource.data.blocker_id == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /reports/{reportId} {
+      allow read: if isSignedIn() && resource.data.reporter_id == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /conversations/{conversationId} {
+      allow read: if isSignedIn() && (
+        resource.data.user_low == request.auth.uid ||
+        resource.data.user_high == request.auth.uid
+      );
+      allow write: if false;
+
+      match /messages/{messageId} {
+        allow read: if isConversationParticipant(conversationId);
+        allow write: if false;
+      }
+    }
+
+    match /conversation_friendships/{lockId} {
+      allow read, write: if false;
+    }
+
+    match /rooms/{roomId} {
+      allow read: if isActiveRoomParticipant(roomId);
+      allow write: if false;
+
+      match /participants/{participantId} {
+        allow read: if isActiveRoomParticipant(roomId);
+        allow write: if false;
+      }
+    }
+
+    match /room_memberships/{userId}/rooms/{roomId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    match /calls/{callId} {
+      allow read: if isSignedIn() && (
+        resource.data.caller_id == request.auth.uid ||
+        resource.data.callee_id == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    match /active_call_users/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
