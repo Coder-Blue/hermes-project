@@ -70,6 +70,8 @@ public partial class MainForm : HermesForm
 
         if (this.api is not null && this.session is not null)
         {
+            friendsView.ClearServerData();
+            chatsView.ClearServerData();
             roomsView.JoinRequested += roomsView_JoinRequested;
         }
 

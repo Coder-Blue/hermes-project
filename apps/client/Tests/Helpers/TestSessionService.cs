@@ -20,6 +20,7 @@ internal sealed class TestSessionService : ISessionService
         string password,
         string birthDate,
         string displayName,
+        string? gender,
         CancellationToken cancellationToken) =>
         Task.FromResult(CreateResult(email, displayName));
 

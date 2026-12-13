@@ -91,6 +91,15 @@ public partial class FriendsView : UserControl
 
     internal string[] GetVisibleGroupHeaders() => [.. visibleGroupHeaders];
 
+    internal void ClearServerData()
+    {
+        friends.Clear();
+        receivedRequests.Clear();
+        sentRequests.Clear();
+        IsLoadedFromServer = false;
+        RenderActiveSection();
+    }
+
     public async Task LoadAsync(IHermesApi hermesApi, CancellationToken cancellationToken)
     {
         api = hermesApi;
@@ -100,14 +109,16 @@ public partial class FriendsView : UserControl
 
         await Task.WhenAll(friendsTask, presenceTask);
 
-        HashSet<string> onlineUserIds = presenceTask.Result.Presences
+        FriendsResponse friendsResponse = await friendsTask;
+        PresenceResponse presenceResponse = await presenceTask;
+        HashSet<string> onlineUserIds = presenceResponse.Presences
             .Where(presence => presence.Online)
             .Select(presence => presence.UserId)
             .ToHashSet(StringComparer.Ordinal);
 
         friends.Clear();
 
-        foreach (FriendSummaryDto friend in friendsTask.Result.Friends)
+        foreach (FriendSummaryDto friend in friendsResponse.Friends)
         {
             string name = string.IsNullOrWhiteSpace(friend.User.DisplayName)
                 ? "Người dùng Hermes"
@@ -128,7 +139,6 @@ public partial class FriendsView : UserControl
                         : "Ngoại tuyến",
                 });
         }
-
         receivedRequests.Clear();
         sentRequests.Clear();
         IsLoadedFromServer = true;
