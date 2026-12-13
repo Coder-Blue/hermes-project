@@ -1,12 +1,19 @@
 import { randomUUID } from "node:crypto";
+import { secureHeaders } from "hono/secure-headers";
 import { type AppMiddleware, type AppRouter, appFactory } from "./context/app-context.js";
 import { systemClock } from "./lib/clock.js";
 import { loadServerEnv } from "./lib/env.js";
 import { createIdempotencyStore } from "./lib/idempotency.js";
 import { logger } from "./lib/logger.js";
+import { createInMemoryRateLimiter } from "./lib/rate-limiter.js";
 import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
+import {
+  createBodyLimitMiddleware,
+  jsonContentTypeMiddleware,
+} from "./middleware/request-hardening.js";
 import { requestIdMiddleware } from "./middleware/request-id.js";
+import { requestLoggerMiddleware } from "./middleware/request-logger.js";
 import { createRealtimeHub } from "./realtime/hub.js";
 import { createDevSfuTokenIssuer } from "./realtime/sfu.js";
 import { createLiveKitController } from "./realtime/livekit.js";
@@ -72,6 +79,7 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   const clock = deps.clock ?? systemClock;
   const idGenerator = deps.idGenerator ?? (() => randomUUID());
   const idempotencyStore = deps.idempotencyStore ?? createIdempotencyStore({ clock });
+  const rateLimiter = deps.rateLimiter ?? createInMemoryRateLimiter({ clock });
 
   const sfuTokenIssuer =
     deps.sfuTokenIssuer !== undefined
@@ -212,9 +220,15 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
 
   const authMiddleware: AppMiddleware = createAuthMiddleware(tokenVerifier);
 
+  const bodyLimitMiddleware = createBodyLimitMiddleware({
+    maxBodyBytes: deps.maxBodyBytes ?? env.maxBodyBytes,
+  });
+
   const app = appFactory.createApp();
 
   app.use("*", requestIdMiddleware);
+  app.use("*", requestLoggerMiddleware);
+  app.use("*", secureHeaders());
   app.onError(errorHandler);
   app.notFound(notFoundHandler);
 
@@ -223,6 +237,29 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   app.get("/health", (c) => {
     return c.json({ status: "ok", service: "hermes-server" });
   });
+
+  app.get("/ready", async (c) => {
+    const customChecks = deps.readinessProbe !== undefined ? await deps.readinessProbe() : {};
+
+    const checks = {
+      authVerifier: tokenVerifier !== null,
+      ...customChecks,
+    };
+
+    const allReady = Object.values(checks).every(Boolean);
+
+    return c.json(
+      {
+        status: allReady ? "ready" : "not_ready",
+        service: "hermes-server",
+        checks,
+      },
+      allReady ? 200 : 503,
+    );
+  });
+
+  app.use("/api/v1/*", bodyLimitMiddleware);
+  app.use("/api/v1/*", jsonContentTypeMiddleware);
 
   app.route(
     "/api/v1/realtime",
@@ -234,15 +271,19 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
 
   app.route(
     "/api/v1",
-    createV1Router(authMiddleware, {
-      auth: authService,
-      profile: profileService,
-      spark: sparkService,
-      social: socialService,
-      chat: chatService,
-      rooms: roomService,
-      calls: callService,
-    }),
+    createV1Router(
+      authMiddleware,
+      {
+        auth: authService,
+        profile: profileService,
+        spark: sparkService,
+        social: socialService,
+        chat: chatService,
+        rooms: roomService,
+        calls: callService,
+      },
+      rateLimiter,
+    ),
   );
 
   return {

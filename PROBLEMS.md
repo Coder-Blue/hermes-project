@@ -64,12 +64,12 @@ produce wrong or unsafe behavior; minor means it is cleanup.
 | P-22 | minor    | Carliouz | Request ids accept any 128-character header and the error shape makes `requestId` optional. |
 | P-23 | minor    | Carliouz | Welcome copy still advertises Hono on Vercel instead of Hermes.                             |
 | P-24 | minor    | Carliouz | Postman workspace metadata is committed with a workspace id.                                |
-| P-25 | minor    | Carliouz | The WinForms dispose fix was untested and unrelated; this revision reverts it.               |
+| P-25 | minor    | Carliouz | The WinForms dispose fix was untested and unrelated; this revision reverts it.              |
 | P-26 | minor    | Carliouz | Hono 4 and `firebase-admin` are stale; the server workspace has its own lockfile.           |
 | P-27 | minor    | docs     | `CODEBASE.md` claimed a two-test scaffold while the branch had a full API.                  |
 | P-28 | minor    | Carliouz | There is no `secureHeaders`, body-size limit, or content-type policy on the API.            |
 | P-29 | minor    | Carliouz | Realtime presence has no lease or idle timeout, so a vanished client stays online.          |
-| P-30 | minor    | Carliouz | `listFriends` issues one profile and presence query per friend instead of batching.          |
+| P-30 | minor    | Carliouz | `listFriends` issues one profile and presence query per friend instead of batching.         |
 
 ## Detailed findings
 
@@ -305,6 +305,11 @@ authenticated client can call them without a bound. `TARGET.md` and
 next slices need a store-backed limiter keyed by user and route, with a clear
 retry response.
 
+M9 follow-up: `lib/rate-limiter.ts` and `middleware/rate-limit.ts` enforce
+per-user/route limits on auth, queue join, decisions, messages, and reports
+with `429 RATE_LIMIT_EXCEEDED` and `Retry-After`. P-15 is closed for local/in-memory
+runtime; F10 owns shared staging store wiring.
+
 ### P-16 Logging
 
 `middleware/error.ts` logs the raw error object with `console.error`. Error
@@ -312,6 +317,11 @@ objects can carry request bodies, provider responses, or SDP text in their
 properties and stack. The rule is ids and outcomes, never tokens, SDP, ICE
 candidates, message bodies, or media. The baseline extracts only name, message,
 and stack from an `Error`, and never logs request headers or bodies.
+
+M9 follow-up: `middleware/request-logger.ts` and `lib/logger.ts` log only
+request ids, route paths, status codes, durations, outcomes, and entity ids;
+headers, bodies, tokens, SDP, ICE candidates, birth dates, and media are
+excluded and covered by `observability.test.ts`. P-16 is closed.
 
 ### P-17 Types and schema drift
 
@@ -446,6 +456,9 @@ closed for M1; the Firestore adapter remains the open handoff.
 - P-27: `CODEBASE.md` described a two-test scaffold while the branch had a full
   API; docs must match the branch.
 - P-28: add `secureHeaders`, a body-size limit, and a JSON content-type policy.
+  M9 follow-up: `app.ts` and `middleware/request-hardening.ts` install
+  `secureHeaders()`, `createBodyLimitMiddleware`, and `jsonContentTypeMiddleware`
+  on `/api/v1/*` with structured Vietnamese `413`/`415` errors. P-28 is closed.
 - P-29: presence leases must expire.
   F4 follow-up: the Realtime Database adapter writes `expires_at`, purges stale
   presence on read, and registers `onDisconnect().remove()`.
@@ -463,21 +476,21 @@ closed for M1; the Firestore adapter remains the open handoff.
 
 ## Target comparison
 
-| #   | `TARGET.md` acceptance criterion                            | Submitted branch            | Owner next               |
-| --- | ----------------------------------------------------------- | --------------------------- | ------------------------ |
-| 1   | Join queue and pair two local users                         | Partial, no auth            | Carliouz M3              |
-| 2   | Live video starts immediately                               | Missing                     | Desktop/media track      |
-| 3   | Text chat alongside video                                   | M5 chat in-memory           | Desktop media M8         |
-| 4   | Mute, camera off, leave without confirmation                | Client demo only            | Desktop track            |
-| 5   | Private connect decision                                    | M4 in-memory                | Carliouz M8              |
-| 6   | Mutual yes creates exactly one friendship                   | M4 in-memory, F6 adapter    | Carliouz M8              |
-| 7   | One-sided yes creates no friendship and no event            | M4 in-memory                | Carliouz M8              |
-| 8   | Friend message and direct call                              | M5 chat, M7 signaling/presence | Carliouz M8              |
-| 9   | Block prevents matching and messaging immediately           | M4/M5 in-memory, F6 adapter | Carliouz M8              |
-| 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05     | Carliouz M3 + iamzyzy F4 |
-| 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8         |
-| 12  | Block removes the blocked person from a Room immediately    | M6 in-memory, F8 storage pending | iamzyzy F8         |
-| 13  | Request-level tests for every transition                    | 389 server tests, 61 emulator | All slices               |
+| #   | `TARGET.md` acceptance criterion                            | Submitted branch                 | Owner next               |
+| --- | ----------------------------------------------------------- | -------------------------------- | ------------------------ |
+| 1   | Join queue and pair two local users                         | Partial, no auth                 | Carliouz M3              |
+| 2   | Live video starts immediately                               | Missing                          | Desktop/media track      |
+| 3   | Text chat alongside video                                   | M5 chat in-memory                | Desktop media M8         |
+| 4   | Mute, camera off, leave without confirmation                | Client demo only                 | Desktop track            |
+| 5   | Private connect decision                                    | M4 in-memory                     | Carliouz M8              |
+| 6   | Mutual yes creates exactly one friendship                   | M4 in-memory, F6 adapter         | Carliouz M8              |
+| 7   | One-sided yes creates no friendship and no event            | M4 in-memory                     | Carliouz M8              |
+| 8   | Friend message and direct call                              | M5 chat, M7 signaling/presence   | Carliouz M8              |
+| 9   | Block prevents matching and messaging immediately           | M4/M5 in-memory, F6 adapter      | Carliouz M8              |
+| 10  | Date mode matches explicit fields and skip returns to queue | Broken by P-04 and P-05          | Carliouz M3 + iamzyzy F4 |
+| 11  | Room accepts 3 to 5, rejects sixth, emits join and leave    | M6 in-memory, F8 storage pending | iamzyzy F8               |
+| 12  | Block removes the blocked person from a Room immediately    | M6 in-memory, F8 storage pending | iamzyzy F8               |
+| 13  | Request-level tests for every transition                    | 405 server tests, 61 emulator    | All slices               |
 
 Rows 2 and 4 need the Windows client, WebView2, WebRTC, and SFU/TURN tracks,
 which this server and Firebase plan does not cover; `PROBLEMS-TASKS.md` covers

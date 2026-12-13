@@ -2,6 +2,7 @@ import * as v from "valibot";
 import type { AppContext } from "../context/app-context.js";
 import { type ValidationIssue, appError } from "../lib/app-error.js";
 import { IdempotencyKeySchema } from "../schemas/idempotency.schema.js";
+import { isJsonMediaType } from "./request-hardening.js";
 
 type Schema = v.GenericSchema<unknown, unknown>;
 
@@ -83,6 +84,14 @@ export async function parseJsonBody<TSchema extends Schema>(
   c: AppContext,
   schema: TSchema,
 ): Promise<v.InferOutput<TSchema>> {
+  if (!isJsonMediaType(c.req.header("Content-Type"))) {
+    throw appError(
+      415,
+      "UNSUPPORTED_MEDIA_TYPE",
+      "Yêu cầu bắt buộc phải có header Content-Type: application/json.",
+    );
+  }
+
   let raw: unknown;
 
   try {

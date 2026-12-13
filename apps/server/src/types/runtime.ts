@@ -1,6 +1,6 @@
 export type Clock = () => Date;
 
-export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 422 | 429 | 500 | 503;
+export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 413 | 415 | 422 | 429 | 500 | 503;
 
 export type ValidationIssue = {
   path: string;
@@ -32,6 +32,7 @@ export type EnvSource = FirebaseEnvSource & {
   ALLOW_DEV_AUTH?: string | undefined;
   DECISION_WINDOW_SECONDS?: string | undefined;
   CALL_RING_TIMEOUT_SECONDS?: string | undefined;
+  MAX_BODY_BYTES?: string | undefined;
 };
 
 export type ServerEnv = {
@@ -40,6 +41,7 @@ export type ServerEnv = {
   allowDevAuth: boolean;
   decisionWindowSeconds: number;
   callRingTimeoutSeconds: number;
+  maxBodyBytes: number;
 };
 
 export type IdempotencyScalar = string | number | boolean | null;
@@ -69,6 +71,41 @@ export type IdempotencyStore = {
   seedCorruptEntry(scope: string, actorId: string, key: string, fingerprint: string): void;
   size(): number;
 };
+
+export type RateLimitPolicy = {
+  scope: string;
+  maxRequests: number;
+  windowSeconds: number;
+};
+
+export type RateLimitConsumeInput = {
+  scope: string;
+  key: string;
+  maxRequests: number;
+  windowSeconds: number;
+};
+
+export type RateLimitDecision =
+  | {
+      allowed: true;
+      limit: number;
+      remaining: number;
+      resetAtEpochSeconds: number;
+    }
+  | {
+      allowed: false;
+      limit: number;
+      remaining: 0;
+      retryAfterSeconds: number;
+      resetAtEpochSeconds: number;
+    };
+
+export type RateLimiter = {
+  consume(input: RateLimitConsumeInput): Promise<RateLimitDecision>;
+  size(): number;
+};
+
+export type ReadinessProbe = () => Promise<Record<string, boolean>>;
 
 export type ErrorResponseBody = {
   error: {

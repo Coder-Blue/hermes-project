@@ -12,9 +12,12 @@ describe("structured logger redaction", () => {
     vi.restoreAllMocks();
   });
 
-  it("redacts bearer tokens and SFU tokens from error messages and stacks", () => {
+  it("redacts bearer tokens, SFU tokens, and query-style secrets from error messages and stacks", () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const error = new Error("request failed with Bearer abc.def.ghi and sfu_secret-token");
+
+    const error = new Error(
+      "request failed with Bearer abc.def.ghi and sfu_secret-token at /ws?token=ws-secret-123&apiKey=key-999",
+    );
 
     logger.error("test.failed", { code: "TEST_FAILED", error });
 
@@ -22,8 +25,12 @@ describe("structured logger redaction", () => {
 
     expect(line).toContain("Bearer [REDACTED]");
     expect(line).toContain("[REDACTED_SFU_TOKEN]");
+    expect(line).toContain("token=[REDACTED]");
+    expect(line).toContain("apiKey=[REDACTED]");
     expect(line).not.toContain("abc.def.ghi");
     expect(line).not.toContain("sfu_secret-token");
+    expect(line).not.toContain("ws-secret-123");
+    expect(line).not.toContain("key-999");
   });
 
   it("redacts the same tokens when an error is attached to a warning", () => {

@@ -9,21 +9,29 @@ describe("server environment", () => {
       allowDevAuth: false,
       decisionWindowSeconds: 900,
       callRingTimeoutSeconds: 30,
+      maxBodyBytes: 65536,
     });
   });
 
-  it("parses a valid port and decision window", () => {
-    const env = loadServerEnv({ PORT: "8080", DECISION_WINDOW_SECONDS: "300" });
+  it("parses a valid port, decision window, and max body bytes", () => {
+    const env = loadServerEnv({
+      PORT: "8080",
+      DECISION_WINDOW_SECONDS: "300",
+      MAX_BODY_BYTES: "16384",
+    });
 
     expect(env.port).toBe(8080);
     expect(env.decisionWindowSeconds).toBe(300);
+    expect(env.maxBodyBytes).toBe(16384);
   });
 
-  it("rejects an invalid port or decision window", () => {
+  it("rejects an invalid port, decision window, or max body bytes", () => {
     expect(() => loadServerEnv({ PORT: "0" })).toThrow();
     expect(() => loadServerEnv({ PORT: "not-a-port" })).toThrow();
     expect(() => loadServerEnv({ DECISION_WINDOW_SECONDS: "0" })).toThrow();
     expect(() => loadServerEnv({ DECISION_WINDOW_SECONDS: "100000" })).toThrow();
+    expect(() => loadServerEnv({ MAX_BODY_BYTES: "512" })).toThrow();
+    expect(() => loadServerEnv({ MAX_BODY_BYTES: "2000000" })).toThrow();
   });
 
   it("allows dev auth outside production", () => {

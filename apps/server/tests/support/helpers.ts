@@ -18,10 +18,14 @@ import type { SparkRepository } from "../../src/repositories/spark-repository.js
 import type { UserRepository } from "../../src/repositories/user-repository.js";
 import type { RoomBlockEvictor } from "../../src/services/social-service.js";
 import type { BlockChecker, DomainEventPublisher } from "../../src/services/spark-service.js";
+import type { RateLimiter, ReadinessProbe } from "../../src/types/runtime.js";
 
 export type TestAppOptions = {
   allowDevAuth?: boolean;
   decisionWindowSeconds?: number;
+  maxBodyBytes?: number;
+  rateLimiter?: RateLimiter;
+  readinessProbe?: ReadinessProbe;
   tokenVerifier?: TokenVerifier | null;
   userRepository?: UserRepository;
   profileRepository?: ProfileRepository;
@@ -55,6 +59,18 @@ export function createTestApp(options: TestAppOptions = {}): AppRouter {
   const deps: AppDependencies = {
     envSource,
   };
+
+  if (options.maxBodyBytes !== undefined) {
+    deps.maxBodyBytes = options.maxBodyBytes;
+  }
+
+  if (options.rateLimiter !== undefined) {
+    deps.rateLimiter = options.rateLimiter;
+  }
+
+  if (options.readinessProbe !== undefined) {
+    deps.readinessProbe = options.readinessProbe;
+  }
 
   if (options.tokenVerifier !== undefined) {
     deps.tokenVerifier = options.tokenVerifier;

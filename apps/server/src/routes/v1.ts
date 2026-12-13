@@ -1,5 +1,7 @@
 import { type AppMiddleware, type AppRouter, appFactory } from "../context/app-context.js";
+import { createRateLimitMiddleware } from "../middleware/rate-limit.js";
 import type { V1RouterServices } from "../types/http.js";
+import type { RateLimitPolicy, RateLimiter } from "../types/runtime.js";
 import { createAuthRoutes } from "./auth.js";
 import { createCallRoutes } from "./calls.js";
 import { createChatRoutes } from "./chat.js";
@@ -12,9 +14,19 @@ import { createSparkRoutes } from "./spark.js";
 
 export type { V1RouterServices };
 
+export const V1_RATE_LIMITS = {
+  auth: { scope: "auth", maxRequests: 30, windowSeconds: 60 },
+  sparkQueueJoin: { scope: "spark.queue.join", maxRequests: 20, windowSeconds: 60 },
+  sparkDecision: { scope: "spark.decision", maxRequests: 20, windowSeconds: 60 },
+  chatMessageSend: { scope: "chat.message.send", maxRequests: 30, windowSeconds: 60 },
+  reportCreate: { scope: "social.report.create", maxRequests: 10, windowSeconds: 300 },
+  callInvite: { scope: "calls.invite", maxRequests: 15, windowSeconds: 60 },
+} as const satisfies Record<string, RateLimitPolicy>;
+
 export function createV1Router(
   authMiddleware: AppMiddleware,
   services: V1RouterServices,
+  rateLimiter?: RateLimiter,
 ): AppRouter {
   const v1 = appFactory.createApp();
 
@@ -23,6 +35,21 @@ export function createV1Router(
   });
 
   const api = createProtectedRouter(authMiddleware);
+
+  if (rateLimiter !== undefined) {
+    api.use("/auth/*", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.auth));
+    api.post("/spark/queue", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.sparkQueueJoin));
+    api.post(
+      "/spark/sessions/:sessionId/decision",
+      createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.sparkDecision),
+    );
+    api.post(
+      "/conversations/:conversationId/messages",
+      createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.chatMessageSend),
+    );
+    api.post("/reports", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.reportCreate));
+    api.post("/calls", createRateLimitMiddleware(rateLimiter, V1_RATE_LIMITS.callInvite));
+  }
 
   api.route("/auth", createAuthRoutes(services.auth));
   api.route("/profile", createProfileRoutes(services.profile));
