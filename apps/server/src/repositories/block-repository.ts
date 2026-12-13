@@ -23,6 +23,25 @@ export function createInMemoryBlockRepository(
       return store.has(makeBlockKey(userA, userB)) || store.has(makeBlockKey(userB, userA));
     },
 
+    async blockedPeerIds(userId: string, peerIds: readonly string[]): Promise<string[]> {
+      const blocked: string[] = [];
+      const seen = new Set<string>();
+
+      for (const peerId of peerIds) {
+        if (peerId === userId || seen.has(peerId)) {
+          continue;
+        }
+
+        seen.add(peerId);
+
+        if (store.has(makeBlockKey(userId, peerId)) || store.has(makeBlockKey(peerId, userId))) {
+          blocked.push(peerId);
+        }
+      }
+
+      return blocked;
+    },
+
     async listBlockedByUser(blockerId: string): Promise<BlockRecord[]> {
       return [...store.values()]
         .filter((item) => item.blockerId === blockerId)

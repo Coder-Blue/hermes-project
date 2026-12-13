@@ -140,7 +140,7 @@ export type BlockFirestoreClient<
 > = {
   collection(name: string): {
     doc(id: string): TDocRef;
-    where(field: "blocker_id", opStr: "==", value: string): TQuery;
+    where(field: "blocker_id" | "blocked_id", opStr: "==", value: string): TQuery;
   };
   getAll(...refs: readonly TDocRef[]): Promise<readonly FirestoreDocumentSnapshotLike[]>;
   runTransaction<T>(

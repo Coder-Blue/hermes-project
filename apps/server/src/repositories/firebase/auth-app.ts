@@ -1,8 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { type App, applicationDefault, cert, initializeApp } from "firebase-admin/app";
+import {
+  type App,
+  type AppOptions,
+  applicationDefault,
+  cert,
+  initializeApp,
+} from "firebase-admin/app";
 import * as v from "valibot";
 import { appError } from "../../lib/app-error.js";
-import { type EnvSource, loadServerEnv } from "../../lib/env.js";
+import { validateFirebaseEnv } from "../../lib/firebase-env.js";
+import type { EnvSource } from "../../lib/env.js";
 import { FirebaseCredentialEnvSchema } from "../../schemas/firebase-auth.schema.js";
 
 export type FirebaseAuthEnvSource = EnvSource & {
@@ -12,7 +19,15 @@ export type FirebaseAuthEnvSource = EnvSource & {
 
 export function createFirebaseAuthApp(source: FirebaseAuthEnvSource): App {
   try {
-    loadServerEnv(source);
+    const nodeEnv = source.NODE_ENV ?? "production";
+    const allowDevAuth = source.ALLOW_DEV_AUTH === "true";
+
+    if (allowDevAuth && nodeEnv === "production") {
+      throw new Error("ALLOW_DEV_AUTH is not permitted when NODE_ENV is production");
+    }
+
+    validateFirebaseEnv(source, nodeEnv, allowDevAuth);
+
     const projectId = source.FIREBASE_PROJECT_ID ?? source.GCLOUD_PROJECT;
 
     if (projectId === undefined) {
@@ -31,7 +46,13 @@ export function createFirebaseAuthApp(source: FirebaseAuthEnvSource): App {
         throw new Error("Firebase emulator environment must match the SDK environment");
       }
 
-      return initializeApp({ projectId }, randomUUID());
+      return initializeApp(
+        {
+          projectId,
+          databaseURL: resolveDatabaseUrl(source, projectId),
+        },
+        randomUUID(),
+      );
     }
 
     if (
@@ -58,8 +79,24 @@ export function createFirebaseAuthApp(source: FirebaseAuthEnvSource): App {
         ? cert({ projectId, clientEmail, privateKey: privateKey.replaceAll("\\n", "\n") })
         : applicationDefault();
 
-    return initializeApp({ projectId, credential }, randomUUID());
+    const options: AppOptions = { projectId, credential };
+
+    if (source.FIREBASE_DATABASE_URL !== undefined) {
+      options.databaseURL = source.FIREBASE_DATABASE_URL;
+    }
+
+    return initializeApp(options, randomUUID());
   } catch {
     throw appError(503, "AUTH_NOT_CONFIGURED", "Không thể khởi tạo dịch vụ xác thực Firebase.");
   }
+}
+
+function resolveDatabaseUrl(source: FirebaseAuthEnvSource, projectId: string): string {
+  if (source.FIREBASE_DATABASE_URL !== undefined) {
+    return source.FIREBASE_DATABASE_URL;
+  }
+
+  const emulatorHost = source.FIREBASE_DATABASE_EMULATOR_HOST ?? "127.0.0.1:9000";
+
+  return `http://${emulatorHost}?ns=${projectId}`;
 }

@@ -10,6 +10,7 @@ const emulatorEnv = {
 };
 
 const productionEnv = {
+  PERSISTENCE: "firestore",
   FIREBASE_MODE: "production",
   FIREBASE_PROJECT_ID: "hermes-project-209b6",
   FIREBASE_DATABASE_URL:
