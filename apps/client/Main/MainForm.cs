@@ -19,6 +19,7 @@ public partial class MainForm : HermesForm
     private readonly HermesSession? session;
     private readonly ISessionService? sessionService;
     private readonly IHermesApi? api;
+    private readonly IRealtimeClient? realtime;
 
     private Bitmap? menuUserIcon;
     private Bitmap? menuSettingsIcon;
@@ -32,7 +33,7 @@ public partial class MainForm : HermesForm
     }
 
     public MainForm(LoginForm? parentLoginForm, string signedInUser)
-        : this(parentLoginForm, signedInUser, null, null, null)
+        : this(parentLoginForm, signedInUser, null, null, null, null)
     {
     }
 
@@ -40,8 +41,9 @@ public partial class MainForm : HermesForm
         LoginForm? parentLoginForm,
         HermesSession session,
         ISessionService? sessionService,
-        IHermesApi? api)
-        : this(parentLoginForm, session.DisplayName, session, sessionService, api)
+        IHermesApi? api,
+        IRealtimeClient? realtime)
+        : this(parentLoginForm, session.DisplayName, session, sessionService, api, realtime)
     {
     }
 
@@ -50,12 +52,14 @@ public partial class MainForm : HermesForm
         string signedInUser,
         HermesSession? session,
         ISessionService? sessionService,
-        IHermesApi? api)
+        IHermesApi? api,
+        IRealtimeClient? realtime)
     {
         loginForm = parentLoginForm;
         this.session = session;
         this.sessionService = sessionService;
         this.api = api;
+        this.realtime = realtime;
         currentUser = string.IsNullOrWhiteSpace(signedInUser) ? "demo@hermes.app" : signedInUser;
 
         InitializeComponent();
@@ -94,6 +98,18 @@ public partial class MainForm : HermesForm
         }
 
         await LoadServerDataAsync();
+        await ConnectRealtimeAsync();
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        if (realtime is not null)
+        {
+            realtime.DomainEventReceived -= RealtimeDomainEventReceived;
+            _ = realtime.DisposeAsync();
+        }
+
+        base.OnFormClosed(e);
     }
 
     public void SignOutToLogin()
@@ -310,6 +326,72 @@ public partial class MainForm : HermesForm
             $"Thành viên: {room.ParticipantCount}/{room.MaxParticipants}\n" +
             $"Người tham gia: {participants}\n\n" +
             "Chia sẻ mã phòng để mời bạn bè tham gia.");
+    }
+
+    private async Task ConnectRealtimeAsync()
+    {
+        if (realtime is null)
+        {
+            return;
+        }
+
+        realtime.DomainEventReceived += RealtimeDomainEventReceived;
+
+        try
+        {
+            await realtime.ConnectAsync(CancellationToken.None);
+        }
+        catch (HermesApiException)
+        {
+            // The HTTP flows still work while the socket is unavailable.
+        }
+        catch (HttpRequestException)
+        {
+            // The HTTP flows still work while the socket is unavailable.
+        }
+        catch (System.Net.WebSockets.WebSocketException)
+        {
+            // The HTTP flows still work while the socket is unavailable.
+        }
+    }
+
+    private async void RealtimeDomainEventReceived(object? sender, RealtimeDomainEvent domainEvent)
+    {
+        if (IsDisposed || !IsHandleCreated)
+        {
+            return;
+        }
+
+        try
+        {
+            await InvokeAsync(
+                async _ => await ApplyRealtimeEventAsync(domainEvent),
+                CancellationToken.None);
+        }
+        catch (InvalidOperationException)
+        {
+            // The form closed while the event was in flight.
+        }
+    }
+
+    private async Task ApplyRealtimeEventAsync(RealtimeDomainEvent domainEvent)
+    {
+        if (api is null || session is null)
+        {
+            return;
+        }
+
+        switch (domainEvent.Type)
+        {
+            case "chat.message.sent":
+                await chatsView.LoadAsync(api, session.UserId, CancellationToken.None);
+                break;
+            case "friendship.created":
+            case "friend.removed":
+            case "presence.updated":
+                await ReloadFriendsAsync();
+                break;
+        }
     }
 
     private async Task ReloadFriendsAsync()
