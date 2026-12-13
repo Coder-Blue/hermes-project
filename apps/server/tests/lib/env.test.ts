@@ -10,7 +10,43 @@ describe("server environment", () => {
       decisionWindowSeconds: 900,
       callRingTimeoutSeconds: 30,
       maxBodyBytes: 65536,
+      persistence: "memory",
     });
+  });
+
+  it("selects Firestore persistence explicitly", () => {
+    expect(
+      loadServerEnv({
+        NODE_ENV: "development",
+        FIREBASE_MODE: "emulator",
+        FIREBASE_PROJECT_ID: "demo-hermes",
+        GCLOUD_PROJECT: "demo-hermes",
+        FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",
+        FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080",
+        FIREBASE_DATABASE_EMULATOR_HOST: "127.0.0.1:9000",
+        PERSISTENCE: "firestore",
+      }).persistence,
+    ).toBe("firestore");
+  });
+
+  it("rejects an unknown persistence mode", () => {
+    expect(() => loadServerEnv({ PERSISTENCE: "sqlite" })).toThrow();
+  });
+
+  it("requires Firestore persistence when production Firebase is configured", () => {
+    const productionFirebase = {
+      NODE_ENV: "production",
+      ALLOW_DEV_AUTH: "false",
+      FIREBASE_MODE: "production",
+      FIREBASE_PROJECT_ID: "hermes-project-209b6",
+    };
+
+    expect(() => loadServerEnv(productionFirebase)).toThrow(
+      "PERSISTENCE=firestore is required when FIREBASE_MODE=production",
+    );
+    expect(loadServerEnv({ ...productionFirebase, PERSISTENCE: "firestore" }).persistence).toBe(
+      "firestore",
+    );
   });
 
   it("parses a valid port, decision window, and max body bytes", () => {

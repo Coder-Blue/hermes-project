@@ -8,11 +8,13 @@ import {
 
 export type { FirebaseEnvSource };
 
+export type FirebaseMode = "disabled" | "emulator" | "production";
+
 export function validateFirebaseEnv(
   source: FirebaseEnvSource,
   nodeEnv: string,
   allowDevAuth: boolean,
-): void {
+): FirebaseMode {
   const hasEmulatorHost = [
     source.FIREBASE_AUTH_EMULATOR_HOST,
     source.FIRESTORE_EMULATOR_HOST,
@@ -29,7 +31,7 @@ export function validateFirebaseEnv(
   }
 
   if (mode === "disabled") {
-    return;
+    return mode;
   }
 
   if (mode === "production") {
@@ -39,7 +41,7 @@ export function validateFirebaseEnv(
 
     v.parse(FirebaseProductionEnvSchema, source);
 
-    return;
+    return mode;
   }
 
   if (nodeEnv === "production") {
@@ -53,4 +55,6 @@ export function validateFirebaseEnv(
   }
 
   v.parse(FirebaseEmulatorEnvSchema, { ...source, GCLOUD_PROJECT: projectId });
+
+  return mode;
 }

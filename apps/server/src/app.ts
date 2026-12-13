@@ -30,6 +30,7 @@ import { createInMemoryReportRepository } from "./repositories/report-repository
 import { createInMemoryRoomRepository } from "./repositories/room-repository.js";
 import { createInMemorySparkRepository } from "./repositories/spark-repository.js";
 import { createInMemoryUserRepository } from "./repositories/user-repository.js";
+import { createFirebaseRuntimeFromEnv } from "./repositories/firebase/composition.js";
 import { createRealtimeRoutes } from "./routes/realtime.js";
 import { createV1Router } from "./routes/v1.js";
 import { createAuthService } from "./services/auth-service.js";
@@ -54,29 +55,69 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
       ? createLiveKitController(liveKitConfig)
       : null;
 
+  const clock = deps.clock ?? systemClock;
+
+  const firebaseRuntime =
+    env.persistence === "firestore"
+      ? createFirebaseRuntimeFromEnv(envSource, {
+          decisionWindowSeconds: env.decisionWindowSeconds,
+          clock,
+        })
+      : null;
+
   const tokenVerifier =
     deps.tokenVerifier !== undefined
       ? deps.tokenVerifier
-      : env.allowDevAuth
-        ? createDevTokenVerifier()
-        : null;
+      : (firebaseRuntime?.tokenVerifier ?? (env.allowDevAuth ? createDevTokenVerifier() : null));
 
-  const userRepository = deps.userRepository ?? createInMemoryUserRepository();
-  const profileRepository = deps.profileRepository ?? createInMemoryProfileRepository();
-  const queueRepository = deps.queueRepository ?? createInMemoryQueueRepository();
-  const sparkRepository = deps.sparkRepository ?? createInMemorySparkRepository();
-  const decisionRepository = deps.decisionRepository ?? createInMemoryDecisionRepository();
-  const friendshipRepository = deps.friendshipRepository ?? createInMemoryFriendshipRepository();
-  const blockRepository = deps.blockRepository ?? createInMemoryBlockRepository();
+  const userRepository =
+    deps.userRepository ?? firebaseRuntime?.repositories.users ?? createInMemoryUserRepository();
+
+  const profileRepository =
+    deps.profileRepository ??
+    firebaseRuntime?.repositories.profiles ??
+    createInMemoryProfileRepository();
+
+  const queueRepository =
+    deps.queueRepository ?? firebaseRuntime?.repositories.queue ?? createInMemoryQueueRepository();
+
+  const sparkRepository =
+    deps.sparkRepository ?? firebaseRuntime?.repositories.sparks ?? createInMemorySparkRepository();
+
+  const decisionRepository =
+    deps.decisionRepository ??
+    firebaseRuntime?.repositories.decisions ??
+    createInMemoryDecisionRepository();
+
+  const friendshipRepository =
+    deps.friendshipRepository ??
+    firebaseRuntime?.repositories.friendships ??
+    createInMemoryFriendshipRepository();
+
+  const blockRepository =
+    deps.blockRepository ?? firebaseRuntime?.repositories.blocks ?? createInMemoryBlockRepository();
 
   const conversationRepository =
-    deps.conversationRepository ?? createInMemoryConversationRepository();
+    deps.conversationRepository ??
+    firebaseRuntime?.repositories.conversations ??
+    createInMemoryConversationRepository();
 
-  const messageRepository = deps.messageRepository ?? createInMemoryMessageRepository();
-  const reportRepository = deps.reportRepository ?? createInMemoryReportRepository();
-  const roomRepository = deps.roomRepository ?? createInMemoryRoomRepository();
-  const callRepository = deps.callRepository ?? createInMemoryCallRepository();
-  const clock = deps.clock ?? systemClock;
+  const messageRepository =
+    deps.messageRepository ??
+    firebaseRuntime?.repositories.messages ??
+    createInMemoryMessageRepository();
+
+  const reportRepository =
+    deps.reportRepository ??
+    firebaseRuntime?.repositories.reports ??
+    createInMemoryReportRepository();
+
+  const roomRepository =
+    deps.roomRepository ?? firebaseRuntime?.repositories.rooms ?? createInMemoryRoomRepository();
+
+  const callRepository =
+    deps.callRepository ?? firebaseRuntime?.repositories.calls ?? createInMemoryCallRepository();
+
   const idGenerator = deps.idGenerator ?? (() => randomUUID());
   const idempotencyStore = deps.idempotencyStore ?? createIdempotencyStore({ clock });
   const rateLimiter = deps.rateLimiter ?? createInMemoryRateLimiter({ clock });
@@ -239,12 +280,18 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   });
 
   app.get("/ready", async (c) => {
+    const firebaseChecks =
+      firebaseRuntime === null
+        ? {}
+        : await firebaseRuntime.readinessProbe().catch(() => ({ firebase: false }));
+
     const customChecks =
       deps.readinessProbe === undefined
         ? {}
         : await deps.readinessProbe().catch(() => ({ readinessProbe: false }));
 
     const checks = {
+      ...firebaseChecks,
       ...customChecks,
       authVerifier: tokenVerifier !== null,
     };

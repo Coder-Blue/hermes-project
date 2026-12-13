@@ -31,6 +31,44 @@ export function createFirestoreBlockRepository<TDocRef, TQuery extends BlockFire
       });
     },
 
+    async blockedPeerIds(rawUserId: string, peerIds: readonly string[]): Promise<string[]> {
+      const userId = validateUserId(rawUserId);
+      const candidates = [...new Set(peerIds)].filter((peerId) => peerId !== userId);
+
+      if (candidates.length === 0) {
+        return [];
+      }
+
+      const candidateSet = new Set(candidates);
+
+      return withFirestoreBoundary(async () => {
+        const collection = db.collection(BLOCKS_COLLECTION);
+
+        const [outgoing, incoming] = await Promise.all([
+          collection.where("blocker_id", "==", userId).get(),
+          collection.where("blocked_id", "==", userId).get(),
+        ]);
+
+        const blocked = new Set<string>();
+
+        for (const doc of [...outgoing.docs, ...incoming.docs]) {
+          const decoded = decodeBlock(doc);
+
+          if (decoded === null) {
+            continue;
+          }
+
+          const peerId = decoded.blockerId === userId ? decoded.blockedId : decoded.blockerId;
+
+          if (candidateSet.has(peerId)) {
+            blocked.add(peerId);
+          }
+        }
+
+        return candidates.filter((peerId) => blocked.has(peerId));
+      });
+    },
+
     async listBlockedByUser(rawBlockerId: string): Promise<BlockRecord[]> {
       const blockerId = validateUserId(rawBlockerId);
 

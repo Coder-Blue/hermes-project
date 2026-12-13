@@ -120,5 +120,26 @@ export function runSocialRepositoriesContractTests(
       await expect(reports.findById("rep-1")).resolves.toMatchObject({ id: "rep-1" });
       await expect(reports.listByReporterId("u1")).resolves.toHaveLength(1);
     });
+
+    it("resolves blocked peers in both directions with one batch call", async () => {
+      const { blocks } = createRepositories();
+
+      await blocks.block({
+        blockerId: "u1",
+        blockedId: "u2",
+        createdAt: "2026-06-01T00:00:00.000Z",
+      });
+      await blocks.block({
+        blockerId: "u3",
+        blockedId: "u1",
+        createdAt: "2026-06-01T00:01:00.000Z",
+      });
+
+      await expect(blocks.blockedPeerIds("u1", ["u2", "u3", "u4", "u2"])).resolves.toEqual([
+        "u2",
+        "u3",
+      ]);
+      await expect(blocks.blockedPeerIds("u4", ["u1", "u2"])).resolves.toEqual([]);
+    });
   });
 }

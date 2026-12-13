@@ -8,6 +8,7 @@ import type {
   FriendshipRecord,
   MessageCursor,
   MessageRecord,
+  ProfilePatch,
   QueueEntry,
   ReportRecord,
   RoomLeaveReason,
@@ -31,6 +32,7 @@ export type ProfileRepository = {
   findByUserId(userId: string): Promise<UserProfile | null>;
   findByUserIds(userIds: readonly string[]): Promise<UserProfile[]>;
   save(profile: UserProfile): Promise<void>;
+  applyPatch(userId: string, patch: ProfilePatch, nowIso: string): Promise<UserProfile>;
 };
 
 export type QueueListOptions = {
@@ -97,6 +99,7 @@ export type BlockCreateResult = {
 
 export type BlockRepository = {
   isBlocked(userA: string, userB: string): Promise<boolean>;
+  blockedPeerIds(userId: string, peerIds: readonly string[]): Promise<string[]>;
   listBlockedByUser(blockerId: string): Promise<BlockRecord[]>;
   block(record: BlockRecord): Promise<BlockCreateResult>;
   unblock(blockerId: string, blockedId: string): Promise<boolean>;

@@ -1,4 +1,9 @@
-import type { UserProfile } from "../domain/profile.js";
+import {
+  type ProfilePatch,
+  type UserProfile,
+  applyProfilePatch,
+  createDefaultProfile,
+} from "../domain/profile.js";
 import type { ProfileRepository } from "../types/repositories.js";
 
 export type { ProfileRepository };
@@ -51,6 +56,14 @@ export function createInMemoryProfileRepository(
 
     async save(profile: UserProfile): Promise<void> {
       store.set(profile.userId, cloneProfile(profile));
+    },
+
+    async applyPatch(userId: string, patch: ProfilePatch, nowIso: string): Promise<UserProfile> {
+      const existing = store.get(userId) ?? createDefaultProfile(userId, nowIso);
+      const updated = applyProfilePatch(existing, patch, nowIso);
+      store.set(userId, cloneProfile(updated));
+
+      return cloneProfile(updated);
     },
   };
 }
