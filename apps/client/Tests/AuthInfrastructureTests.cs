@@ -155,4 +155,34 @@ public sealed class AuthInfrastructureTests
         Assert.Equal("Email hoặc mật khẩu không đúng.", exception.Message);
         Assert.Equal(400, exception.StatusCode);
     }
+
+    [Fact]
+    public async Task FirebaseRefreshUsesTheWebApiKey()
+    {
+        var handler = new StubHttpMessageHandler(
+            (_, _) => Task.FromResult(
+                StubHttpMessageHandler.Json(
+                    System.Net.HttpStatusCode.OK,
+                    """
+                    {
+                      "id_token": "new-id-token",
+                      "refresh_token": "new-refresh-token",
+                      "expires_in": "3600",
+                      "user_id": "firebase-uid"
+                    }
+                    """)));
+        var gateway = new FirebaseAuthGateway(
+            new StubHttpClientFactory(new HttpClient(handler)),
+            "web-api-key");
+
+        AuthCredential credential = await gateway.RefreshAsync(
+            "old-refresh-token",
+            CancellationToken.None);
+
+        Assert.Equal("new-id-token", credential.IdToken);
+        Assert.Contains(
+            "https://securetoken.googleapis.com/v1/token?key=web-api-key",
+            handler.Requests[0].RequestUri?.ToString(),
+            StringComparison.Ordinal);
+    }
 }

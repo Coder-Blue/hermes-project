@@ -116,8 +116,8 @@ Users download from the repository Releases page. Each release has two assets:
   under `%LOCALAPPDATA%\Programs\Hermes` without administrator rights, creates
   a Start Menu shortcut, offers an optional desktop shortcut, and adds an
   uninstaller under Settings, Apps, Installed apps, Hermes. The
-  run-after-install checkbox launches `client.exe`. The installer UI is
-  English; the product UI stays Vietnamese.
+  run-after-install checkbox launches `client.exe`. The installer messages and
+  the product UI are Vietnamese.
 
 The portable zip contains:
 

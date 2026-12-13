@@ -36,7 +36,6 @@ public partial class RegisterForm : HermesForm
     private readonly ISessionService? sessionService;
 
     private Bitmap? mailIcon;
-    private Bitmap? phoneIcon;
     private Bitmap? userIcon;
     private Bitmap? lockIcon;
     private Bitmap? eyeIcon;
@@ -166,7 +165,6 @@ public partial class RegisterForm : HermesForm
     private void LoadSvgIcons()
     {
         mailIcon = SvgIconHelper.LoadIcon("mail.svg", 24, AppPalette.TextMuted);
-        phoneIcon = SvgIconHelper.LoadIcon("phone.svg", 24, AppPalette.TextMuted);
         userIcon = SvgIconHelper.LoadIcon("user.svg", 24, AppPalette.TextMuted);
         lockIcon = SvgIconHelper.LoadIcon("lock.svg", 24, AppPalette.TextMuted);
         eyeIcon = SvgIconHelper.LoadIcon("eye.svg", 24, AppPalette.TextMuted);
@@ -175,7 +173,6 @@ public partial class RegisterForm : HermesForm
         userPlusIcon = SvgIconHelper.LoadIcon("user-plus.svg", 24, AppPalette.TextInverse);
 
         txtEmail.LeadingIcon = mailIcon;
-        txtPhone.LeadingIcon = phoneIcon;
         txtUsername.LeadingIcon = userIcon;
         txtPassword.LeadingIcon = lockIcon;
         txtPassword.TrailingIcon = eyeIcon;
@@ -276,6 +273,7 @@ public partial class RegisterForm : HermesForm
                 txtPassword.Text,
                 birthDate.ToString("yyyy-MM-dd"),
                 txtUsername.Text.Trim(),
+                MapGender(cmbGender.SelectedItem?.ToString()),
                 CancellationToken.None);
 
             if (result.Session is null)
@@ -306,6 +304,15 @@ public partial class RegisterForm : HermesForm
         }
     }
 
+    private static string? MapGender(string? label) =>
+        label switch
+        {
+            "Nam" => "man",
+            "Nữ" => "woman",
+            "Khác" => "other",
+            _ => null,
+        };
+
     private bool TryValidateInputs(
         out string errorMessage,
         out Control? invalidControl,
@@ -325,13 +332,6 @@ public partial class RegisterForm : HermesForm
         {
             errorMessage = "Vui lòng chọn giới tính.";
             invalidControl = cmbGender;
-            return false;
-        }
-
-        if (!InputValidation.IsValidPhoneNumber(txtPhone.Text))
-        {
-            errorMessage = "Vui lòng nhập số điện thoại hợp lệ (từ 7 đến 15 chữ số).";
-            invalidControl = txtPhone;
             return false;
         }
 
@@ -422,7 +422,6 @@ public partial class RegisterForm : HermesForm
 
         // Detach icons from controls before disposing bitmaps because MaterialSkin.2 keeps ThemeChanged listeners.
         txtEmail.LeadingIcon = null;
-        txtPhone.LeadingIcon = null;
         txtUsername.LeadingIcon = null;
         txtPassword.LeadingIcon = null;
         txtPassword.TrailingIcon = null;
@@ -430,7 +429,6 @@ public partial class RegisterForm : HermesForm
         btnCreateAccount.Icon = null;
 
         mailIcon?.Dispose();
-        phoneIcon?.Dispose();
         userIcon?.Dispose();
         lockIcon?.Dispose();
         eyeIcon?.Dispose();

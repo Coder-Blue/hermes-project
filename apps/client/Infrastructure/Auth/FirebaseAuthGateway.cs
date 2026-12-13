@@ -31,7 +31,7 @@ public sealed class FirebaseAuthGateway(
     {
         using var request = new HttpRequestMessage(
             HttpMethod.Post,
-            "https://securetoken.googleapis.com/v1/token")
+            $"https://securetoken.googleapis.com/v1/token?key={Uri.EscapeDataString(apiKey)}")
         {
             Content = new FormUrlEncodedContent(
             [

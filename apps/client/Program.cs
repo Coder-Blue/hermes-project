@@ -21,7 +21,10 @@ internal static class Program
             using HermesClientComposition composition = HermesClientComposition.Create(options);
 
             System.Windows.Forms.Application.Run(
-                new LoginForm(composition.SessionService, composition.Api));
+                new LoginForm(
+                    composition.SessionService,
+                    composition.Api,
+                    composition.Realtime));
         }
         catch (HermesConfigurationException error)
         {

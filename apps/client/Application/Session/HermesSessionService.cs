@@ -26,12 +26,32 @@ public sealed class HermesSessionService(
         string password,
         string birthDate,
         string displayName,
+        string? gender,
         CancellationToken cancellationToken)
     {
         AuthCredential credential = await authGateway.SignUpAsync(email, password, cancellationToken);
         tokenStore.Set(credential);
 
-        return await CompleteAgeVerificationAsync(birthDate, displayName, cancellationToken);
+        AuthResult result = await CompleteAgeVerificationAsync(
+            birthDate,
+            displayName,
+            cancellationToken);
+
+        if (result.Session is not null && !string.IsNullOrWhiteSpace(gender))
+        {
+            await api.PatchProfileAsync(
+                new PatchProfileRequest(
+                    Bio: null,
+                    AvatarUrl: null,
+                    Gender: gender,
+                    Languages: null,
+                    Interests: null,
+                    Smoking: null,
+                    DateMode: null),
+                cancellationToken);
+        }
+
+        return result;
     }
 
     public async Task<AuthResult> CompleteAgeVerificationAsync(

@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:emulator": "pnpm --dir ../.. exec firebase emulators:exec --project demo-hermes --only auth,firestore,database \"pnpm --dir apps/server exec vitest run --config vitest.emulator.config.ts\"",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "smoke": "tsx scripts/smoke.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

@@ -19,6 +19,7 @@ public partial class MainForm : HermesForm
     private readonly HermesSession? session;
     private readonly ISessionService? sessionService;
     private readonly IHermesApi? api;
+    private readonly IRealtimeClient? realtime;
 
     private Bitmap? menuUserIcon;
     private Bitmap? menuSettingsIcon;
@@ -32,7 +33,7 @@ public partial class MainForm : HermesForm
     }
 
     public MainForm(LoginForm? parentLoginForm, string signedInUser)
-        : this(parentLoginForm, signedInUser, null, null, null)
+        : this(parentLoginForm, signedInUser, null, null, null, null)
     {
     }
 
@@ -40,8 +41,9 @@ public partial class MainForm : HermesForm
         LoginForm? parentLoginForm,
         HermesSession session,
         ISessionService? sessionService,
-        IHermesApi? api)
-        : this(parentLoginForm, session.DisplayName, session, sessionService, api)
+        IHermesApi? api,
+        IRealtimeClient? realtime)
+        : this(parentLoginForm, session.DisplayName, session, sessionService, api, realtime)
     {
     }
 
@@ -50,12 +52,14 @@ public partial class MainForm : HermesForm
         string signedInUser,
         HermesSession? session,
         ISessionService? sessionService,
-        IHermesApi? api)
+        IHermesApi? api,
+        IRealtimeClient? realtime)
     {
         loginForm = parentLoginForm;
         this.session = session;
         this.sessionService = sessionService;
         this.api = api;
+        this.realtime = realtime;
         currentUser = string.IsNullOrWhiteSpace(signedInUser) ? "demo@hermes.app" : signedInUser;
 
         InitializeComponent();
@@ -66,6 +70,8 @@ public partial class MainForm : HermesForm
 
         if (this.api is not null && this.session is not null)
         {
+            friendsView.ClearServerData();
+            chatsView.ClearServerData();
             roomsView.JoinRequested += roomsView_JoinRequested;
         }
 
@@ -94,6 +100,18 @@ public partial class MainForm : HermesForm
         }
 
         await LoadServerDataAsync();
+        await ConnectRealtimeAsync();
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        if (realtime is not null)
+        {
+            realtime.DomainEventReceived -= RealtimeDomainEventReceived;
+            _ = realtime.DisconnectAsync(CancellationToken.None);
+        }
+
+        base.OnFormClosed(e);
     }
 
     public void SignOutToLogin()
@@ -232,7 +250,7 @@ public partial class MainForm : HermesForm
                     ShowRoom(created.Room);
                     break;
                 case RoomsMatchMode.Date:
-                    await EnableDateModeAsync();
+                    await EnableDateModeAsync(request.DatePreference);
                     await OpenSparkAsync(dateMode: true);
                     break;
                 default:
@@ -253,12 +271,28 @@ public partial class MainForm : HermesForm
         }
     }
 
-    private async Task EnableDateModeAsync()
+    private async Task EnableDateModeAsync(string? datePreference)
     {
         if (api is null)
         {
             return;
         }
+
+        IReadOnlyList<string> genders = datePreference switch
+        {
+            "Nam" => ["man"],
+            "Nữ" => ["woman"],
+            "Hũ Diên" => ["non_binary", "other"],
+            _ => [],
+        };
+        DatePreferencesPatch? preferences = genders.Count == 0
+            ? null
+            : new DatePreferencesPatch(
+                AgeRange: null,
+                Genders: genders,
+                Languages: null,
+                Interests: null,
+                Smoking: null);
 
         await api.PatchProfileAsync(
             new PatchProfileRequest(
@@ -270,8 +304,8 @@ public partial class MainForm : HermesForm
                 Smoking: null,
                 DateMode: new DateModePatch(
                     Enabled: true,
-                    MatchableFields: ["interests", "languages"],
-                    Preferences: null)),
+                    MatchableFields: genders.Count == 0 ? [] : ["gender"],
+                    Preferences: preferences)),
             CancellationToken.None);
     }
 

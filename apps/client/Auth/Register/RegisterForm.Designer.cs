@@ -23,7 +23,7 @@ partial class RegisterForm
     private Label lblSubtitle;
     private AppTextBox txtEmail;
     private RoundedSelect cmbGender;
-    private AppTextBox txtPhone;
+
     private AppTextBox txtUsername;
     private AppTextBox txtPassword;
     private FlowLayoutPanel flpDobHeader;
@@ -65,7 +65,7 @@ partial class RegisterForm
         lblSubtitle = new Label();
         txtEmail = new AppTextBox();
         cmbGender = new RoundedSelect();
-        txtPhone = new AppTextBox();
+
         txtUsername = new AppTextBox();
         txtPassword = new AppTextBox();
         flpDobHeader = new FlowLayoutPanel();
@@ -131,21 +131,19 @@ partial class RegisterForm
         pnlRegisterCard.Controls.Add(lblSubtitle, 0, 1);
         pnlRegisterCard.Controls.Add(txtEmail, 0, 2);
         pnlRegisterCard.Controls.Add(cmbGender, 0, 3);
-        pnlRegisterCard.Controls.Add(txtPhone, 0, 4);
-        pnlRegisterCard.Controls.Add(txtUsername, 0, 5);
-        pnlRegisterCard.Controls.Add(txtPassword, 0, 6);
-        pnlRegisterCard.Controls.Add(flpDobHeader, 0, 7);
-        pnlRegisterCard.Controls.Add(tblDob, 0, 8);
-        pnlRegisterCard.Controls.Add(lnkTermsNotice, 0, 9);
-        pnlRegisterCard.Controls.Add(lblError, 0, 10);
-        pnlRegisterCard.Controls.Add(btnCreateAccount, 0, 11);
-        pnlRegisterCard.Controls.Add(flpSignIn, 0, 12);
+        pnlRegisterCard.Controls.Add(txtUsername, 0, 4);
+        pnlRegisterCard.Controls.Add(txtPassword, 0, 5);
+        pnlRegisterCard.Controls.Add(flpDobHeader, 0, 6);
+        pnlRegisterCard.Controls.Add(tblDob, 0, 7);
+        pnlRegisterCard.Controls.Add(lnkTermsNotice, 0, 8);
+        pnlRegisterCard.Controls.Add(lblError, 0, 9);
+        pnlRegisterCard.Controls.Add(btnCreateAccount, 0, 10);
+        pnlRegisterCard.Controls.Add(flpSignIn, 0, 11);
         pnlRegisterCard.Location = new Point(68, 24);
         pnlRegisterCard.Margin = new Padding(0);
         pnlRegisterCard.Name = "pnlRegisterCard";
         pnlRegisterCard.Padding = new Padding(28);
-        pnlRegisterCard.RowCount = 13;
-        pnlRegisterCard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        pnlRegisterCard.RowCount = 12;
         pnlRegisterCard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         pnlRegisterCard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         pnlRegisterCard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -202,17 +200,6 @@ partial class RegisterForm
         cmbGender.StartIndex = -1;
         cmbGender.TabIndex = 3;
         cmbGender.SelectedIndexChanged += InputControl_Changed;
-
-        // txtPhone
-        txtPhone.AccessibleName = "Số điện thoại";
-        txtPhone.Dock = DockStyle.Fill;
-        txtPhone.Font = AppTypeface.Create(10.5F, FontStyle.Regular);
-        txtPhone.Hint = "Số điện thoại *";
-        txtPhone.Margin = new Padding(0, 0, 0, 12);
-        txtPhone.Name = "txtPhone";
-        txtPhone.Size = new Size(380, 48);
-        txtPhone.TabIndex = 4;
-        txtPhone.TextChanged += InputControl_Changed;
 
         // txtUsername
         txtUsername.AccessibleName = "Tên đăng nhập";

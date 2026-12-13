@@ -200,7 +200,9 @@ public partial class ChatsView : UserControl
         tblMessageInput.SizeChanged += Composer_SizeChanged;
         LayoutComposerInput();
         btnAttach.BackColor = QuickBtnBgColor;
+        btnAttach.Enabled = false;
         btnVoice.BackColor = isRecordingVoice ? Color.FromArgb(254, 226, 226) : QuickBtnBgColor;
+        btnVoice.Enabled = false;
         btnEmoji.BackColor = QuickBtnBgColor;
         btnSend.BackColor = QuickBtnBgColor;
 
@@ -327,8 +329,8 @@ public partial class ChatsView : UserControl
     {
         tipChats.SetToolTip(btnVideoCall, "Gọi video");
         tipChats.SetToolTip(btnChatInfo, "Thông tin đoạn chat");
-        tipChats.SetToolTip(btnAttach, "Đính kèm tệp và hình ảnh");
-        tipChats.SetToolTip(btnVoice, "Gửi tin nhắn thoại");
+        tipChats.SetToolTip(btnAttach, "Đính kèm tệp đang phát triển");
+        tipChats.SetToolTip(btnVoice, "Tin nhắn thoại đang phát triển");
         tipChats.SetToolTip(btnEmoji, "Biểu tượng cảm xúc");
         tipChats.SetToolTip(btnSend, "Gửi");
     }

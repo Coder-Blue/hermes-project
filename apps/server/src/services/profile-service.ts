@@ -1,10 +1,5 @@
 import type { AuthPrincipal } from "../domain/auth.js";
-import {
-  type ProfilePatch,
-  applyProfilePatch,
-  createDefaultProfile,
-  isValidAgeRange,
-} from "../domain/profile.js";
+import { type ProfilePatch, isValidAgeRange } from "../domain/profile.js";
 import { resolveEligibleUser } from "./eligibility.js";
 import type {
   ProfileFailureReason,
@@ -30,9 +25,7 @@ export function createProfileService(deps: ProfileServiceDependencies): ProfileS
         return { ok: true, profile: existing };
       }
 
-      const profile = createDefaultProfile(principal.uid, deps.clock().toISOString());
-
-      await deps.profiles.save(profile);
+      const profile = await deps.profiles.applyPatch(principal.uid, {}, deps.clock().toISOString());
 
       return { ok: true, profile };
     },
@@ -50,15 +43,11 @@ export function createProfileService(deps: ProfileServiceDependencies): ProfileS
         return { ok: false, reason: "INVALID_AGE_RANGE" };
       }
 
-      const nowIso = deps.clock().toISOString();
-
-      const base =
-        (await deps.profiles.findByUserId(principal.uid)) ??
-        createDefaultProfile(principal.uid, nowIso);
-
-      const updated = applyProfilePatch(base, patch, nowIso);
-
-      await deps.profiles.save(updated);
+      const updated = await deps.profiles.applyPatch(
+        principal.uid,
+        patch,
+        deps.clock().toISOString(),
+      );
 
       return { ok: true, profile: updated };
     },

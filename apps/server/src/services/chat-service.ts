@@ -100,10 +100,6 @@ export function createChatService(deps: ChatServiceDependencies): ChatService {
           continue;
         }
 
-        if (await deps.blocks.isBlocked(uid, partnerId)) {
-          continue;
-        }
-
         accessible.push({ conversation, partnerId });
       }
 
@@ -112,6 +108,16 @@ export function createChatService(deps: ChatServiceDependencies): ChatService {
       }
 
       const partnerIds = accessible.map((item) => item.partnerId);
+
+      const blockedPeerIds = new Set(
+        await deps.blocks.blockedPeerIds(uid, [...new Set(partnerIds)]),
+      );
+
+      const visible = accessible.filter((item) => !blockedPeerIds.has(item.partnerId));
+
+      if (visible.length === 0) {
+        return { ok: true, conversations: [] };
+      }
 
       const [loadedUsers, loadedProfiles] = await Promise.all([
         deps.users.findByIds(partnerIds),
@@ -123,7 +129,7 @@ export function createChatService(deps: ChatServiceDependencies): ChatService {
 
       const summaries: ConversationSummary[] = [];
 
-      for (const item of accessible) {
+      for (const item of visible) {
         const partner = usersById.get(item.partnerId);
 
         if (partner === undefined || partner.isSuspended) {

@@ -4,6 +4,7 @@ using client.Application.Session;
 using client.Infrastructure.Auth;
 using client.Infrastructure.Configuration;
 using client.Infrastructure.Http;
+using client.Infrastructure.Realtime;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace client.Infrastructure.Composition;
@@ -20,6 +21,8 @@ public sealed class HermesClientComposition : IDisposable
     public ISessionService SessionService => provider.GetRequiredService<ISessionService>();
 
     public IHermesApi Api => provider.GetRequiredService<IHermesApi>();
+
+    public IRealtimeClient Realtime => provider.GetRequiredService<IRealtimeClient>();
 
     public static HermesClientComposition Create(HermesClientOptions options)
     {
@@ -69,6 +72,7 @@ public sealed class HermesClientComposition : IDisposable
         services.AddSingleton<IHermesApi>(
             serviceProvider => serviceProvider.GetRequiredService<HermesApiClient>());
         services.AddSingleton<ISessionService, HermesSessionService>();
+        services.AddSingleton<IRealtimeClient, HermesRealtimeClient>();
 
         return new HermesClientComposition(services.BuildServiceProvider());
     }

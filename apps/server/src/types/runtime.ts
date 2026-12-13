@@ -13,6 +13,8 @@ export type AppError = Error & {
   details: ValidationIssue[] | undefined;
 };
 
+export type PersistenceMode = "memory" | "firestore";
+
 export type FirebaseEnvSource = {
   FIREBASE_MODE?: string | undefined;
   FIREBASE_PROJECT_ID?: string | undefined;
@@ -33,6 +35,7 @@ export type EnvSource = FirebaseEnvSource & {
   DECISION_WINDOW_SECONDS?: string | undefined;
   CALL_RING_TIMEOUT_SECONDS?: string | undefined;
   MAX_BODY_BYTES?: string | undefined;
+  PERSISTENCE?: string | undefined;
 };
 
 export type ServerEnv = {
@@ -42,6 +45,7 @@ export type ServerEnv = {
   decisionWindowSeconds: number;
   callRingTimeoutSeconds: number;
   maxBodyBytes: number;
+  persistence: PersistenceMode;
 };
 
 export type IdempotencyScalar = string | number | boolean | null;
@@ -106,6 +110,13 @@ export type RateLimiter = {
 };
 
 export type ReadinessProbe = () => Promise<Record<string, boolean>>;
+
+export type MetricsRegistry = {
+  record(method: string, route: string, status: number, durationMs: number): void;
+  render(): string;
+  size(): number;
+  reset(): void;
+};
 
 export type ErrorResponseBody = {
   error: {

@@ -14,10 +14,19 @@ export { DEFAULT_CALL_RING_TIMEOUT_SECONDS, DEFAULT_DECISION_WINDOW_SECONDS };
 export function loadServerEnv(source: EnvSource): ServerEnv {
   const parsed = v.parse(ServerEnvSchema, source);
   const allowDevAuth = parsed.ALLOW_DEV_AUTH ?? false;
-  validateFirebaseEnv(source, parsed.NODE_ENV, allowDevAuth);
+  const firebaseMode = validateFirebaseEnv(source, parsed.NODE_ENV, allowDevAuth);
+  const persistence = parsed.PERSISTENCE ?? "memory";
 
   if (allowDevAuth && parsed.NODE_ENV === "production") {
     throw new Error("ALLOW_DEV_AUTH is not permitted when NODE_ENV is production");
+  }
+
+  if (firebaseMode === "production" && persistence !== "firestore") {
+    throw new Error("PERSISTENCE=firestore is required when FIREBASE_MODE=production");
+  }
+
+  if (persistence === "firestore" && firebaseMode === "disabled") {
+    throw new Error("PERSISTENCE=firestore requires FIREBASE_MODE=emulator or production");
   }
 
   return {
@@ -27,5 +36,6 @@ export function loadServerEnv(source: EnvSource): ServerEnv {
     decisionWindowSeconds: parsed.DECISION_WINDOW_SECONDS ?? DEFAULT_DECISION_WINDOW_SECONDS,
     callRingTimeoutSeconds: parsed.CALL_RING_TIMEOUT_SECONDS ?? DEFAULT_CALL_RING_TIMEOUT_SECONDS,
     maxBodyBytes: parsed.MAX_BODY_BYTES ?? DEFAULT_MAX_BODY_BYTES,
+    persistence,
   };
 }

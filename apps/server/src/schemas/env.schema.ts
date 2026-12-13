@@ -52,4 +52,5 @@ export const ServerEnvSchema = v.object({
       v.maxValue(1048576),
     ),
   ),
+  PERSISTENCE: v.optional(v.picklist(["memory", "firestore"])),
 });

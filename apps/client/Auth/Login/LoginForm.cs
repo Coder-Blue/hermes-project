@@ -16,6 +16,7 @@ public partial class LoginForm : HermesForm
 {
     private readonly ISessionService? sessionService;
     private readonly IHermesApi? api;
+    private readonly IRealtimeClient? realtime;
 
     private Bitmap? mailIcon;
     private Bitmap? lockIcon;
@@ -27,14 +28,18 @@ public partial class LoginForm : HermesForm
     private bool resourcesDisposed;
 
     public LoginForm()
-        : this(null, null)
+        : this(null, null, null)
     {
     }
 
-    public LoginForm(ISessionService? sessionService, IHermesApi? api)
+    public LoginForm(
+        ISessionService? sessionService,
+        IHermesApi? api,
+        IRealtimeClient? realtime = null)
     {
         this.sessionService = sessionService;
         this.api = api;
+        this.realtime = realtime;
 
         InitializeComponent();
         ApplyMaterialTheme(isDateMode: false);
@@ -67,7 +72,7 @@ public partial class LoginForm : HermesForm
 
     public MainForm OpenMainForm(HermesSession session)
     {
-        return ShowMainForm(new MainForm(this, session, sessionService, api));
+        return ShowMainForm(new MainForm(this, session, sessionService, api, realtime));
     }
 
     private MainForm ShowMainForm(MainForm mainForm)
