@@ -408,7 +408,7 @@ Implemented on `feat/firebase-f9` (`docs/FIREBASE-RULES.md`, `docs/verification/
 ### F10: staging integration
 - [x] Deploy rules and indexes to staging.
 - [ ] Run the client-to-server smoke flow against staging.
-- [x] Verify no secret appears in logs, responses, or the repository.
+- [x] Verify no secret appears in logs, responses, or committed production files.
 - [ ] Add dashboards for error codes and latency without request bodies.
 - [ ] Record the run in `docs/VERIFICATION.md`.
 

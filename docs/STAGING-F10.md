@@ -40,15 +40,16 @@ Configure staging dashboards and alerts over these log fields:
 1. **Route latency (`p50`, `p95`, `p99`)**: group `http.request.completed` by
    `(method, path)` over `durationMs`; alert when `p95 > 1000` ms for 5 minutes.
 2. **Error code breakdown**: count `http.request.rejected` grouped by
-   `(code, status)`; alert on spikes in `503` (`AUTH_UNAVAILABLE`,
+   `(code, status)`; alert on spikes in `503` (`AUTH_NOT_CONFIGURED`,
    `PERSISTENCE_UNAVAILABLE`, `LIVEKIT_UNAVAILABLE`, `SFU_NOT_CONFIGURED`) or
    `429` (`RATE_LIMIT_EXCEEDED`).
-3. **Unhandled 5xx rate**: count `http.request.failed` and `status >= 500`;
-   alert on any non-zero sustained rate.
+3. **Unhandled 5xx rate**: count `http.request.failed` events; each one is a
+   `500` with no `status` field in the payload. Alert on any sustained rate.
 
 ## 4. Live staging smoke checklist
 
-1. Verify `GET /health` and reject unauthenticated `/api/v1/auth/session` (401).
+1. Verify `GET /health` and `GET /ready` (200 with boolean checks) and reject
+   unauthenticated `/api/v1/auth/session` (401).
 2. Sign in two staging accounts, complete 18+ age gate, confirm `birthDate` is
    absent from responses and logs.
 3. Join queue, match, end Spark, submit mutual `accept`, send chat message,
