@@ -19,17 +19,16 @@ the implementation.
   has 143 xUnit tests under `apps/client/Tests`; `dotnet format` and a
   warnings-as-errors build gate it.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
-  file and emoji checks, lint workflows, server/emulator CI tests, the Windows
-  release pipeline, and the server image pipeline.
+  file and emoji checks, lint workflows, server/emulator CI tests, and the
+  Windows release pipeline.
 - Agent documentation, Graphify wiring, and the shared skill set are installed.
 
 F1 provides emulators. F2 Auth, F3 Firestore user/profile, F4 Realtime Database
 queue/presence, F5-F8 Firestore and LiveKit adapters, and F9 security rules are
 implemented; see `docs/FIREBASE-CHAT.md`, `docs/FIREBASE-SESSIONS.md`, and
 `docs/FIREBASE-RULES.md`. `PERSISTENCE=firestore` completes the composition.
-`GET /metrics`, `pnpm --dir apps/server smoke`, and the optional
-Prometheus/Grafana overlay cover the F10 observability work; the live staging
-token run remains a deployment input.
+`GET /metrics` and `pnpm --dir apps/server smoke` cover the local F10
+observability work; the live staging token run is blocked on hosting.
 
 M3 queue/matching, M4 social rules, M5 chat, M6 room lifecycle, and M8 direct
 calls/SFU boundary are implemented in memory behind their ports. F8 adds
@@ -179,8 +178,6 @@ apps/
         WinFormsCollection.cs
       *Tests.cs
   server/
-    Dockerfile
-    .dockerignore
     src/
       app.ts, dev.ts, index.ts
       context/       app-context.ts
@@ -201,13 +198,9 @@ apps/
     .env.example, .env.emulator.example
 .firebaserc, firebase.json, firestore.rules
 firestore.indexes.json, database.rules.json
-compose.yaml                  server and Caddy VPS stack
-compose.observability.yaml    optional Prometheus and Grafana overlay
-deploy/
-  Caddyfile, hermes-server.service, prometheus.yml, grafana/
 .github/workflows/
   ts-lint.yml, csharp-lint.yml, vitest.yml, firebase-emulator-tests.yml,
-  client-build.yml, server-image.yml
+  client-build.yml
 docs/
   adr/
     0001-initial-stack.md

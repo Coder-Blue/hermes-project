@@ -12,7 +12,6 @@ the Firebase emulator gate, and two release pipelines.
 | `.github/workflows/vitest.yml`                  | `ubuntu-latest`  | `Vitest Server Tests`   | `pnpm --dir apps/server test:coverage`, `pnpm typecheck`, `pnpm --dir apps/server build`   |
 | `.github/workflows/firebase-emulator-tests.yml` | `ubuntu-latest`  | `Firebase Emulator Tests` | `pnpm --dir apps/server test:emulator`                                                  |
 | `.github/workflows/client-build.yml`            | `windows-latest` | `Client Release`        | client tests, format, build, single-file publish, zip, Inno Setup installer, GitHub Release |
-| `.github/workflows/server-image.yml`            | `ubuntu-latest`  | `Server Image`          | Docker build and GHCR push for `v*` tags and manual dispatch                               |
 
 All workflows run on every pull request where they apply, every push to `main`,
 and manual dispatch. The release workflows run on `v*` tags. The `environment`
@@ -28,8 +27,7 @@ separate means the unit and request suite does not pay the emulator startup cost
 `HERMES_AUTH_MODE`, and `HERMES_FIREBASE_API_KEY`; the Firebase web API key is
 public client configuration, not a server secret. It builds a per-user Inno
 Setup installer and a portable zip, so the tag `v1.0.0` produces both assets on
-the GitHub Release. `server-image.yml` pushes
-`ghcr.io/<owner>/<repo>/server`; the VPS pulls that image.
+the GitHub Release.
 
 ## Local gates
 
@@ -109,12 +107,9 @@ The reviewer must be a different agent instance from the author. The reviewer:
 
 ## Deployment
 
-The server targets a VPS with Docker Compose and Caddy TLS. The release image is
-published to GHCR by `server-image.yml`; the VPS runs `docker compose pull` and
-`docker compose up -d`. Production requires `PERSISTENCE=firestore`,
-`FIREBASE_MODE=production`, Firebase Admin credentials, and LiveKit credentials
-from the host secret store. `ALLOW_DEV_AUTH` is forbidden in production.
-
-The complete runbook is [docs/DEPLOY.md](docs/DEPLOY.md); the Windows release
-runbook is [docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md). Deployment stays
-separate from lint workflows.
+VPS deployment is deferred. The optional server image and systemd assets are
+kept in an open pull request until hosting is chosen. Production will require
+`PERSISTENCE=firestore`, `FIREBASE_MODE=production`, Firebase Admin credentials,
+and LiveKit credentials from the host secret store. `ALLOW_DEV_AUTH` is
+forbidden in production. The Windows release runbook is
+[docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md).

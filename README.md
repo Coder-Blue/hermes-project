@@ -53,7 +53,7 @@ one-to-one chat, and call-back loop.
 | Validation         | Valibot at every server boundary                                       |
 | Client HTTP        | `HttpClient` and `System.Text.Json` source generation                  |
 | Backend tests      | Vitest                                                                 |
-| Client tests       | xUnit when the first test project lands                                |
+| Client tests       | xUnit under `apps/client/Tests`                                        |
 | TypeScript tooling | oxlint, oxfmt, vendored anti-slop rules                                |
 | C# tooling         | `dotnet format`, analyzers, warnings as errors                         |
 | Git hooks          | Lefthook                                                               |
@@ -75,9 +75,10 @@ apps/
     Core/                 theme, icons, and pure validation
     Main/                 shell and rooms, chats, friends views
     Tests/                xUnit project and STA test helpers
-  server/                 Hono 5 HTTP API baseline
-    src/app.ts            app factory, middleware, and health route
-    src/routes/           v1 router and auth session probe
+  server/                 Hono 5 API with the M1-M9 slices
+    src/app.ts            app factory, middleware, health, ready, and metrics
+    src/routes/           auth, profile, spark, friends, chat, rooms, calls, reports, realtime
+    src/repositories/     ports and in-memory/Firebase adapters
     src/middleware/       request id, error, auth, and Valibot parsing
 docs/
   DEVELOPMENT.md          local setup, commands, graphify, skills
@@ -168,12 +169,11 @@ pipelines:
 - `.github/workflows/firebase-emulator-tests.yml`
 - `.github/workflows/client-build.yml` (tag `v*` builds the portable zip and
   Windows installer, then publishes a GitHub Release)
-- `.github/workflows/server-image.yml` (tag `v*` publishes the server image to
-  GHCR)
 
 All workflows publish their status through named GitHub environments, so the
 results also appear in the repository Deployments section. Release tags look
-like `v1.0.0`. The VPS runbook is [docs/DEPLOY.md](docs/DEPLOY.md).
+like `v1.0.0`. VPS deployment is deferred; the optional deployment assets are
+kept in an open pull request until hosting is chosen.
 
 ## Documentation
 
@@ -191,9 +191,7 @@ Start with the document that matches your role:
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): local workflow.
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): client-server wiring and runtime
   configuration.
-- [docs/DEPLOY.md](docs/DEPLOY.md): VPS deployment runbook.
-- [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md): metrics, dashboards, and the
-  smoke command.
+- [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md): metrics and the smoke command.
 - [docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md): Windows release pipeline.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md): evidence record.
 - [docs/GITHUB.md](docs/GITHUB.md): language statistics policy.
@@ -213,8 +211,8 @@ Date mode, rooms, decisions, reports, blocks, direct-call invites, and realtime
 domain events over an authenticated WebSocket. The WebView2/WebRTC media
 surface, TURN credentials, and group SFU media rendering remain the next
 release blockers; the server-side signaling and token contracts are in place.
-`GET /metrics` and the optional Prometheus/Grafana overlay cover latency and
-error-code dashboards.
+`GET /metrics` exposes latency and status counters for a future monitoring
+backend.
 
 ## License
 

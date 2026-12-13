@@ -10,7 +10,6 @@ Firebase Auth owns identity, and Cloud Storage owns avatars. See
 | ----------------- | --------------------------------------------------------------------- |
 | `users`           | id, phone or email hash, age_verified_at, status, created_at          |
 | `profiles`        | user_id, display_name, bio, avatar_key, languages, interests, date_mode_enabled, matchable_fields, date_preferences |
-| `sessions`        | id, user_id, refresh_hash, device, expires_at, revoked_at             |
 | `spark_sessions`  | id, user_a, user_b, state, started_at, ended_at                       |
 | `spark_decisions` | spark_id, user_id, decision, decided_at                               |
 | `rooms`           | id, owner_id, state, max_participants, created_at, ended_at           |

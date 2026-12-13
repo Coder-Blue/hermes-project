@@ -48,7 +48,7 @@ Production authentication is provided by the Firebase Admin token verifier.
 - `DECISION_WINDOW_SECONDS`, `CALL_RING_TIMEOUT_SECONDS`, `MAX_BODY_BYTES`.
 
 Secrets belong in the host secret store or `.env` on the server, never in Git.
-The VPS runbook is [docs/DEPLOY.md](../../docs/DEPLOY.md).
+VPS deployment is deferred; keep production credentials outside the repository.
 
 ## Verification
 
