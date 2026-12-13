@@ -352,10 +352,6 @@ The next slices should separate ports (`repositories/*-repository.ts`) from
 adapters (`repositories/firebase/*`), move SFU issuance to `realtime/sfu.ts`,
 and keep services independent of Hono types.
 
-M8 follow-up: `CallRepository` and `src/realtime/sfu.ts` are isolated without
-Hono imports in services. P-18 is closed; F8 owns the Firestore room and call
-adapters.
-
 F2 follow-up: the Firebase Auth adapter lives under `src/repositories/firebase`,
 with the provider-neutral `TokenVerifier` still in domain and no Hono type in the
 adapter.
