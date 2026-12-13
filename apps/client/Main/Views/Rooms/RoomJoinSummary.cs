@@ -1,5 +1,11 @@
 namespace client.Main.Views.Rooms;
 
+internal sealed record RoomsJoinRequest(
+    RoomsMatchMode Mode,
+    int MaxParticipants,
+    string RoomCode,
+    string? DatePreference);
+
 internal enum RoomsMatchMode
 {
     Single,

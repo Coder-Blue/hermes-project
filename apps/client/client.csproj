@@ -8,10 +8,21 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>Assets\Favicons\hermes-multi.ico</ApplicationIcon>
+    <HermesApiUrl Condition="'$(HermesApiUrl)' == ''">http://localhost:3000</HermesApiUrl>
+    <HermesAuthMode Condition="'$(HermesAuthMode)' == ''">dev</HermesAuthMode>
+    <HermesFirebaseApiKey Condition="'$(HermesFirebaseApiKey)' == ''"></HermesFirebaseApiKey>
   </PropertyGroup>
 
   <ItemGroup>
+    <AssemblyMetadata Include="HermesApiUrl" Value="$(HermesApiUrl)" />
+    <AssemblyMetadata Include="HermesAuthMode" Value="$(HermesAuthMode)" />
+    <AssemblyMetadata Include="HermesFirebaseApiKey" Value="$(HermesFirebaseApiKey)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="MaterialSkin.2" Version="2.3.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <PackageReference Include="Svg" Version="3.4.8" />
   </ItemGroup>
 

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using client.Application.Session;
 using client.Auth.Login;
 using client.Components.Buttons;
 using client.Components.Dialogs;
@@ -6,6 +7,7 @@ using client.Components.Layouts;
 using client.Core;
 using client.Core.Theme;
 using client.Core.Validation;
+using client.Infrastructure.Http;
 
 namespace client.Auth.Register;
 
@@ -31,6 +33,7 @@ public partial class RegisterForm : HermesForm
     ];
 
     private readonly LoginForm? loginForm;
+    private readonly ISessionService? sessionService;
 
     private Bitmap? mailIcon;
     private Bitmap? phoneIcon;
@@ -45,13 +48,19 @@ public partial class RegisterForm : HermesForm
     private bool resourcesDisposed;
 
     public RegisterForm()
-        : this(null)
+        : this(null, null)
     {
     }
 
     public RegisterForm(LoginForm? parentLoginForm)
+        : this(parentLoginForm, null)
+    {
+    }
+
+    public RegisterForm(LoginForm? parentLoginForm, ISessionService? sessionService)
     {
         loginForm = parentLoginForm;
+        this.sessionService = sessionService;
 
         InitializeComponent();
         ApplyMaterialTheme(isDateMode: false);
@@ -64,6 +73,8 @@ public partial class RegisterForm : HermesForm
     }
 
     internal bool IsReturningToLogin { get; private set; }
+
+    internal bool IsOpeningMainForm { get; private set; }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Action<string, string>? ShowDialogOverride { get; set; }
@@ -235,9 +246,9 @@ public partial class RegisterForm : HermesForm
         }
     }
 
-    private void btnCreateAccount_Click(object? sender, EventArgs e)
+    private async void btnCreateAccount_Click(object? sender, EventArgs e)
     {
-        if (!TryValidateInputs(out string errorMessage, out Control? invalidControl))
+        if (!TryValidateInputs(out string errorMessage, out Control? invalidControl, out DateOnly birthDate))
         {
             ShowErrorMessage(errorMessage);
             invalidControl?.Focus();
@@ -248,12 +259,60 @@ public partial class RegisterForm : HermesForm
         lblError.Text = string.Empty;
         CenterRegisterCard();
 
-        // Replace this demo dialog with the real registration request later.
-        ShowInfoDialog($"Tạo tài khoản thành công cho {txtUsername.Text.Trim()}! (Bản thử nghiệm)", "Tạo tài khoản");
+        if (sessionService is null || loginForm is null)
+        {
+            ShowInfoDialog(
+                $"Tạo tài khoản thành công cho {txtUsername.Text.Trim()}! (Bản thử nghiệm)",
+                "Tạo tài khoản");
+            return;
+        }
+
+        btnCreateAccount.Enabled = false;
+
+        try
+        {
+            AuthResult result = await sessionService.SignUpAsync(
+                txtEmail.Text.Trim(),
+                txtPassword.Text,
+                birthDate.ToString("yyyy-MM-dd"),
+                txtUsername.Text.Trim(),
+                CancellationToken.None);
+
+            if (result.Session is null)
+            {
+                ShowErrorMessage("Không thể hoàn tất tạo tài khoản. Vui lòng thử lại.");
+                return;
+            }
+
+            IsOpeningMainForm = true;
+            loginForm.OpenMainForm(result.Session);
+            Close();
+        }
+        catch (HermesApiException error)
+        {
+            ShowErrorMessage(error.Message);
+        }
+        catch (HttpRequestException)
+        {
+            ShowErrorMessage("Không thể kết nối máy chủ Hermes. Vui lòng thử lại.");
+        }
+        catch (TaskCanceledException)
+        {
+            ShowErrorMessage("Máy chủ phản hồi quá lâu. Vui lòng thử lại.");
+        }
+        finally
+        {
+            btnCreateAccount.Enabled = true;
+        }
     }
 
-    private bool TryValidateInputs(out string errorMessage, out Control? invalidControl)
+    private bool TryValidateInputs(
+        out string errorMessage,
+        out Control? invalidControl,
+        out DateOnly birthDate)
     {
+        birthDate = default;
+
         string email = txtEmail.Text.Trim();
         if (!InputValidation.IsValidEmail(email))
         {
@@ -317,6 +376,7 @@ public partial class RegisterForm : HermesForm
             return false;
         }
 
+        birthDate = dateOfBirth;
         errorMessage = string.Empty;
         invalidControl = null;
         return true;

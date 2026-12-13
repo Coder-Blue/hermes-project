@@ -1,0 +1,96 @@
+using client.Application.Contracts;
+using client.Application.Ports;
+
+namespace client.Application.Session;
+
+public sealed class HermesSessionService(
+    IAuthGateway authGateway,
+    ISessionTokenStore tokenStore,
+    IHermesApi api) : ISessionService
+{
+    public HermesSession? Current { get; private set; }
+
+    public async Task<AuthResult> SignInAsync(
+        string email,
+        string password,
+        CancellationToken cancellationToken)
+    {
+        AuthCredential credential = await authGateway.SignInAsync(email, password, cancellationToken);
+        tokenStore.Set(credential);
+
+        return await ResolveAsync(cancellationToken);
+    }
+
+    public async Task<AuthResult> SignUpAsync(
+        string email,
+        string password,
+        string birthDate,
+        string displayName,
+        CancellationToken cancellationToken)
+    {
+        AuthCredential credential = await authGateway.SignUpAsync(email, password, cancellationToken);
+        tokenStore.Set(credential);
+
+        return await CompleteAgeVerificationAsync(birthDate, displayName, cancellationToken);
+    }
+
+    public async Task<AuthResult> CompleteAgeVerificationAsync(
+        string birthDate,
+        string displayName,
+        CancellationToken cancellationToken)
+    {
+        AuthSessionResponse response = await api.VerifyAgeAsync(
+            new VerifyAgeRequest(birthDate, displayName),
+            cancellationToken);
+
+        return await CompleteAsync(response, cancellationToken);
+    }
+
+    public async Task<HermesSession> ReloadAsync(CancellationToken cancellationToken)
+    {
+        AuthSessionResponse response = await api.GetSessionAsync(cancellationToken);
+
+        if (response.NeedsAgeVerification)
+        {
+            throw new InvalidOperationException("Tài khoản chưa hoàn tất xác minh độ tuổi.");
+        }
+
+        return await CompleteAsync(response, cancellationToken) switch
+        {
+            { Session: not null } result => result.Session,
+            _ => throw new InvalidOperationException("Không thể tải phiên đăng nhập."),
+        };
+    }
+
+    public Task SendPasswordResetAsync(string email, CancellationToken cancellationToken) =>
+        authGateway.SendPasswordResetAsync(email, cancellationToken);
+
+    public void SignOut()
+    {
+        Current = null;
+        tokenStore.Clear();
+    }
+
+    private async Task<AuthResult> ResolveAsync(CancellationToken cancellationToken)
+    {
+        AuthSessionResponse response = await api.GetSessionAsync(cancellationToken);
+
+        return await CompleteAsync(response, cancellationToken);
+    }
+
+    private async Task<AuthResult> CompleteAsync(
+        AuthSessionResponse response,
+        CancellationToken cancellationToken)
+    {
+        if (response.NeedsAgeVerification)
+        {
+            return new AuthResult(AuthStatus.NeedsAgeVerification, response.User, null);
+        }
+
+        ProfileResponse profile = await api.GetProfileAsync(cancellationToken);
+        var session = new HermesSession(response.User.Id, response.User, profile.Profile);
+        Current = session;
+
+        return new AuthResult(AuthStatus.Ready, response.User, session);
+    }
+}

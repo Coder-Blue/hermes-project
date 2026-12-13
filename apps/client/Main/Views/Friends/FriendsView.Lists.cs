@@ -1,4 +1,3 @@
-using client.Components.Dialogs;
 using client.Main.Views.Chats;
 namespace client.Main.Views.Friends;
 
@@ -280,20 +279,9 @@ partial class FriendsView
         menu.Items.Add("Gọi video", GetIcon("video"), (_, _) =>
             ShowInfoDialog($"Đang bắt đầu cuộc gọi video với {friend.Name}...", "Gọi video"));
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Chặn", GetIcon("block"), (_, _) =>
-            ShowInfoDialog($"Đã chặn {friend.Name} (bản thử nghiệm).", "Chặn"));
-        menu.Items.Add("Xóa kết bạn", GetIcon("unfriend"), (_, _) =>
-        {
-            bool confirmed = AppDialog.ShowConfirm(
-                this,
-                "Xóa kết bạn",
-                $"Bạn có chắc chắn muốn xóa kết bạn với {friend.Name}?");
-            if (confirmed)
-            {
-                friends.Remove(friend);
-                RenderActiveSection();
-            }
-        });
+        menu.Items.Add("Chặn", GetIcon("block"), async (_, _) => await BlockFriendAsync(friend));
+        menu.Items.Add("Xóa kết bạn", GetIcon("unfriend"), async (_, _) =>
+            await RemoveFriendAsync(friend));
         menu.Closed += (_, _) => menu.Dispose();
         menu.Show(anchor, new Point(0, anchor.Height));
     }

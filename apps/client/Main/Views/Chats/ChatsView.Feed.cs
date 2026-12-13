@@ -77,7 +77,7 @@ partial class ChatsView
             Cursor = Cursors.Hand,
         };
 
-        EventHandler onSelect = (_, _) => SelectConversation(conv);
+        EventHandler onSelect = async (_, _) => await SelectConversationAsync(conv);
         row.Click += onSelect;
         picAvatar.Click += onSelect;
         lblName.Click += onSelect;

@@ -1,3 +1,6 @@
+using client.Application.Contracts;
+using client.Infrastructure.Http;
+
 namespace client.Main.Views.Chats;
 
 partial class ChatsView
@@ -35,11 +38,17 @@ partial class ChatsView
         });
     }
 
-    private void SendCurrentMessage()
+    private async Task SendCurrentMessageAsync()
     {
         string text = txtMessage.Text.Trim();
         if (string.IsNullOrWhiteSpace(text))
         {
+            return;
+        }
+
+        if (activeConversation.Id.Length == 0)
+        {
+            ShowInfoDialog("Hãy chọn một cuộc trò chuyện trước khi gửi tin nhắn.", "Trò chuyện");
             return;
         }
 
@@ -51,12 +60,57 @@ partial class ChatsView
             replyQuote = replyingToMessage.Text;
         }
 
-        AppendOutgoingMessage(text, replyLabel, replyQuote, isVoice: false, voiceDuration: null);
-        txtMessage.Text = string.Empty;
-        CancelReplyMode();
+        if (api is null)
+        {
+            AppendOutgoingMessage(text, replyLabel, replyQuote, isVoice: false, voiceDuration: null);
+            txtMessage.Text = string.Empty;
+            CancelReplyMode();
+            return;
+        }
+
+        btnSend.Enabled = false;
+
+        try
+        {
+            MessageResponse response = await api.SendMessageAsync(
+                activeConversation.Id,
+                new SendMessageRequest(text),
+                CancellationToken.None);
+
+            AppendOutgoingMessage(
+                text,
+                replyLabel,
+                replyQuote,
+                isVoice: false,
+                voiceDuration: null,
+                response.Message.Id);
+
+            txtMessage.Text = string.Empty;
+            CancelReplyMode();
+        }
+        catch (HermesApiException error)
+        {
+            ShowInfoDialog(error.Message, "Không thể gửi tin nhắn");
+        }
+        catch (HttpRequestException)
+        {
+            ShowInfoDialog(
+                "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.",
+                "Không thể gửi tin nhắn");
+        }
+        finally
+        {
+            btnSend.Enabled = true;
+        }
     }
 
-    private void AppendOutgoingMessage(string text, string? replyLabel, string? replyQuote, bool isVoice, string? voiceDuration)
+    private void AppendOutgoingMessage(
+        string text,
+        string? replyLabel,
+        string? replyQuote,
+        bool isVoice,
+        string? voiceDuration,
+        string? messageId = null)
     {
         foreach (ChatMessage existing in activeConversation.Messages)
         {
@@ -68,6 +122,7 @@ partial class ChatsView
 
         activeConversation.Messages.Add(new ChatMessage
         {
+            Id = messageId ?? Guid.NewGuid().ToString("N"),
             SenderName = "Bạn",
             SenderInitials = "BN",
             SenderAvatarColor = PrimaryAccentColor,
@@ -172,8 +227,35 @@ partial class ChatsView
 
     private void txtSearchChats_TextChanged(object? sender, EventArgs e) => RenderConversationList();
 
-    private void btnVideoCall_Click(object? sender, EventArgs e) =>
-        ShowInfoDialog($"Đang bắt đầu cuộc gọi video với {activeConversation.Name}...", "Gọi video");
+    private async void btnVideoCall_Click(object? sender, EventArgs e)
+    {
+        if (api is null || activeConversation.PartnerUserId.Length == 0)
+        {
+            ShowInfoDialog($"Đang bắt đầu cuộc gọi video với {activeConversation.Name}...", "Gọi video");
+            return;
+        }
+
+        try
+        {
+            CallResponse response = await api.InviteCallAsync(
+                new InviteCallRequest(activeConversation.PartnerUserId),
+                CancellationToken.None);
+
+            ShowInfoDialog(
+                $"Đang đổ chuông cho {activeConversation.Name}.\nMã cuộc gọi: {response.Call?.Id ?? "không xác định"}",
+                "Gọi video");
+        }
+        catch (HermesApiException error)
+        {
+            ShowInfoDialog(error.Message, "Không thể gọi");
+        }
+        catch (HttpRequestException)
+        {
+            ShowInfoDialog(
+                "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.",
+                "Không thể gọi");
+        }
+    }
 
     private void btnChatInfo_Click(object? sender, EventArgs e)
     {
@@ -217,14 +299,15 @@ partial class ChatsView
     private void btnEmoji_Click(object? sender, EventArgs e) =>
         ShowInfoDialog("Bảng biểu tượng cảm xúc sẽ được kết nối sau.", "Biểu tượng cảm xúc");
 
-    private void btnSend_Click(object? sender, EventArgs e) => SendCurrentMessage();
+    private async void btnSend_Click(object? sender, EventArgs e) =>
+        await SendCurrentMessageAsync();
 
-    private void txtMessage_KeyDown(object? sender, KeyEventArgs e)
+    private async void txtMessage_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.Enter && !e.Shift)
         {
             e.SuppressKeyPress = true;
-            SendCurrentMessage();
+            await SendCurrentMessageAsync();
         }
     }
 

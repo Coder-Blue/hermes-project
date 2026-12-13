@@ -95,7 +95,7 @@ public sealed class LoginFormTests
     {
         StaTestRunner.Run(() =>
         {
-            using var form = new LoginForm();
+            using var form = new LoginForm(new TestSessionService(), null);
             form.Show();
 
             var email = ControlTestHelper.Find<MaterialTextBox2>(form, "txtEmail");

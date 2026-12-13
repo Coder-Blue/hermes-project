@@ -136,7 +136,7 @@ public sealed class AppDialog : Form
             return activeForm;
         }
 
-        return Application.OpenForms.Cast<Form>().LastOrDefault();
+        return System.Windows.Forms.Application.OpenForms.Cast<Form>().LastOrDefault();
     }
 
     private static void CenterOn(Form host, Form dialog)
