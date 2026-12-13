@@ -68,7 +68,9 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   const tokenVerifier =
     deps.tokenVerifier !== undefined
       ? deps.tokenVerifier
-      : (firebaseRuntime?.tokenVerifier ?? (env.allowDevAuth ? createDevTokenVerifier() : null));
+      : env.allowDevAuth
+        ? createDevTokenVerifier()
+        : (firebaseRuntime?.tokenVerifier ?? null);
 
   const userRepository =
     deps.userRepository ?? firebaseRuntime?.repositories.users ?? createInMemoryUserRepository();
