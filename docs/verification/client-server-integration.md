@@ -23,7 +23,7 @@ The new unit tests were written against the contract before the wiring:
 ```text
 New tests:
   HermesApiClientTests                5
-  AuthInfrastructureTests             4
+  AuthInfrastructureTests             5
   HermesSessionServiceTests           2
   HermesClientOptionsTests            6
   ServerBackedViewsTests              2
@@ -50,7 +50,7 @@ dotnet format apps/client/client.csproj --verify-no-changes --no-restore
 EXIT 0
 
 dotnet test apps/client/client.slnx
-Passed!  - Failed: 0, Passed: 143, Skipped: 0, Total: 143
+Passed!  - Failed: 0, Passed: 144, Skipped: 0, Total: 144
 ```
 
 ## Repository gates

@@ -16,7 +16,7 @@ the implementation.
   rooms, chats, and friends views, shared components, theme, validation, an
   Application layer (contracts, ports, session), and an Infrastructure layer
   (typed HTTP client, auth gateways, realtime WebSocket, composition root). It
-  has 143 xUnit tests under `apps/client/Tests`; `dotnet format` and a
+  has 144 xUnit tests under `apps/client/Tests`; `dotnet format` and a
   warnings-as-errors build gate it.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
   file and emoji checks, lint workflows, server/emulator CI tests, and the
@@ -416,7 +416,7 @@ suite lives in `tests/firebase`. Add a test for every state transition and
 refusal path; WebSocket tests start a real `ws` server and assert frames.
 
 The current suite is 515 server unit/request tests, 88 Firebase emulator tests,
-and 143 client tests (including API client, auth, token refresh, session,
+and 144 client tests (including API client, auth, token refresh, session,
 realtime frames, and server-backed view tests). Client tests use xUnit at `apps/client/Tests`. Pure
 helpers such as `InputValidation`, `AgeGate`, and `RoomJoinSummary` are
 table-tested. Form tests run on an STA thread through `StaTestRunner` and assert
