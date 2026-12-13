@@ -5,6 +5,7 @@
 node_modules/
 dist/
 .env
+secrets/
 
 # Firebase local state and emulator logs
 .firebase/
