@@ -8,6 +8,8 @@ import { logger } from "./lib/logger.js";
 import { createInMemoryRateLimiter } from "./lib/rate-limiter.js";
 import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
+import { createMetricsRegistry } from "./lib/metrics.js";
+import { createMetricsMiddleware } from "./middleware/metrics.js";
 import {
   createBodyLimitMiddleware,
   jsonContentTypeMiddleware,
@@ -123,6 +125,7 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   const idGenerator = deps.idGenerator ?? (() => randomUUID());
   const idempotencyStore = deps.idempotencyStore ?? createIdempotencyStore({ clock });
   const rateLimiter = deps.rateLimiter ?? createInMemoryRateLimiter({ clock });
+  const metrics = deps.metrics ?? createMetricsRegistry();
 
   const sfuTokenIssuer =
     deps.sfuTokenIssuer !== undefined
@@ -271,6 +274,7 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
 
   app.use("*", requestIdMiddleware);
   app.use("*", requestLoggerMiddleware);
+  app.use("*", createMetricsMiddleware(metrics));
   app.use("*", secureHeaders());
   app.onError(errorHandler);
   app.notFound(notFoundHandler);
@@ -279,6 +283,12 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
 
   app.get("/health", (c) => {
     return c.json({ status: "ok", service: "hermes-server" });
+  });
+
+  app.get("/metrics", (c) => {
+    return c.body(metrics.render(), 200, {
+      "Content-Type": "text/plain; version=0.0.4; charset=utf-8",
+    });
   });
 
   app.get("/ready", async (c) => {

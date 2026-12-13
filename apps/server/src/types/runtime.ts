@@ -111,6 +111,13 @@ export type RateLimiter = {
 
 export type ReadinessProbe = () => Promise<Record<string, boolean>>;
 
+export type MetricsRegistry = {
+  record(method: string, route: string, status: number, durationMs: number): void;
+  render(): string;
+  size(): number;
+  reset(): void;
+};
+
 export type ErrorResponseBody = {
   error: {
     code: string;
