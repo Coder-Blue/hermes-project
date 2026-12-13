@@ -1,11 +1,23 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
 import { Room, RoomServiceClient } from "livekit-server-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../src/app.js";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../../..");
-const PRIVATE_KEY_MARKER = ["BEGIN", "PRIVATE", "KEY"].join(" ");
+
+const PRIVATE_KEY_MARKERS = [
+  ["BEGIN", "PRIVATE", "KEY"].join(" "),
+  ["BEGIN", "RSA", "PRIVATE", "KEY"].join(" "),
+  ["BEGIN", "EC", "PRIVATE", "KEY"].join(" "),
+];
+
+const CREDENTIAL_NAMES =
+  "LIVEKIT_API_SECRET|LIVEKIT_API_KEY|FIREBASE_PRIVATE_KEY|FIREBASE_CLIENT_EMAIL";
+
+const QUOTED_CREDENTIAL = new RegExp(`\\b(?:${CREDENTIAL_NAMES})\\s*[:=]\\s*["'][^"']{8,}["']`);
+const ENV_CREDENTIAL = new RegExp(`^(?:${CREDENTIAL_NAMES})=[^\\s#]+`, "m");
 
 function listFiles(dir: string, extensions: readonly string[]): string[] {
   const results: string[] = [];
@@ -31,28 +43,70 @@ function listFiles(dir: string, extensions: readonly string[]): string[] {
   return results;
 }
 
+function findSecretFindings(filePath: string): string[] {
+  const content = readFileSync(filePath, "utf8");
+  const findings = PRIVATE_KEY_MARKERS.filter((marker) => content.includes(marker));
+
+  if (QUOTED_CREDENTIAL.test(content)) {
+    findings.push("hardcoded credential assignment");
+  }
+
+  if (basename(filePath).startsWith(".env") && ENV_CREDENTIAL.test(content)) {
+    findings.push("non-empty credential in an env file");
+  }
+
+  return findings;
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 describe("F10 staging secret audit and smoke readiness", () => {
-  it("keeps private keys, LiveKit secrets, and Firebase Admin credentials out of repo source and client", () => {
-    const serverFiles = listFiles(join(REPO_ROOT, "apps/server/src"), [".ts"]);
-    const clientFiles = listFiles(join(REPO_ROOT, "apps/client"), [".cs", ".csproj"]);
+  it("detects planted private-key and hardcoded credential values", () => {
+    const fixtureDir = mkdtempSync(join(tmpdir(), "hermes-secret-audit-"));
+    const envPath = join(fixtureDir, ".env.leak");
+    const keyPath = join(fixtureDir, "leak.ts");
 
-    const envFiles = [
+    writeFileSync(envPath, `LIVEKIT_API_SECRET=${"x".repeat(40)}\n`);
+    writeFileSync(keyPath, `const key = "${PRIVATE_KEY_MARKERS[0]}";\n`);
+
+    try {
+      expect(findSecretFindings(envPath)).toEqual(["non-empty credential in an env file"]);
+      expect(findSecretFindings(keyPath)).toEqual([PRIVATE_KEY_MARKERS[0]]);
+    } finally {
+      rmSync(fixtureDir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps private keys, LiveKit secrets, and Firebase Admin credentials out of production source, the client, docs, config, and example env files", () => {
+    const auditedFiles = [
+      ...listFiles(join(REPO_ROOT, "apps/server/src"), [".ts"]),
+      ...listFiles(join(REPO_ROOT, "apps/client"), [".cs", ".csproj"]),
+      ...listFiles(join(REPO_ROOT, "docs"), [".md"]),
+      ...listFiles(join(REPO_ROOT, ".github/workflows"), [".yml"]),
+      ...[
+        ".firebaserc",
+        "firebase.json",
+        "firestore.indexes.json",
+        "firestore.rules",
+        "database.rules.json",
+        "package.json",
+      ].map((file) => join(REPO_ROOT, file)),
       join(REPO_ROOT, "apps/server/.env.example"),
       join(REPO_ROOT, "apps/server/.env.emulator.example"),
     ];
 
-    for (const filePath of [...serverFiles, ...envFiles]) {
-      const content = readFileSync(filePath, "utf8");
-      expect(content, filePath).not.toContain(PRIVATE_KEY_MARKER);
+    for (const filePath of auditedFiles) {
+      expect(findSecretFindings(filePath), filePath).toEqual([]);
     }
+
+    const clientFiles = auditedFiles.filter((filePath) =>
+      filePath.includes(join(REPO_ROOT, "apps/client")),
+    );
 
     for (const filePath of clientFiles) {
       const content = readFileSync(filePath, "utf8");
-      expect(content, filePath).not.toContain(PRIVATE_KEY_MARKER);
       expect(content, filePath).not.toContain("LIVEKIT_API_SECRET");
       expect(content, filePath).not.toContain("FIREBASE_PRIVATE_KEY");
     }
