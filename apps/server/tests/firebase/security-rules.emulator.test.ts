@@ -262,6 +262,11 @@ describe("F9 security rules", () => {
     await expectFirestoreRead(`rooms/room-1/participants/${alice.uid}`, alice.token, 200);
     await expectFirestoreRead(`rooms/room-1/participants/${alice.uid}`, carol.token, 403);
 
+    // An active participant must not read a departed or evicted seat, which
+    // records `left_at` and `leave_reason` (for example "blocked").
+    await expectFirestoreRead(`rooms/room-1/participants/${carol.uid}`, alice.token, 403);
+    await expectFirestoreRead(`rooms/room-1/participants/${carol.uid}`, carol.token, 403);
+
     await expectFirestoreRead(`room_memberships/${alice.uid}/rooms/room-1`, alice.token, 200);
     await expectFirestoreRead(`room_memberships/${alice.uid}/rooms/room-1`, bob.token, 403);
 
