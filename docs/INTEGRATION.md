@@ -1,0 +1,117 @@
+# Client-server integration
+
+The Windows client and the Hono server share one HTTP and WebSocket contract.
+The server owns all durable state; the client renders it and never invents a
+match, friendship, or block.
+
+## Runtime configuration
+
+### Server
+
+| Variable                    | Values                              | Notes                                             |
+| --------------------------- | ----------------------------------- | ------------------------------------------------- |
+| `PERSISTENCE`               | `memory`, `firestore`               | Production Firebase requires `firestore`.         |
+| `FIREBASE_MODE`             | `disabled`, `emulator`, `production` | Selects the Firebase verifier and data adapters.  |
+| `ALLOW_DEV_AUTH`            | `true`, `false`                     | Local only; rejected with `NODE_ENV=production`.  |
+| `NODE_ENV`                  | `development`, `test`, `production` | Use `development` for local dev tokens.           |
+| `DECISION_WINDOW_SECONDS`   | `1` to `86400`                      | Decision window after a Spark ends.               |
+| `CALL_RING_TIMEOUT_SECONDS` | `5` to `300`                        | Ring timeout before a call becomes missed.        |
+| `MAX_BODY_BYTES`            | `1024` to `1048576`                 | JSON request limit.                               |
+| `LIVEKIT_URL/API_KEY/SECRET`| optional                            | Enables verifiable group SFU tokens.              |
+
+### Client
+
+| Variable                    | Default                 | Notes                                      |
+| --------------------------- | ----------------------- | ------------------------------------------ |
+| `HERMES_API_URL`            | `http://localhost:3000` | Absolute http or https URL.                |
+| `HERMES_AUTH_MODE`          | `dev`                   | `dev` or `firebase`.                       |
+| `HERMES_FIREBASE_API_KEY`   | empty                   | Required in Firebase mode.                 |
+| `HERMES_REQUEST_TIMEOUT_SECONDS` | `30`               | Accepted range is 5 to 300 seconds.        |
+
+The same values can be baked into a release build with MSBuild properties:
+`-p:HermesApiUrl=... -p:HermesAuthMode=... -p:HermesFirebaseApiKey=...`. The
+release workflow maps repository Variables to those properties. Environment
+variables override the compiled values at runtime.
+
+## Local two-user flow
+
+1. Start the server with dev auth:
+
+   ```powershell
+   $env:NODE_ENV = "development"
+   $env:ALLOW_DEV_AUTH = "true"
+   pnpm --dir apps/server dev
+   ```
+
+2. Start two client instances:
+
+   ```powershell
+   dotnet run --project apps/client/client.csproj
+   dotnet run --project apps/client/client.csproj
+   ```
+
+3. Sign in with different email addresses. Dev mode derives a stable `dev-u-*`
+   token from the email; the server records the UID. Complete the age dialog on
+   first sign-in.
+
+4. In one client choose `Ghép đơn` and press `Tham gia ngay`. In the other do
+   the same; the server pairs the queue entries. The Spark dialog polls
+   `GET /api/v1/spark/session`, then offers Connect, Skip, and End.
+
+5. A mutual Connect creates one friendship and one conversation. The friend list
+   and chat list refresh from the server. `Chế độ hẹn hò` enables Date mode on
+   the profile and joins the filtered queue; a mismatch stays queued without a
+   rejection event.
+
+6. `Ghép nhiều` creates a Room or joins a Room with the pasted code. The server
+   enforces the three-to-five cap and removes blocked participants.
+
+## Endpoints used by the client
+
+| Area       | Endpoint                                                        |
+| ---------- | --------------------------------------------------------------- |
+| Session    | `GET /api/v1/auth/session`, `POST /api/v1/auth/verify-age`       |
+| Profile    | `GET/PATCH /api/v1/profile`                                     |
+| Friends    | `GET /api/v1/friends`, `GET /api/v1/friends/presence`, DELETE friend, blocks |
+| Chat       | `GET /api/v1/conversations`, page messages, send, delivered, read |
+| Spark      | queue join/leave, session status, end, skip, decision           |
+| Rooms      | list, create, get, join, leave, end, SFU token                   |
+| Calls      | active, invite, get, accept, decline, end                        |
+| Reports    | `GET/POST /api/v1/reports`                                      |
+| Realtime   | `GET /api/v1/realtime/ws` with a bearer token                    |
+
+Every mutating request that the server marks idempotent sends a fresh
+`Idempotency-Key`. The client refreshes an expiring Firebase token before the
+request; the server verifies the token on every call.
+
+## Error contract
+
+The client reads `{ "error": { "code", "message", "requestId" } }` and shows the
+Vietnamese `message` in the UI. It never shows a stack trace or a provider error.
+`401` clears the action, `403` explains the block or friendship state, `409`
+explains a duplicate or expired transition, and `429` asks the user to wait.
+
+## Privacy boundary
+
+- Birth dates stay server-side. The client sends a date only during age
+  verification and never receives it back.
+- Decisions are private. The client never receives a partner decision or a
+  rejection reason.
+- Reports contain only the category, the reporter's description, and an
+  optional Spark id the reporter participated in.
+- Logs carry ids and outcomes, never tokens, SDP, ICE candidates, message
+  bodies, or media.
+
+## Remaining integration work
+
+The server-backed Spark and Room lifecycle is wired. The media path is not:
+
+- the WebView2 camera/microphone surface and its JavaScript bridge;
+- WebRTC offer/answer/ICE exchange over the existing realtime frames;
+- TURN credential issuance and automatic audio-only downgrade;
+- SFU client rendering for three-to-five person Rooms;
+- incoming-call ring UI and missed-call notification.
+
+The server already exposes the signaling relay, call states, SFU token grants,
+and presence leases those pieces consume. Media must not be recorded or sampled
+without explicit consent and a visible indicator.

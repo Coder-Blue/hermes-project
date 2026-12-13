@@ -48,6 +48,12 @@ Run the Windows client in a second terminal:
 dotnet run --project apps/client/client.csproj
 ```
 
+The client defaults to `http://localhost:3000` and dev authentication. Create
+`apps/server/.env` from `.env.emulator.example` or set `NODE_ENV=development`
+and `ALLOW_DEV_AUTH=true` for local tokens. To use Firebase auth, set
+`HERMES_AUTH_MODE=firebase` and `HERMES_FIREBASE_API_KEY` for the client. See
+[docs/INTEGRATION.md](INTEGRATION.md) for the full contract.
+
 ## Daily commands
 
 | Task             | Command                                                       |
@@ -63,6 +69,7 @@ dotnet run --project apps/client/client.csproj
 | Full static gate | `pnpm quality`                                                |
 | C# format        | `dotnet format apps/client/client.csproj`                     |
 | C# format check  | `dotnet format apps/client/client.csproj --verify-no-changes` |
+| C# tests         | `dotnet test apps/client/client.slnx`                         |
 | C# build         | `dotnet build apps/client/client.csproj -warnaserror`         |
 
 Server tests live in `apps/server/tests` and mirror the source layers. The
