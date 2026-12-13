@@ -16,7 +16,7 @@ import type {
   SparkRepository,
   UserRepository,
 } from "./repositories.js";
-import type { Clock, EnvSource, IdempotencyStore } from "./runtime.js";
+import type { Clock, EnvSource, IdempotencyStore, RateLimiter, ReadinessProbe } from "./runtime.js";
 import type {
   AuthService,
   BlockChecker,
@@ -70,6 +70,9 @@ export type AppDependencies = {
   presenceLeaseMs?: number;
   idleTimeoutMs?: number;
   callRingTimeoutSeconds?: number;
+  maxBodyBytes?: number;
+  rateLimiter?: RateLimiter;
+  readinessProbe?: ReadinessProbe;
   idempotencyStore?: IdempotencyStore;
   clock?: Clock;
   idGenerator?: IdGenerator;

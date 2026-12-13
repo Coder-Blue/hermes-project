@@ -243,11 +243,11 @@ token signer if the provider is selected. Evidence:
 
 ### M9: hardening
 
-- [ ] Add rate limits for auth, queue join, decision, message, and report.
-- [ ] Add `secureHeaders`, a JSON content-type policy, and a body-size limit.
-- [ ] Add request duration and outcome logging with ids only.
-- [ ] Add a health check that reports dependency readiness without secrets.
-- [ ] Run a privacy review of every log line and every response DTO.
+- [x] Add rate limits for auth, queue join, decision, message, and report.
+- [x] Add `secureHeaders`, a JSON content-type policy, and a body-size limit.
+- [x] Add request duration and outcome logging with ids only.
+- [x] Add a health check that reports dependency readiness without secrets.
+- [x] Privacy review of every log line and response DTO (`docs/verification/pr-m9-hardening.md`).
 
 ## iamzyzy TODO
 
@@ -450,21 +450,21 @@ Handoff: when F9 merges, Carliouz marks the staging readiness gate.
 
 ## Evidence table
 
-| Gate             | Command                                                   |
-| ---------------- | --------------------------------------------------------- |
-| Lint             | `pnpm lint`                                               |
-| Format           | `pnpm format:check`                                       |
-| Typecheck        | `pnpm typecheck`                                          |
-| File budget      | `pnpm check:lines`                                        |
-| Emoji audit      | `pnpm check:emoji`                                        |
-| Server tests     | `pnpm --dir apps/server test`                             |
-| Coverage         | `pnpm --dir apps/server test:coverage`                    |
-| Server build     | `pnpm --dir apps/server build`                            |
-| Full static gate | `pnpm quality`                                            |
-| Client tests     | `dotnet test apps/client/client.slnx`                     |
-| Client build     | `dotnet build apps/client/client.csproj -warnaserror`     |
-| Emulator tests   | `pnpm --dir apps/server test:emulator` (owned by iamzyzy) |
-| Emulator workflow | `.github/workflows/firebase-emulator-tests.yml`          |
+| Gate              | Command                                                   |
+| ----------------- | --------------------------------------------------------- |
+| Lint              | `pnpm lint`                                               |
+| Format            | `pnpm format:check`                                       |
+| Typecheck         | `pnpm typecheck`                                          |
+| File budget       | `pnpm check:lines`                                        |
+| Emoji audit       | `pnpm check:emoji`                                        |
+| Server tests      | `pnpm --dir apps/server test`                             |
+| Coverage          | `pnpm --dir apps/server test:coverage`                    |
+| Server build      | `pnpm --dir apps/server build`                            |
+| Full static gate  | `pnpm quality`                                            |
+| Client tests      | `dotnet test apps/client/client.slnx`                     |
+| Client build      | `dotnet build apps/client/client.csproj -warnaserror`     |
+| Emulator tests    | `pnpm --dir apps/server test:emulator` (owned by iamzyzy) |
+| Emulator workflow | `.github/workflows/firebase-emulator-tests.yml`           |
 
 ## Open product decisions
 

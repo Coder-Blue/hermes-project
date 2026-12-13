@@ -9,6 +9,9 @@ type LogFields = {
   frameType?: string | undefined;
   targetType?: string | undefined;
   targetId?: string | undefined;
+  method?: string | undefined;
+  path?: string | undefined;
+  durationMs?: number | undefined;
   code?: string | undefined;
   status?: number | undefined;
   port?: number | undefined;
@@ -25,7 +28,8 @@ type WriteFields = Omit<LogFields, "error"> & {
 function sanitizeErrorText(text: string): string {
   return text
     .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [REDACTED]")
-    .replace(/\bsfu_[A-Za-z0-9_-]+/g, "[REDACTED_SFU_TOKEN]");
+    .replace(/\bsfu_[A-Za-z0-9_-]+/g, "[REDACTED_SFU_TOKEN]")
+    .replace(/\b(token|apiKey|secret)=([^\s&]+)/gi, "$1=[REDACTED]");
 }
 
 function withErrorFields(fields: LogFields): WriteFields {

@@ -197,6 +197,12 @@ invented ad hoc:
 | `PORT`                            | local HTTP port, default `3000`                            |
 | `NODE_ENV`                        | `development`, `test`, or `production`                     |
 | `ALLOW_DEV_AUTH`                  | accept local `Bearer dev-<uid>` tokens; rejected in production |
+| `DECISION_WINDOW_SECONDS`         | seconds to submit a connect decision, default `900`       |
+| `CALL_RING_TIMEOUT_SECONDS`       | seconds before a ringing call becomes `missed`, default `30` |
+| `MAX_BODY_BYTES`                  | JSON body limit, default `65536`, range `1024`-`1048576`   |
+| `LIVEKIT_URL`                     | LiveKit Cloud `wss://` project URL                          |
+| `LIVEKIT_API_KEY`                 | LiveKit API key                                             |
+| `LIVEKIT_API_SECRET`              | LiveKit API secret used to sign room tokens                 |
 | `FIREBASE_MODE`                   | `disabled`, `emulator`, or `production`                    |
 | `FIREBASE_PROJECT_ID`             | Firebase project id                                        |
 | `GCLOUD_PROJECT`                  | emulator project id alias; must match `FIREBASE_PROJECT_ID` |

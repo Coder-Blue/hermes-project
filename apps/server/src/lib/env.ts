@@ -7,6 +7,8 @@ import { validateFirebaseEnv } from "./firebase-env.js";
 
 export type { EnvSource, ServerEnv };
 
+export const DEFAULT_MAX_BODY_BYTES = 65_536;
+
 export { DEFAULT_CALL_RING_TIMEOUT_SECONDS, DEFAULT_DECISION_WINDOW_SECONDS };
 
 export function loadServerEnv(source: EnvSource): ServerEnv {
@@ -24,5 +26,6 @@ export function loadServerEnv(source: EnvSource): ServerEnv {
     allowDevAuth,
     decisionWindowSeconds: parsed.DECISION_WINDOW_SECONDS ?? DEFAULT_DECISION_WINDOW_SECONDS,
     callRingTimeoutSeconds: parsed.CALL_RING_TIMEOUT_SECONDS ?? DEFAULT_CALL_RING_TIMEOUT_SECONDS,
+    maxBodyBytes: parsed.MAX_BODY_BYTES ?? DEFAULT_MAX_BODY_BYTES,
   };
 }

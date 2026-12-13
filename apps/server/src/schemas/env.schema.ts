@@ -41,4 +41,15 @@ export const ServerEnvSchema = v.object({
       v.maxValue(300),
     ),
   ),
+  MAX_BODY_BYTES: v.optional(
+    v.pipe(
+      v.string(),
+      v.trim(),
+      v.transform((value) => Number(value)),
+      v.number(),
+      v.integer(),
+      v.minValue(1024),
+      v.maxValue(1048576),
+    ),
+  ),
 });
