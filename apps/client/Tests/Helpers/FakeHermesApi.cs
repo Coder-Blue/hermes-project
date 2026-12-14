@@ -7,16 +7,25 @@ internal class FakeHermesApi : DispatchProxy
 {
     public Dictionary<string, object?> Responses { get; } = new(StringComparer.Ordinal);
 
+    public List<string> Calls { get; } = [];
+
     public static IHermesApi Create(IReadOnlyDictionary<string, object?> responses)
     {
-        var proxy = (FakeHermesApi)Create<IHermesApi, FakeHermesApi>();
+        return CreateTracked(responses).Api;
+    }
+
+    public static (IHermesApi Api, FakeHermesApi Proxy) CreateTracked(
+        IReadOnlyDictionary<string, object?> responses)
+    {
+        var proxy = DispatchProxy.Create<IHermesApi, FakeHermesApi>();
+        var fake = (FakeHermesApi)(object)proxy;
 
         foreach ((string name, object? value) in responses)
         {
-            proxy.Responses[name] = value;
+            fake.Responses[name] = value;
         }
 
-        return (IHermesApi)proxy;
+        return (proxy, fake);
     }
 
     protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
@@ -25,6 +34,8 @@ internal class FakeHermesApi : DispatchProxy
         {
             return null;
         }
+
+        Calls.Add(targetMethod.Name);
 
         if (Responses.TryGetValue(targetMethod.Name, out object? value))
         {

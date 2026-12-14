@@ -248,7 +248,7 @@ internal sealed class SparkSessionDialog : HermesForm
         }
         catch (HttpRequestException)
         {
-            // The server sweep finalizes a session that cannot be reached here.
+            // There is no Spark sweep; ending on close is best effort.
         }
         catch (ObjectDisposedException)
         {
@@ -268,7 +268,7 @@ internal sealed class SparkSessionDialog : HermesForm
         }
         catch (HttpRequestException)
         {
-            // The server sweep expires a stale queue entry.
+            // There is no queue sweep; leaving on close is best effort.
         }
         catch (ObjectDisposedException)
         {
