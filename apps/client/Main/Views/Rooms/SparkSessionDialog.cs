@@ -137,6 +137,8 @@ internal sealed class SparkSessionDialog : HermesForm
 
     internal event EventHandler<SparkSessionDto>? SessionMatched;
 
+    internal event EventHandler? SessionEnded;
+
     protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
@@ -328,6 +330,7 @@ internal sealed class SparkSessionDialog : HermesForm
         try
         {
             await api.SkipSparkAsync(session.Id, CancellationToken.None);
+            SessionEnded?.Invoke(this, EventArgs.Empty);
             session = null;
             stage = SparkStage.Searching;
             lblTitle.Text = dateMode ? "Đang tìm người phù hợp..." : "Đang tìm người trò chuyện...";
@@ -368,6 +371,7 @@ internal sealed class SparkSessionDialog : HermesForm
         try
         {
             await api.EndSparkAsync(session.Id, CancellationToken.None);
+            SessionEnded?.Invoke(this, EventArgs.Empty);
             ShowFinished("Phiên đã kết thúc", "Bạn có thể đóng cửa sổ này.");
         }
         catch (HermesApiException error)

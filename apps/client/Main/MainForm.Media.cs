@@ -91,8 +91,13 @@ public partial class MainForm
         }
 
         mediaForm?.Close();
+        activeCallId = request.CallId;
         mediaForm = new MediaForm(api, realtime, request);
-        mediaForm.FormClosed += (_, _) => mediaForm = null;
+        mediaForm.FormClosed += (_, _) =>
+        {
+            mediaForm = null;
+            activeCallId = null;
+        };
 
         if (owner is null)
         {
@@ -106,8 +111,6 @@ public partial class MainForm
 
     private void OpenCallMedia(string callId, string peerUserId, string role)
     {
-        activeCallId = callId;
-
         ShowMedia(
             new MediaSessionRequest(
                 MediaSessionMode.Peer,
@@ -207,6 +210,23 @@ public partial class MainForm
     private void CloseMediaFor(string targetType)
     {
         if (mediaForm?.TargetType != targetType)
+        {
+            return;
+        }
+
+        mediaForm.Close();
+        mediaForm = null;
+        activeCallId = null;
+    }
+
+    private void CloseSparkMedia(string? sparkId)
+    {
+        if (mediaForm?.TargetType != "spark")
+        {
+            return;
+        }
+
+        if (sparkId is not null && mediaForm.TargetId != sparkId)
         {
             return;
         }

@@ -1,9 +1,11 @@
+using System.Runtime.InteropServices;
 using client.Application.Contracts;
 using client.Application.Ports;
 using client.Components.Dialogs;
 using client.Components.Layouts;
 using client.Core.Theme;
 using client.Infrastructure.Http;
+using client.Main.Views.Chats;
 using Microsoft.Web.WebView2.Core;
 
 namespace client.Main.Media;
@@ -36,6 +38,8 @@ internal sealed class MediaForm : HermesForm
     private bool initialized;
 
     internal string TargetType => request.TargetType;
+
+    internal string TargetId => request.TargetId;
 
     public MediaForm(
         IHermesApi api,
@@ -70,9 +74,12 @@ internal sealed class MediaForm : HermesForm
         surface.Ready += SurfaceReady;
         surface.SdpGenerated += SurfaceSdpGenerated;
         surface.IceCandidateGenerated += SurfaceIceCandidateGenerated;
+        surface.BlockRequested += SurfaceBlockRequested;
+        surface.ReportRequested += SurfaceReportRequested;
         surface.Ended += SurfaceEnded;
         surface.Failed += SurfaceFailed;
         realtime.SignalReceived += RealtimeSignalReceived;
+        realtime.ErrorReceived += RealtimeErrorReceived;
 
         try
         {
@@ -140,9 +147,21 @@ internal sealed class MediaForm : HermesForm
                 "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.");
             Close();
         }
+        catch (ObjectDisposedException)
+        {
+            // The form closed while WebView2 was initializing.
+        }
         catch (InvalidOperationException)
         {
             AppDialog.ShowInfo(this, "Không thể kết nối cuộc gọi", "Thiếu thông tin cuộc gọi.");
+            Close();
+        }
+        catch (COMException)
+        {
+            AppDialog.ShowInfo(
+                this,
+                "Không thể mở camera",
+                "WebView2 gặp lỗi khi khởi tạo. Vui lòng cài lại WebView2 Runtime.");
             Close();
         }
     }
@@ -152,15 +171,122 @@ internal sealed class MediaForm : HermesForm
         surface.Ready -= SurfaceReady;
         surface.SdpGenerated -= SurfaceSdpGenerated;
         surface.IceCandidateGenerated -= SurfaceIceCandidateGenerated;
+        surface.BlockRequested -= SurfaceBlockRequested;
+        surface.ReportRequested -= SurfaceReportRequested;
         surface.Ended -= SurfaceEnded;
         surface.Failed -= SurfaceFailed;
         realtime.SignalReceived -= RealtimeSignalReceived;
+        realtime.ErrorReceived -= RealtimeErrorReceived;
         _ = surface.StopAsync();
         _ = TeardownAsync();
         base.OnFormClosed(e);
     }
 
     private void SurfaceReady(object? sender, EventArgs e) => ready.TrySetResult(true);
+
+    private async void SurfaceBlockRequested(object? sender, EventArgs e)
+    {
+        if (IsDisposed || request.PeerUserId.Length == 0)
+        {
+            return;
+        }
+
+        bool confirmed = AppDialog.ShowConfirm(
+            this,
+            "Chặn người này",
+            "Cuộc gọi sẽ kết thúc ngay và hai bạn sẽ không gặp lại nhau. Bạn có chắc không?");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await api.BlockUserAsync(
+                new BlockUserRequest(request.PeerUserId),
+                CancellationToken.None);
+            Close();
+        }
+        catch (HermesApiException error)
+        {
+            AppDialog.ShowInfo(this, "Không thể chặn", error.Message);
+        }
+        catch (HttpRequestException)
+        {
+            AppDialog.ShowInfo(
+                this,
+                "Không thể chặn",
+                "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.");
+        }
+    }
+
+    private async void SurfaceReportRequested(object? sender, EventArgs e)
+    {
+        if (IsDisposed || request.PeerUserId.Length == 0)
+        {
+            return;
+        }
+
+        string? description = ChatDialogs.PromptText(
+            this,
+            "Báo cáo người này",
+            "Mô tả ngắn về vấn đề bạn gặp phải:",
+            string.Empty);
+
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            return;
+        }
+
+        try
+        {
+            await api.CreateReportAsync(
+                new CreateReportRequest(
+                    request.PeerUserId,
+                    "other",
+                    description.Trim(),
+                    request.TargetType == "spark" ? request.TargetId : null),
+                CancellationToken.None);
+            AppDialog.ShowInfo(
+                this,
+                "Đã gửi báo cáo",
+                "Đội ngũ Hermes sẽ xem xét. Thông tin người báo cáo không được công khai.");
+        }
+        catch (HermesApiException error)
+        {
+            AppDialog.ShowInfo(this, "Không thể báo cáo", error.Message);
+        }
+        catch (HttpRequestException)
+        {
+            AppDialog.ShowInfo(
+                this,
+                "Không thể báo cáo",
+                "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.");
+        }
+    }
+
+    private void RealtimeErrorReceived(object? sender, RealtimeErrorFrame error)
+    {
+        if (IsDisposed || !IsTerminalSignalError(error.Code))
+        {
+            return;
+        }
+
+        AppDialog.ShowInfo(this, "Cuộc gọi đã kết thúc", error.Message);
+        Close();
+    }
+
+    private static bool IsTerminalSignalError(string code) =>
+        code is "SPARK_NOT_ACTIVE"
+            or "SPARK_NOT_FOUND"
+            or "CALL_NOT_ACTIVE"
+            or "CALL_NOT_FOUND"
+            or "ROOM_ENDED"
+            or "ROOM_NOT_FOUND"
+            or "NOT_SPARK_PARTICIPANT"
+            or "NOT_CALL_PARTICIPANT"
+            or "NOT_ROOM_PARTICIPANT";
 
     private async Task TeardownAsync()
     {
@@ -183,10 +309,19 @@ internal sealed class MediaForm : HermesForm
         {
             // The call already ended locally; the server sweep finalizes the record.
         }
+        catch (ObjectDisposedException)
+        {
+            // The HTTP client was disposed during shutdown.
+        }
     }
 
     private async void SurfaceSdpGenerated(object? sender, MediaSdpEventArgs e)
     {
+        if (IsDisposed)
+        {
+            return;
+        }
+
         try
         {
             if (e.SdpType == "offer")
@@ -210,12 +345,24 @@ internal sealed class MediaForm : HermesForm
         }
         catch (HermesApiException error)
         {
-            AppDialog.ShowInfo(this, "Không thể gửi tín hiệu", error.Message);
+            if (!IsDisposed)
+            {
+                AppDialog.ShowInfo(this, "Không thể gửi tín hiệu", error.Message);
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+            // The form closed before the signal was sent.
         }
     }
 
     private async void SurfaceIceCandidateGenerated(object? sender, MediaIceEventArgs e)
     {
+        if (IsDisposed)
+        {
+            return;
+        }
+
         try
         {
             await realtime.SendIceCandidateAsync(
@@ -230,6 +377,10 @@ internal sealed class MediaForm : HermesForm
         catch (HermesApiException)
         {
             // A dropped realtime connection ends the call; the media surface reports it.
+        }
+        catch (ObjectDisposedException)
+        {
+            // The form closed before the candidate was sent.
         }
     }
 
@@ -265,6 +416,10 @@ internal sealed class MediaForm : HermesForm
                     }
                 },
                 CancellationToken.None);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The media form closed before the signal reached the UI thread.
         }
         catch (InvalidOperationException)
         {

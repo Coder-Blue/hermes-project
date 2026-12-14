@@ -259,6 +259,8 @@ export function resolveDomainEventRecipients(event: DomainEvent): string[] {
       return [...event.recipientIds];
     case "call.ended":
       return [...event.recipientIds];
+    case "spark.ended":
+      return [...event.recipientIds];
     default: {
       const exhaustive: never = event;
       throw new Error(`Unhandled domain event: ${String(exhaustive)}`);

@@ -235,7 +235,24 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
             nowIso,
           );
 
-          await deps.sparks.endActiveBetweenUsers(uid, params.userId, uid, "blocked", nowIso);
+          const endedSpark = await deps.sparks.endActiveBetweenUsers(
+            uid,
+            params.userId,
+            uid,
+            "blocked",
+            nowIso,
+          );
+
+          if (endedSpark !== null && deps.onEvent !== undefined) {
+            await deps.onEvent({
+              type: "spark.ended",
+              sparkId: endedSpark.id,
+              endedBy: uid,
+              reason: "blocked",
+              recipientIds: [endedSpark.userA, endedSpark.userB],
+              occurredAt: nowIso,
+            });
+          }
 
           if (deps.endCallsBetweenUsers !== undefined) {
             await deps.endCallsBetweenUsers(uid, params.userId, uid, "blocked");
