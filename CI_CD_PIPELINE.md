@@ -109,11 +109,11 @@ The reviewer must be a different agent instance from the author. The reviewer:
 
 ## Deployment
 
-The server runs on an Oracle Cloud Always Free VM with Docker Compose and Caddy
-TLS. The image is pulled from GHCR. Production requires
+The server runs on an Azure Linux VM with Docker Compose and Caddy TLS. The
+image is pulled from GHCR. Production requires
 `PERSISTENCE=firestore`, `FIREBASE_MODE=production`, a mounted Firebase service
 account, and LiveKit credentials from the host secret store. `ALLOW_DEV_AUTH` is
-forbidden in production. The Oracle + DuckDNS runbook is
-[docs/DEPLOY-ORACLE.md](docs/DEPLOY-ORACLE.md); the general VPS runbook is
+forbidden in production. The Azure + DuckDNS runbook is
+[docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md); the general VPS runbook is
 [docs/DEPLOY.md](docs/DEPLOY.md). The Windows release runbook is
 [docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md).

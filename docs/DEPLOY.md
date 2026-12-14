@@ -5,8 +5,8 @@ ports 80 and 443, terminates TLS, and proxies to the Hono server on the private
 Compose network. The server is the only process that receives Firebase and
 LiveKit credentials.
 
-Oracle Cloud Always Free + DuckDNS is covered step by step in
-[DEPLOY-ORACLE.md](DEPLOY-ORACLE.md). Reference material lives in
+Azure + DuckDNS is covered step by step in
+[DEPLOY-AZURE.md](DEPLOY-AZURE.md). Reference material lives in
 [DEPLOY-REFERENCE.md](DEPLOY-REFERENCE.md): GHCR publishing, upgrades and
 rollback, the systemd unit, backups, client build configuration, and
 troubleshooting.
