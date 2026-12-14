@@ -111,6 +111,9 @@ public partial class MainForm : HermesForm
             _ = realtime.DisconnectAsync(CancellationToken.None);
         }
 
+        mediaForm?.Close();
+        mediaForm = null;
+        activeCallId = null;
         base.OnFormClosed(e);
     }
 
@@ -240,6 +243,7 @@ public partial class MainForm : HermesForm
                         request.RoomCode,
                         CancellationToken.None);
                     ShowRoom(joined.Room);
+                    await OpenRoomMediaAsync(joined.Room);
                     break;
                 case RoomsMatchMode.Group:
                     RoomResponse created = await api.CreateRoomAsync(
@@ -248,6 +252,7 @@ public partial class MainForm : HermesForm
                             request.MaxParticipants),
                         CancellationToken.None);
                     ShowRoom(created.Room);
+                    await OpenRoomMediaAsync(created.Room);
                     break;
                 case RoomsMatchMode.Date:
                     await EnableDateModeAsync(request.DatePreference);
@@ -325,7 +330,9 @@ public partial class MainForm : HermesForm
             dateMode,
             outcome.Status == "matched" ? outcome.Session : null);
         dialog.RelationshipMayHaveChanged += async (_, _) => await ReloadFriendsAsync();
+        dialog.SessionMatched += (_, matched) => OpenSparkMedia(matched, dialog);
         dialog.ShowDialog(this);
+        CloseMediaFor("spark");
     }
 
     private void ShowRoom(RoomDetailsDto room)

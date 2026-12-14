@@ -87,6 +87,23 @@ public partial class MainForm
             case "presence.updated":
                 await ReloadFriendsAsync();
                 break;
+            case "call.invited":
+                await HandleIncomingCallAsync(domainEvent);
+                break;
+            case "call.accepted":
+                if (domainEvent.CallId is string acceptedCallId &&
+                    domainEvent.CallerId == session.UserId &&
+                    domainEvent.CalleeId is string calleeId)
+                {
+                    OpenCallMedia(acceptedCallId, calleeId, role: "offerer");
+                }
+
+                break;
+            case "call.declined":
+            case "call.missed":
+            case "call.ended":
+                CloseCallMedia(domainEvent.CallId);
+                break;
         }
     }
 }

@@ -1,0 +1,485 @@
+const localVideo = document.getElementById("localVideo");
+const remoteVideo = document.getElementById("remoteVideo");
+const remoteTile = document.getElementById("remoteTile");
+const remoteLabel = document.getElementById("remoteLabel");
+const participants = document.getElementById("participants");
+const statusLabel = document.getElementById("status");
+const micButton = document.getElementById("micButton");
+const cameraButton = document.getElementById("cameraButton");
+const leaveButton = document.getElementById("leaveButton");
+
+let mode = null;
+let peerOptions = null;
+let peer = null;
+let localStream = null;
+let pendingCandidates = [];
+let pendingRemoteSdp = null;
+let liveKitRoom = null;
+let offerRetryTimer = null;
+let offerRetryCount = 0;
+let sentOfferSdp = null;
+let seenOfferSdp = null;
+let seenAnswerSdp = null;
+let localAnswerSdp = null;
+let micEnabled = true;
+let cameraEnabled = true;
+let ended = false;
+const tiles = new Map();
+
+function post(message) {
+  window.chrome.webview.postMessage({ v: 1, ...message });
+}
+
+function setStatus(text) {
+  statusLabel.textContent = text;
+}
+
+function fail(message) {
+  setStatus(message);
+  post({ type: "error", message });
+}
+
+function attachLocal(stream) {
+  localStream = stream;
+  localVideo.srcObject = stream;
+}
+
+async function getLocalMedia() {
+  if (localStream !== null) {
+    return localStream;
+  }
+
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+  attachLocal(stream);
+  return stream;
+}
+
+function createPeer(options) {
+  if (peer !== null) {
+    return peer;
+  }
+
+  const configuration = { iceServers: options.iceServers || [] };
+  peer = new RTCPeerConnection(configuration);
+
+  peer.onicecandidate = (event) => {
+    if (event.candidate !== null) {
+      post({
+        type: "ice",
+        candidate: event.candidate.candidate,
+        sdpMid: event.candidate.sdpMid,
+        sdpMLineIndex: event.candidate.sdpMLineIndex,
+      });
+    }
+  };
+
+  peer.ontrack = (event) => {
+    remoteTile.hidden = false;
+    remoteVideo.srcObject = event.streams[0];
+    setStatus("Đã kết nối âm thanh và video.");
+  };
+
+  peer.onconnectionstatechange = () => {
+    if (peer === null) {
+      return;
+    }
+
+    if (peer.connectionState === "connected") {
+      stopOfferRetry();
+      setStatus("Đã kết nối âm thanh và video.");
+    } else if (peer.connectionState === "failed") {
+      fail("Không thể kết nối trực tiếp. Hãy thử lại hoặc dùng TURN.");
+    } else if (peer.connectionState === "disconnected") {
+      setStatus("Kết nối đang gián đoạn...");
+    }
+  };
+
+  return peer;
+}
+
+async function startPeer(options) {
+  mode = "peer";
+  peerOptions = options;
+  setStatus("Đang bật camera và micro...");
+
+  try {
+    const stream = await getLocalMedia();
+    const connection = createPeer(options);
+
+    for (const track of stream.getTracks()) {
+      connection.addTrack(track, stream);
+    }
+
+    if (options.role === "offerer") {
+      const offer = await connection.createOffer();
+      await connection.setLocalDescription(offer);
+      startOfferRetry(offer.sdp);
+      setStatus("Đang chờ người kia kết nối...");
+    } else {
+      setStatus("Đang chờ tín hiệu từ người kia...");
+    }
+
+    if (pendingRemoteSdp !== null) {
+      const buffered = pendingRemoteSdp;
+      pendingRemoteSdp = null;
+      await applyRemoteSdp(buffered);
+    }
+  } catch (error) {
+    fail("Không thể truy cập camera hoặc micro. Hãy kiểm tra quyền Windows.");
+  }
+}
+
+function startOfferRetry(sdp) {
+  stopOfferRetry();
+  sentOfferSdp = sdp;
+  offerRetryCount = 0;
+  post({ type: "sdp", sdpType: "offer", sdp });
+
+  offerRetryTimer = setInterval(() => {
+    if (sentOfferSdp === null || offerRetryCount >= 10) {
+      stopOfferRetry();
+      return;
+    }
+
+    offerRetryCount += 1;
+    post({ type: "sdp", sdpType: "offer", sdp: sentOfferSdp });
+  }, 2_000);
+}
+
+function stopOfferRetry() {
+  if (offerRetryTimer !== null) {
+    clearInterval(offerRetryTimer);
+    offerRetryTimer = null;
+  }
+
+  sentOfferSdp = null;
+}
+
+async function applyRemoteSdp(message) {
+  if (peerOptions === null) {
+    pendingRemoteSdp = message;
+    return;
+  }
+
+  if (message.sdpType === "offer") {
+    if (seenOfferSdp === message.sdp) {
+      if (localAnswerSdp !== null) {
+        post({ type: "sdp", sdpType: "answer", sdp: localAnswerSdp });
+      }
+
+      return;
+    }
+
+    seenOfferSdp = message.sdp;
+  } else {
+    if (seenAnswerSdp === message.sdp) {
+      return;
+    }
+
+    seenAnswerSdp = message.sdp;
+    stopOfferRetry();
+  }
+
+  try {
+    await getLocalMedia();
+    const connection = createPeer(peerOptions);
+
+    if (peer === connection && connection.getSenders().length === 0 && localStream !== null) {
+      for (const track of localStream.getTracks()) {
+        connection.addTrack(track, localStream);
+      }
+    }
+
+    await connection.setRemoteDescription({ type: message.sdpType, sdp: message.sdp });
+
+    for (const candidate of pendingCandidates) {
+      await connection.addIceCandidate(candidate);
+    }
+
+    pendingCandidates = [];
+
+    if (message.sdpType === "offer") {
+      const answer = await connection.createAnswer();
+      await connection.setLocalDescription(answer);
+      localAnswerSdp = answer.sdp;
+      post({ type: "sdp", sdpType: "answer", sdp: answer.sdp });
+    }
+
+    setStatus("Đã kết nối âm thanh và video.");
+  } catch (error) {
+    fail("Không thể xử lý tín hiệu kết nối video.");
+  }
+}
+
+async function applyRemoteIce(message) {  const candidate = {
+    candidate: message.candidate,
+    sdpMid: message.sdpMid ?? null,
+    sdpMLineIndex: message.sdpMLineIndex ?? null,
+  };
+
+  if (peer === null || peer.remoteDescription === null) {
+    pendingCandidates.push(candidate);
+    return;
+  }
+
+  try {
+    await peer.addIceCandidate(candidate);
+  } catch (error) {
+    // A late candidate after a closed connection is harmless.
+  }
+}
+
+function createTile(identity, isLocal = false) {
+  const existing = tiles.get(identity);
+
+  if (existing !== undefined) {
+    return existing;
+  }
+
+  const tile = document.createElement("section");
+  tile.className = "tile";
+  const video = document.createElement("video");
+  video.autoplay = true;
+  video.playsInline = true;
+  if (isLocal) {
+    video.muted = true;
+    tile.classList.add("local");
+  }
+  const label = document.createElement("span");
+  label.className = "label";
+  label.textContent = isLocal ? "Bạn" : "Người tham gia";
+  tile.appendChild(video);
+  tile.appendChild(label);
+  participants.appendChild(tile);
+  const entry = { tile, video };
+  tiles.set(identity, entry);
+
+  return entry;
+}
+
+function removeTile(identity) {
+  const entry = tiles.get(identity);
+
+  if (entry === undefined) {
+    return;
+  }
+
+  entry.tile.remove();
+  tiles.delete(identity);
+}
+
+function attachPublishedTrack(track, publication, participant) {
+  const identity = participant.identity;
+
+  if (track.kind === "video") {
+    const tile = createTile(identity);
+    track.attach(tile.video);
+    return;
+  }
+
+  if (track.kind === "audio") {
+    const audio = track.attach();
+    audio.autoplay = true;
+    audio.style.display = "none";
+    participants.appendChild(audio);
+  }
+}
+
+function detachPublishedTrack(track) {
+  for (const element of track.detach()) {
+    element.remove();
+  }
+}
+
+async function startLiveKit(message) {
+  mode = "livekit";
+  setStatus("Đang kết nối phòng gọi...");
+
+  if (!window.LivekitClient) {
+    fail("Không thể tải bộ điều khiển phòng gọi.");
+    return;
+  }
+
+  try {
+    const { Room, RoomEvent, Track } = window.LivekitClient;
+    liveKitRoom = new Room({ adaptiveStream: true, dynacast: true });
+
+    liveKitRoom.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
+      attachPublishedTrack(track, publication, participant);
+    });
+    liveKitRoom.on(RoomEvent.TrackUnsubscribed, (track) => {
+      detachPublishedTrack(track);
+    });
+    liveKitRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
+      removeTile(participant.identity);
+    });
+    liveKitRoom.on(RoomEvent.Disconnected, () => {
+      if (!ended) {
+        post({ type: "ended" });
+      }
+      setStatus("Đã rời phòng gọi.");
+    });
+
+    await liveKitRoom.connect(message.url, message.token);
+    await liveKitRoom.localParticipant.setCameraEnabled(true);
+    await liveKitRoom.localParticipant.setMicrophoneEnabled(true);
+
+    const cameraPublication = liveKitRoom.localParticipant.getTrackPublication(
+      Track.Source.Camera,
+    );
+
+    if (cameraPublication !== undefined && cameraPublication.track !== undefined) {
+      cameraPublication.track.attach(localVideo);
+    }
+
+    for (const participant of liveKitRoom.remoteParticipants.values()) {
+      for (const publication of participant.trackPublications.values()) {
+        if (publication.track !== undefined && publication.isSubscribed) {
+          attachPublishedTrack(publication.track, publication, participant);
+        }
+      }
+    }
+
+    setStatus("Đã vào phòng gọi.");
+  } catch (error) {
+    fail("Không thể vào phòng gọi. Hãy kiểm tra LiveKit và quyền camera.");
+  }
+}
+
+async function setMicrophoneEnabled(enabled) {
+  micEnabled = enabled;
+  micButton.textContent = micEnabled ? "Tắt micro" : "Bật micro";
+  micButton.classList.toggle("off", !micEnabled);
+  micButton.setAttribute("aria-pressed", String(!micEnabled));
+
+  try {
+    if (mode === "peer" && localStream !== null) {
+      for (const track of localStream.getAudioTracks()) {
+        track.enabled = micEnabled;
+      }
+    } else if (mode === "livekit" && liveKitRoom !== null) {
+      await liveKitRoom.localParticipant.setMicrophoneEnabled(micEnabled);
+    }
+  } catch (error) {
+    fail("Không thể thay đổi trạng thái micro.");
+    return;
+  }
+
+  post({ type: "state", micEnabled, cameraEnabled });
+}
+
+async function setCameraEnabled(enabled) {
+  cameraEnabled = enabled;
+  cameraButton.textContent = cameraEnabled ? "Tắt camera" : "Bật camera";
+  cameraButton.classList.toggle("off", !cameraEnabled);
+  cameraButton.setAttribute("aria-pressed", String(!cameraEnabled));
+
+  try {
+    if (mode === "peer" && localStream !== null) {
+      for (const track of localStream.getVideoTracks()) {
+        track.enabled = cameraEnabled;
+      }
+    } else if (mode === "livekit" && liveKitRoom !== null) {
+      await liveKitRoom.localParticipant.setCameraEnabled(cameraEnabled);
+    }
+  } catch (error) {
+    fail("Không thể thay đổi trạng thái camera.");
+    return;
+  }
+
+  post({ type: "state", micEnabled, cameraEnabled });
+}
+
+async function toggleMicrophone() {
+  await setMicrophoneEnabled(!micEnabled);
+}
+
+async function toggleCamera() {
+  await setCameraEnabled(!cameraEnabled);
+}
+
+function stopAll() {
+  if (ended) {
+    return;
+  }
+
+  ended = true;
+
+  if (localStream !== null) {
+    for (const track of localStream.getTracks()) {
+      track.stop();
+    }
+    localStream = null;
+  }
+
+  if (peer !== null) {
+    peer.close();
+    peer = null;
+  }
+
+  if (liveKitRoom !== null) {
+    liveKitRoom.disconnect();
+    liveKitRoom = null;
+  }
+
+  pendingCandidates = [];
+  pendingRemoteSdp = null;
+  seenOfferSdp = null;
+  seenAnswerSdp = null;
+  localAnswerSdp = null;
+  stopOfferRetry();
+  localVideo.srcObject = null;
+  remoteVideo.srcObject = null;
+  remoteTile.hidden = true;
+  setStatus("Cuộc gọi đã kết thúc.");
+  post({ type: "ended" });
+}
+
+async function handleHostMessage(message) {
+  if (message === null || message.v !== 1) {
+    return;
+  }
+
+  switch (message.type) {
+    case "start-peer":
+      startPeer({
+        iceServers: message.iceServers || [],
+        role: message.role,
+        targetType: message.targetType,
+        targetId: message.targetId,
+        toUserId: message.toUserId,
+      });
+      break;
+    case "start-livekit":
+      startLiveKit(message);
+      break;
+    case "remote-sdp":
+      applyRemoteSdp(message);
+      break;
+    case "remote-ice":
+      applyRemoteIce(message);
+      break;
+    case "set-muted":
+      await setMicrophoneEnabled(!message.muted);
+      break;
+    case "set-camera":
+      await setCameraEnabled(message.enabled);
+      break;
+    case "stop":
+      stopAll();
+      break;
+    default:
+      break;
+  }
+}
+
+window.chrome.webview.addEventListener("message", (event) => {
+  void handleHostMessage(event.data);
+});
+
+micButton.addEventListener("click", () => toggleMicrophone());
+cameraButton.addEventListener("click", () => toggleCamera());
+leaveButton.addEventListener("click", () => stopAll());
+
+setStatus("Sẵn sàng. Nhấn tham gia để bật camera và micro.");
+post({ type: "ready" });

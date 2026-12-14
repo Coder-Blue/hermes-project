@@ -6,6 +6,8 @@ public interface IRealtimeClient : IAsyncDisposable
 {
     event EventHandler<RealtimeDomainEvent>? DomainEventReceived;
 
+    event EventHandler<RealtimeSignalFrame>? SignalReceived;
+
     event EventHandler<bool>? ConnectionChanged;
 
     bool IsConnected { get; }
@@ -15,4 +17,27 @@ public interface IRealtimeClient : IAsyncDisposable
     Task DisconnectAsync(CancellationToken cancellationToken);
 
     Task SendPingAsync(CancellationToken cancellationToken);
+
+    Task SendOfferAsync(
+        string targetType,
+        string targetId,
+        string toUserId,
+        string sdp,
+        CancellationToken cancellationToken);
+
+    Task SendAnswerAsync(
+        string targetType,
+        string targetId,
+        string toUserId,
+        string sdp,
+        CancellationToken cancellationToken);
+
+    Task SendIceCandidateAsync(
+        string targetType,
+        string targetId,
+        string toUserId,
+        string candidate,
+        string? sdpMid,
+        int? sdpMLineIndex,
+        CancellationToken cancellationToken);
 }

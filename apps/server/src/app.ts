@@ -6,6 +6,7 @@ import { loadServerEnv } from "./lib/env.js";
 import { createIdempotencyStore } from "./lib/idempotency.js";
 import { logger } from "./lib/logger.js";
 import { createInMemoryRateLimiter } from "./lib/rate-limiter.js";
+import { loadTurnConfig } from "./lib/turn.js";
 import { createAuthMiddleware, createDevTokenVerifier } from "./middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { createMetricsRegistry } from "./lib/metrics.js";
@@ -126,6 +127,7 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
   const idempotencyStore = deps.idempotencyStore ?? createIdempotencyStore({ clock });
   const rateLimiter = deps.rateLimiter ?? createInMemoryRateLimiter({ clock });
   const metrics = deps.metrics ?? createMetricsRegistry();
+  const turnConfig = loadTurnConfig(envSource);
 
   const sfuTokenIssuer =
     deps.sfuTokenIssuer !== undefined
@@ -328,6 +330,9 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
     createRealtimeRoutes({
       hub: realtimeHub,
       tokenVerifier,
+      authMiddleware,
+      turnConfig,
+      clock,
     }),
   );
 

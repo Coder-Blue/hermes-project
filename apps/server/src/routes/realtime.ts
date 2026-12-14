@@ -1,17 +1,28 @@
 import { upgradeWebSocket } from "@hono/node-server";
 import type { WSMessageReceive } from "hono/ws";
 import * as v from "valibot";
-import { type AppRouter, appFactory, getAuth, setAuth } from "../context/app-context.js";
+import {
+  type AppMiddleware,
+  type AppRouter,
+  appFactory,
+  getAuth,
+  setAuth,
+} from "../context/app-context.js";
 import type { TokenVerifier } from "../domain/auth.js";
 import { appError } from "../lib/app-error.js";
 import { logger } from "../lib/logger.js";
+import { type TurnConfig, createIceServers } from "../lib/turn.js";
 import { parseQuery } from "../middleware/validate.js";
 import { REALTIME_PROTOCOL_VERSION, WsHandshakeQuerySchema } from "../schemas/realtime.schema.js";
 import type { RealtimeHub } from "../types/realtime.js";
+import type { Clock } from "../types/runtime.js";
 
 export type RealtimeRouteDependencies = {
   hub: RealtimeHub;
   tokenVerifier: TokenVerifier | null;
+  authMiddleware: AppMiddleware;
+  turnConfig: TurnConfig;
+  clock: Clock;
 };
 
 function extractBearerToken(headerValue: string | undefined): string | null {
@@ -44,6 +55,13 @@ async function decodeMessageData(data: WSMessageReceive): Promise<string> {
 
 export function createRealtimeRoutes(deps: RealtimeRouteDependencies): AppRouter {
   const router = appFactory.createApp();
+
+  router.use("/ice", deps.authMiddleware);
+  router.get("/ice", (c) => {
+    const principal = getAuth(c);
+
+    return c.json(createIceServers(deps.turnConfig, principal.uid, deps.clock()));
+  });
 
   router.use("/ws", async (c, next) => {
     if (deps.tokenVerifier === null) {

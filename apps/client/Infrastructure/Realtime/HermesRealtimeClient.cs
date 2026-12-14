@@ -4,6 +4,7 @@ using System.Text.Json;
 using client.Application.Contracts;
 using client.Application.Ports;
 using client.Infrastructure.Configuration;
+using client.Infrastructure.Http;
 
 namespace client.Infrastructure.Realtime;
 
@@ -22,6 +23,8 @@ public sealed class HermesRealtimeClient(
     private Task? heartbeatTask;
 
     public event EventHandler<RealtimeDomainEvent>? DomainEventReceived;
+
+    public event EventHandler<RealtimeSignalFrame>? SignalReceived;
 
     public event EventHandler<bool>? ConnectionChanged;
 
@@ -96,6 +99,77 @@ public sealed class HermesRealtimeClient(
             cancellationToken);
     }
 
+    public Task SendOfferAsync(
+        string targetType,
+        string targetId,
+        string toUserId,
+        string sdp,
+        CancellationToken cancellationToken) =>
+        SendSignalAsync(
+            new RealtimeOutboundSignal(1, "webrtc.offer", targetType, targetId, toUserId, sdp, null, null, null),
+            cancellationToken);
+
+    public Task SendAnswerAsync(
+        string targetType,
+        string targetId,
+        string toUserId,
+        string sdp,
+        CancellationToken cancellationToken) =>
+        SendSignalAsync(
+            new RealtimeOutboundSignal(1, "webrtc.answer", targetType, targetId, toUserId, sdp, null, null, null),
+            cancellationToken);
+
+    public Task SendIceCandidateAsync(
+        string targetType,
+        string targetId,
+        string toUserId,
+        string candidate,
+        string? sdpMid,
+        int? sdpMLineIndex,
+        CancellationToken cancellationToken) =>
+        SendSignalAsync(
+            new RealtimeOutboundSignal(
+                1,
+                "webrtc.ice",
+                targetType,
+                targetId,
+                toUserId,
+                null,
+                candidate,
+                sdpMid,
+                sdpMLineIndex),
+            cancellationToken);
+
+    private async Task SendSignalAsync(
+        RealtimeOutboundSignal signal,
+        CancellationToken cancellationToken)
+    {
+        ClientWebSocket? current = socket;
+
+        if (current is null || current.State != WebSocketState.Open)
+        {
+            throw new HermesApiException(
+                "REALTIME_DISCONNECTED",
+                "Kết nối thời gian thực chưa sẵn sàng. Vui lòng thử lại.",
+                503,
+                null);
+        }
+
+        string payload = SerializeSignal(signal);
+        byte[] bytes = Encoding.UTF8.GetBytes(payload);
+
+        await current.SendAsync(
+            bytes,
+            WebSocketMessageType.Text,
+            endOfMessage: true,
+            cancellationToken);
+    }
+
+    internal static string SerializeSignal(RealtimeOutboundSignal signal) =>
+        JsonSerializer.Serialize(
+            signal,
+            RealtimeSignalJsonContext.Default.RealtimeOutboundSignal);
+
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref disposed, 1) != 0)
@@ -158,11 +232,22 @@ public sealed class HermesRealtimeClient(
 
             string? conversationId = ReadString(domainEvent, "conversationId");
             string? senderId = null;
+            string? callId = null;
+            string? callerId = null;
+            string? calleeId = null;
 
             if (domainEvent.TryGetProperty("message", out JsonElement message) &&
                 message.ValueKind == JsonValueKind.Object)
             {
                 senderId = ReadString(message, "senderId");
+            }
+
+            if (domainEvent.TryGetProperty("call", out JsonElement call) &&
+                call.ValueKind == JsonValueKind.Object)
+            {
+                callId = ReadString(call, "id");
+                callerId = ReadString(call, "callerId");
+                calleeId = ReadString(call, "calleeId");
             }
 
             List<string> userIds = [];
@@ -187,7 +272,51 @@ public sealed class HermesRealtimeClient(
                 senderId,
                 userIds,
                 ReadString(domainEvent, "removedBy"),
-                ReadString(domainEvent, "reason"));
+                ReadString(domainEvent, "reason"),
+                callId,
+                callerId,
+                calleeId);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    internal static RealtimeSignalFrame? ParseSignalFrame(string payload)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(payload);
+            JsonElement root = document.RootElement;
+            string? type = ReadString(root, "type");
+
+            if (type is not ("webrtc.offer" or "webrtc.answer" or "webrtc.ice") ||
+                ReadString(root, "fromUserId") is not string fromUserId ||
+                ReadString(root, "targetType") is not string targetType ||
+                ReadString(root, "targetId") is not string targetId)
+            {
+                return null;
+            }
+
+            int? sdpMLineIndex = null;
+
+            if (root.TryGetProperty("sdpMLineIndex", out JsonElement index) &&
+                index.ValueKind == JsonValueKind.Number &&
+                index.TryGetInt32(out int parsedIndex))
+            {
+                sdpMLineIndex = parsedIndex;
+            }
+
+            return new RealtimeSignalFrame(
+                type,
+                fromUserId,
+                targetType,
+                targetId,
+                ReadString(root, "sdp"),
+                ReadString(root, "candidate"),
+                ReadString(root, "sdpMid"),
+                sdpMLineIndex);
         }
         catch (JsonException)
         {
@@ -236,6 +365,13 @@ public sealed class HermesRealtimeClient(
                 if (domainEvent is not null)
                 {
                     DomainEventReceived?.Invoke(this, domainEvent);
+                }
+
+                RealtimeSignalFrame? signal = ParseSignalFrame(payload);
+
+                if (signal is not null)
+                {
+                    SignalReceived?.Invoke(this, signal);
                 }
             }
         }

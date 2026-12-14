@@ -1,7 +1,8 @@
 # ADR 0002: WebView2 media surface
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
+- Implementation: `apps/client/Main/Media`, `apps/client/Assets/Media`
 
 ## Context
 
@@ -28,23 +29,30 @@ Host the media experience in a `WebView2` control inside the WinForms client.
 
 ## Bridge contract
 
-Every bridge message has a `type`, `version`, and payload. Both sides validate
-the type, size, and session id before acting.
+Every bridge message has `v: 1`, a `type`, and a payload. Both sides validate
+the protocol version and type before acting. The embedded page runs on the
+`https://hermes.media` virtual host, navigation is restricted to that origin,
+and camera and microphone permissions are granted only to it.
 
-Planned message types:
+| Direction     | Type            | Purpose                                          |
+| ------------- | --------------- | ------------------------------------------------ |
+| native to web | `start-peer`    | Spark or call id, peer user, role, and ICE servers |
+| native to web | `start-livekit` | Room scoped LiveKit URL and token                |
+| native to web | `remote-sdp`    | remote offer or answer                           |
+| native to web | `remote-ice`    | remote ICE candidate                             |
+| native to web | `set-muted`     | change the microphone state                      |
+| native to web | `set-camera`    | change the camera state                          |
+| native to web | `stop`          | stop capture and leave the call                  |
+| web to native | `ready`         | local preview is ready                           |
+| web to native | `sdp`           | local offer or answer                            |
+| web to native | `ice`           | local ICE candidate                              |
+| web to native | `state`         | microphone and camera state                      |
+| web to native | `ended`         | the call ended inside the media page             |
+| web to native | `error`         | permission, device, or connection failure        |
 
-| Direction     | Type            | Purpose                                         |
-| ------------- | --------------- | ----------------------------------------------- |
-| native to web | `session.start` | pass Spark id, signaling URL, and TURN config   |
-| native to web | `media.start`   | start capture when the Spark is active          |
-| native to web | `media.stop`    | stop capture and release devices                |
-| web to native | `media.ready`   | local preview is ready                          |
-| web to native | `media.error`   | permission, device, or connection failure       |
-| web to native | `peer.state`    | connection state and quality                    |
-| either        | `session.end`   | end the Spark and tear down the peer connection |
-
-The bridge never carries access tokens in a URL. Use a short-lived,
-session-scoped credential and clear it when the Spark ends.
+The bridge never carries the Hermes access token. The server issues short-lived
+TURN credentials and session-scoped LiveKit tokens; the page clears them when
+the call ends.
 
 ## Rationale
 
@@ -77,6 +85,7 @@ session-scoped credential and clear it when the Spark ends.
 
 ## Follow-ups
 
-- Prove the bridge with a two-user local Spark before building chat.
+- Verify a two-user Spark and a group Room with real devices on Windows.
+- Decide whether weak uplinks should downgrade to audio-only automatically.
 - Measure end-to-end latency and CPU on a mid-range Windows laptop.
 - Document the WebView2 runtime installation and update path.

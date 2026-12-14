@@ -154,6 +154,11 @@ LIVEKIT_URL=wss://your-project.livekit.cloud
 LIVEKIT_API_KEY=your-livekit-key
 LIVEKIT_API_SECRET=your-livekit-secret
 
+# Optional: short-lived TURN credentials. Requires a coturn server.
+# TURN_URLS=turn:turn.yourdomain.example:3478?transport=udp
+# TURN_SECRET=replace-with-the-coturn-shared-secret
+# TURN_TTL_SECONDS=300
+
 HERMES_DOMAIN=hermes-yourname.duckdns.org
 HERMES_SERVER_IMAGE=ghcr.io/owner/repository/server:latest
 ```

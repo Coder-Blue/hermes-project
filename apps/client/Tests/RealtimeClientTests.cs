@@ -1,3 +1,4 @@
+using System.Text.Json;
 using client.Application.Contracts;
 using client.Infrastructure.Realtime;
 using Xunit;
@@ -73,6 +74,159 @@ public sealed class RealtimeClientTests
         Assert.Equal("friend.removed", domainEvent.Type);
         Assert.Equal(["u1", "u2"], domainEvent.UserIds);
         Assert.Equal("blocked", domainEvent.Reason);
+    }
+
+    [Fact]
+    public void ParsesACallInviteDomainEvent()
+    {
+        const string payload = """
+            {
+              "v": 1,
+              "type": "domain.event",
+              "event": {
+                "type": "call.invited",
+                "call": {
+                  "id": "call-1",
+                  "callerId": "u2",
+                  "calleeId": "u1",
+                  "state": "ringing",
+                  "createdAt": "2026-01-01T00:00:00.000Z",
+                  "ringExpiresAt": "2026-01-01T00:00:30.000Z"
+                },
+                "recipientIds": ["u1", "u2"],
+                "occurredAt": "2026-01-01T00:00:00.000Z"
+              }
+            }
+            """;
+
+        RealtimeDomainEvent? domainEvent = HermesRealtimeClient.ParseDomainEvent(payload);
+
+        Assert.NotNull(domainEvent);
+        Assert.Equal("call.invited", domainEvent.Type);
+        Assert.Equal("call-1", domainEvent.CallId);
+        Assert.Equal("u2", domainEvent.CallerId);
+        Assert.Equal("u1", domainEvent.CalleeId);
+    }
+
+    [Fact]
+    public void ParsesAWebRtcOfferFrame()
+    {
+        const string payload = """
+            {
+              "v": 1,
+              "type": "webrtc.offer",
+              "fromUserId": "u2",
+              "targetType": "call",
+              "targetId": "call-1",
+              "sdp": "v=0",
+              "sentAt": "2026-01-01T00:00:00.000Z"
+            }
+            """;
+
+        RealtimeSignalFrame? frame = HermesRealtimeClient.ParseSignalFrame(payload);
+
+        Assert.NotNull(frame);
+        Assert.Equal("webrtc.offer", frame.Type);
+        Assert.Equal("u2", frame.FromUserId);
+        Assert.Equal("call", frame.TargetType);
+        Assert.Equal("call-1", frame.TargetId);
+        Assert.Equal("v=0", frame.Sdp);
+    }
+
+    [Fact]
+    public void ParsesAWebRtcIceFrame()
+    {
+        const string payload = """
+            {
+              "v": 1,
+              "type": "webrtc.ice",
+              "fromUserId": "u2",
+              "targetType": "spark",
+              "targetId": "spark-1",
+              "candidate": "candidate:1",
+              "sdpMid": "0",
+              "sdpMLineIndex": 0,
+              "sentAt": "2026-01-01T00:00:00.000Z"
+            }
+            """;
+
+        RealtimeSignalFrame? frame = HermesRealtimeClient.ParseSignalFrame(payload);
+
+        Assert.NotNull(frame);
+        Assert.Equal("webrtc.ice", frame.Type);
+        Assert.Equal("candidate:1", frame.Candidate);
+        Assert.Equal("0", frame.SdpMid);
+        Assert.Equal(0, frame.SdpMLineIndex);
+    }
+
+    [Fact]
+    public void IgnoresFramesThatAreNotWebRtcSignals()
+    {
+        Assert.Null(HermesRealtimeClient.ParseSignalFrame("not-json"));
+        Assert.Null(
+            HermesRealtimeClient.ParseSignalFrame("""{ "v": 1, "type": "pong" }"""));
+        Assert.Null(
+            HermesRealtimeClient.ParseSignalFrame(
+                """
+                {
+                  "v": 1,
+                  "type": "webrtc.offer",
+                  "fromUserId": "u2",
+                  "targetType": "call"
+                }
+                """));
+    }
+
+    [Fact]
+    public void SerializesAnOutboundSignalWithTheServerFieldNames()
+    {
+        string json = HermesRealtimeClient.SerializeSignal(
+            new RealtimeOutboundSignal(
+                1,
+                "webrtc.offer",
+                "call",
+                "call-1",
+                "u2",
+                "v=0",
+                null,
+                null,
+                null));
+
+        using JsonDocument document = JsonDocument.Parse(json);
+        JsonElement root = document.RootElement;
+
+        Assert.Equal(1, root.GetProperty("v").GetInt32());
+        Assert.Equal("webrtc.offer", root.GetProperty("type").GetString());
+        Assert.Equal("call", root.GetProperty("targetType").GetString());
+        Assert.Equal("call-1", root.GetProperty("targetId").GetString());
+        Assert.Equal("u2", root.GetProperty("toUserId").GetString());
+        Assert.Equal("v=0", root.GetProperty("sdp").GetString());
+        Assert.False(root.TryGetProperty("candidate", out _));
+    }
+
+    [Fact]
+    public void SerializesAnOutboundIceCandidateWithTheServerFieldNames()
+    {
+        string json = HermesRealtimeClient.SerializeSignal(
+            new RealtimeOutboundSignal(
+                1,
+                "webrtc.ice",
+                "spark",
+                "spark-1",
+                "u2",
+                null,
+                "candidate:1",
+                "0",
+                0));
+
+        using JsonDocument document = JsonDocument.Parse(json);
+        JsonElement root = document.RootElement;
+
+        Assert.Equal("webrtc.ice", root.GetProperty("type").GetString());
+        Assert.Equal("candidate:1", root.GetProperty("candidate").GetString());
+        Assert.Equal("0", root.GetProperty("sdpMid").GetString());
+        Assert.Equal(0, root.GetProperty("sdpMLineIndex").GetInt32());
+        Assert.False(root.TryGetProperty("sdp", out _));
     }
 
     [Fact]

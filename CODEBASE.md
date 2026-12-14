@@ -34,8 +34,9 @@ M3 queue/matching, M4 social rules, M5 chat, M6 room lifecycle, and M8 direct
 calls/SFU boundary are implemented in memory behind their ports. F8 adds
 Firestore room/call adapters and the LiveKit Cloud signer; the default runtime
 still selects in-memory storage and the dev SFU issuer. The Windows client now
-talks to the server for the product flows listed in `docs/INTEGRATION.md`.
-WebView2/WebRTC media remains the next release blocker.
+talks to the server for the product flows listed in `docs/INTEGRATION.md`,
+including the WebView2 camera and microphone surface, WebRTC signaling with
+TURN fallback, and LiveKit group Rooms.
 
 ## Runtime shape
 
@@ -382,13 +383,15 @@ source-generated JSON implementation. `HermesSessionService` owns the current
 session and never exposes a token to a form. `HermesClientComposition` is the
 only place that builds `HttpClient` instances, through `IHttpClientFactory`.
 `HermesRealtimeClient` keeps the authenticated WebSocket, sends a 20-second
-ping, and surfaces `domain.event` frames to the shell. The WebView2 media
-bridge is the remaining Infrastructure piece.
+ping, surfaces `domain.event` frames, and sends and receives `webrtc.offer`,
+`webrtc.answer`, and `webrtc.ice` frames. `Main/Media` owns the WebView2 surface,
+the narrow JSON bridge, and the media form for Sparks, direct calls, and Rooms.
 
 The media surface is a WebView2 control. The native client owns navigation,
 chat, friendship, and settings; the embedded page owns camera and microphone
-capture for peer-to-peer Sparks and SFU Rooms through a narrow contract. See
-`docs/adr/0002-media-surface.md` and `docs/adr/0004-group-call-topology.md`.
+capture for peer-to-peer Sparks, direct calls, and SFU Rooms through a narrow
+contract. See `docs/adr/0002-media-surface.md` and
+`docs/adr/0004-group-call-topology.md`.
 
 ## Data model and state machines
 
