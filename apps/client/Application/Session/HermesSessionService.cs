@@ -1,5 +1,6 @@
 using client.Application.Contracts;
 using client.Application.Ports;
+using client.Infrastructure.Http;
 
 namespace client.Application.Session;
 
@@ -9,6 +10,40 @@ public sealed class HermesSessionService(
     IHermesApi api) : ISessionService
 {
     public HermesSession? Current { get; private set; }
+
+    public bool HasSavedSession => tokenStore.Current is not null;
+
+    public async Task<HermesSession?> TryRestoreSessionAsync(CancellationToken cancellationToken)
+    {
+        if (tokenStore.Current is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            AuthSessionResponse response = await api.GetSessionAsync(cancellationToken);
+
+            if (response.NeedsAgeVerification)
+            {
+                tokenStore.Clear();
+
+                return null;
+            }
+
+            ProfileResponse profile = await api.GetProfileAsync(cancellationToken);
+            var restored = new HermesSession(response.User.Id, response.User, profile.Profile);
+            Current = restored;
+
+            return restored;
+        }
+        catch (HermesApiException error) when (error.StatusCode is 400 or 401 or 403)
+        {
+            tokenStore.Clear();
+
+            return null;
+        }
+    }
 
     public async Task<AuthResult> SignInAsync(
         string email,

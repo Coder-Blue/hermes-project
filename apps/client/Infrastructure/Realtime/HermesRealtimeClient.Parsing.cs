@@ -10,6 +10,16 @@ public sealed partial class HermesRealtimeClient
             signal,
             RealtimeSignalJsonContext.Default.RealtimeOutboundSignal);
 
+    internal static string SerializeChat(RealtimeOutboundChat chat) =>
+        JsonSerializer.Serialize(
+            chat,
+            RealtimeSignalJsonContext.Default.RealtimeOutboundChat);
+
+    internal static string SerializeTyping(RealtimeOutboundTyping typing) =>
+        JsonSerializer.Serialize(
+            typing,
+            RealtimeSignalJsonContext.Default.RealtimeOutboundTyping);
+
     internal static RealtimeDomainEvent? ParseDomainEvent(string payload)
     {
         try
@@ -105,6 +115,62 @@ public sealed partial class HermesRealtimeClient
                 ReadString(root, "candidate"),
                 ReadString(root, "sdpMid"),
                 ReadInt32(root, "sdpMLineIndex"));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    internal static RealtimeCallChatFrame? ParseCallChatFrame(string payload)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(payload);
+            JsonElement root = document.RootElement;
+
+            if (ReadInt32(root, "v") != 1 ||
+                ReadString(root, "type") != "call.chat" ||
+                ReadString(root, "fromUserId") is not string fromUserId ||
+                ReadString(root, "targetType") is not string targetType ||
+                ReadString(root, "targetId") is not string targetId ||
+                ReadString(root, "body") is not string body ||
+                ReadString(root, "sentAt") is not string sentAt ||
+                body.Length is < 1 or > 500)
+            {
+                return null;
+            }
+
+            return new RealtimeCallChatFrame(
+                fromUserId,
+                targetType,
+                targetId,
+                body,
+                sentAt);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    internal static RealtimeTypingFrame? ParseTypingFrame(string payload)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(payload);
+            JsonElement root = document.RootElement;
+
+            if (ReadInt32(root, "v") != 1 ||
+                ReadString(root, "type") != "chat.typing" ||
+                ReadString(root, "conversationId") is not string conversationId ||
+                ReadString(root, "fromUserId") is not string fromUserId ||
+                ReadString(root, "sentAt") is not string sentAt)
+            {
+                return null;
+            }
+
+            return new RealtimeTypingFrame(conversationId, fromUserId, sentAt);
         }
         catch (JsonException)
         {

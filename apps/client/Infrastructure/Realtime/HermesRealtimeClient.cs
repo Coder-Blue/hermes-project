@@ -26,6 +26,10 @@ public sealed partial class HermesRealtimeClient(
 
     public event EventHandler<RealtimeSignalFrame>? SignalReceived;
 
+    public event EventHandler<RealtimeCallChatFrame>? CallChatReceived;
+
+    public event EventHandler<RealtimeTypingFrame>? TypingReceived;
+
     public event EventHandler<RealtimeErrorFrame>? ErrorReceived;
 
     public event EventHandler<bool>? ConnectionChanged;
@@ -134,11 +138,28 @@ public sealed partial class HermesRealtimeClient(
                 sdpMLineIndex),
             cancellationToken);
 
-    private async Task SendSignalAsync(
+    public Task SendCallChatAsync(
+        string targetType,
+        string targetId,
+        string? toUserId,
+        string body,
+        CancellationToken cancellationToken) =>
+        SendPayloadAsync(
+            SerializeChat(new RealtimeOutboundChat(1, "call.chat", targetType, targetId, toUserId, body)),
+            cancellationToken);
+
+    public Task SendTypingAsync(string conversationId, CancellationToken cancellationToken) =>
+        SendPayloadAsync(
+            SerializeTyping(new RealtimeOutboundTyping(1, "chat.typing", conversationId)),
+            cancellationToken);
+
+    private Task SendSignalAsync(
         RealtimeOutboundSignal signal,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        SendPayloadAsync(SerializeSignal(signal), cancellationToken);
+
+    private async Task SendPayloadAsync(string payload, CancellationToken cancellationToken)
     {
-        string payload = SerializeSignal(signal);
         byte[] bytes = Encoding.UTF8.GetBytes(payload);
 
         if (!await TrySendAsync(bytes, cancellationToken))
@@ -279,6 +300,20 @@ public sealed partial class HermesRealtimeClient(
                 if (signal is not null)
                 {
                     SignalReceived?.Invoke(this, signal);
+                }
+
+                RealtimeCallChatFrame? chat = ParseCallChatFrame(payload);
+
+                if (chat is not null)
+                {
+                    CallChatReceived?.Invoke(this, chat);
+                }
+
+                RealtimeTypingFrame? typing = ParseTypingFrame(payload);
+
+                if (typing is not null)
+                {
+                    TypingReceived?.Invoke(this, typing);
                 }
 
                 RealtimeErrorFrame? error = ParseErrorFrame(payload);

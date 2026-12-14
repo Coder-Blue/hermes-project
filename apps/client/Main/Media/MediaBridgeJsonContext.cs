@@ -29,6 +29,8 @@ internal sealed record MediaToggleMessage(int V, string Type, bool? Muted, bool?
 
 internal sealed record MediaQualityMessage(int V, string Type, string Level, bool Downgrade);
 
+internal sealed record MediaChatMessage(int V, string Type, string FromUserId, string Body, string SentAt);
+
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
@@ -39,6 +41,7 @@ internal sealed record MediaQualityMessage(int V, string Type, string Level, boo
 [JsonSerializable(typeof(MediaSimpleMessage))]
 [JsonSerializable(typeof(MediaToggleMessage))]
 [JsonSerializable(typeof(MediaQualityMessage))]
+[JsonSerializable(typeof(MediaChatMessage))]
 internal sealed partial class MediaBridgeJsonContext : JsonSerializerContext
 {
 }

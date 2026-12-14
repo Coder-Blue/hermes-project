@@ -47,27 +47,26 @@ public sealed class AgeVerificationForm : HermesForm
             card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         }
 
-        card.Controls.Add(
-            new Label
-            {
-                AutoSize = true,
-                Font = Fonts.Title,
-                ForeColor = AppPalette.TextPrimary,
-                Text = "Hoàn tất xác minh độ tuổi",
-            },
-            0,
-            0);
-        card.Controls.Add(
-            new Label
-            {
-                AutoSize = true,
-                Font = Fonts.Body,
-                ForeColor = AppPalette.TextMuted,
-                MaximumSize = new Size(440, 0),
-                Text = "Hermes chỉ dành cho người từ 18 tuổi. Ngày sinh được lưu riêng tư và không hiển thị với người khác.",
-            },
-            0,
-            1);
+        var title = new Label
+        {
+            AutoSize = true,
+            BackColor = AppPalette.Surface,
+            Font = Fonts.Title,
+            ForeColor = AppPalette.TextPrimary,
+            Text = "Hoàn tất xác minh độ tuổi",
+        };
+        card.Controls.Add(title, 0, 0);
+
+        var subtitle = new Label
+        {
+            AutoSize = true,
+            BackColor = AppPalette.Surface,
+            Font = Fonts.Body,
+            ForeColor = AppPalette.TextMuted,
+            MaximumSize = new Size(440, 0),
+            Text = "Hermes chỉ dành cho người từ 18 tuổi. Ngày sinh được lưu riêng tư và không hiển thị với người khác.",
+        };
+        card.Controls.Add(subtitle, 0, 1);
 
         txtDisplayName = new AppTextBox
         {
@@ -81,6 +80,7 @@ public sealed class AgeVerificationForm : HermesForm
         var dateLabel = new Label
         {
             AutoSize = true,
+            BackColor = AppPalette.Surface,
             Font = Fonts.BodyStrong,
             ForeColor = AppPalette.TextBody,
             Margin = new Padding(0, 12, 0, 6),
@@ -120,6 +120,7 @@ public sealed class AgeVerificationForm : HermesForm
         lblError = new Label
         {
             AutoSize = true,
+            BackColor = AppPalette.Surface,
             Font = Fonts.Caption,
             ForeColor = AppPalette.Danger,
             Margin = new Padding(0, 8, 0, 0),
@@ -156,6 +157,28 @@ public sealed class AgeVerificationForm : HermesForm
 
         Controls.Add(card);
         CardSurface.Apply(card);
+
+        // MaterialSkin resets child fonts and label surfaces when a control tree is attached.
+        title.BackColor = AppPalette.Surface;
+        title.ForeColor = AppPalette.TextPrimary;
+        title.Font = Fonts.Title;
+        subtitle.BackColor = AppPalette.Surface;
+        subtitle.ForeColor = AppPalette.TextMuted;
+        subtitle.Font = Fonts.Body;
+        dateLabel.BackColor = AppPalette.Surface;
+        dateLabel.ForeColor = AppPalette.TextBody;
+        dateLabel.Font = Fonts.BodyStrong;
+        lblError.BackColor = AppPalette.Surface;
+        lblError.ForeColor = AppPalette.Danger;
+        lblError.Font = Fonts.Caption;
+        btnVerify.Font = Fonts.Button;
+        cancel.BackColor = AppPalette.Surface;
+        cancel.ForeColor = AppPalette.TextMuted;
+        cancel.FlatAppearance.MouseOverBackColor = AppPalette.PrimarySoft;
+        cancel.Font = Fonts.Body;
+        ReapplyBrandFonts();
+
+        EnableDpiScaling();
     }
 
     public HermesSession? Session { get; private set; }

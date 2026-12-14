@@ -27,6 +27,8 @@ import type {
 } from "../types/realtime.js";
 import {
   type SignalRelayContext,
+  relayCallChatFrame,
+  relayChatTypingFrame,
   relayPeerSignalFrame,
   relayRoomSignalFrame,
   sendFrame,
@@ -91,6 +93,7 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
     sparks: deps.sparks,
     rooms: deps.rooms,
     calls: deps.calls,
+    conversations: deps.conversations,
     blocks: deps.blocks,
     sendToUser,
   };
@@ -163,8 +166,7 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
       expiresAt: lease.expiresAt,
     };
 
-    // Signal bursts extend the in-memory lease without writing every candidate
-    // to the presence store; heartbeats always persist.
+    // Signal bursts extend the in-memory lease; heartbeats always persist to storage.
     const isPersistDue = now.getTime() - conn.lastPresencePersistedMs >= leaseMs / 2;
 
     if (forcePersist || isPersistDue) {
@@ -361,6 +363,18 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
 
       if (frame.type === "room.signal") {
         await relayRoomSignalFrame(relayContext, conn, frame, nowIso);
+
+        return;
+      }
+
+      if (frame.type === "call.chat") {
+        await relayCallChatFrame(relayContext, conn, frame, nowIso);
+
+        return;
+      }
+
+      if (frame.type === "chat.typing") {
+        await relayChatTypingFrame(relayContext, conn, frame, nowIso);
 
         return;
       }

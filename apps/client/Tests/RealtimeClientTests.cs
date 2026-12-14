@@ -254,6 +254,71 @@ public sealed class RealtimeClientTests
     }
 
     [Fact]
+    public void ParsesAndSerializesCallChatFrames()
+    {
+        const string payload = """
+            {
+              "v": 1,
+              "type": "call.chat",
+              "fromUserId": "u2",
+              "targetType": "spark",
+              "targetId": "spark-1",
+              "body": "Xin chào",
+              "sentAt": "2026-01-01T00:00:00.000Z"
+            }
+            """;
+
+        RealtimeCallChatFrame? frame = HermesRealtimeClient.ParseCallChatFrame(payload);
+
+        Assert.NotNull(frame);
+        Assert.Equal("u2", frame.FromUserId);
+        Assert.Equal("spark", frame.TargetType);
+        Assert.Equal("spark-1", frame.TargetId);
+        Assert.Equal("Xin chào", frame.Body);
+
+        string json = HermesRealtimeClient.SerializeChat(
+            new RealtimeOutboundChat(1, "call.chat", "room", "room-1", null, "Cả nhóm"));
+
+        using JsonDocument document = JsonDocument.Parse(json);
+        JsonElement root = document.RootElement;
+
+        Assert.Equal("call.chat", root.GetProperty("type").GetString());
+        Assert.Equal("room", root.GetProperty("targetType").GetString());
+        Assert.Equal("Cả nhóm", root.GetProperty("body").GetString());
+        Assert.False(root.TryGetProperty("toUserId", out _));
+    }
+
+    [Fact]
+    public void ParsesAndSerializesChatTypingFrames()
+    {
+        const string payload = """
+            {
+              "v": 1,
+              "type": "chat.typing",
+              "conversationId": "conv-1",
+              "fromUserId": "u2",
+              "sentAt": "2026-01-01T00:00:00.000Z"
+            }
+            """;
+
+        RealtimeTypingFrame? frame = HermesRealtimeClient.ParseTypingFrame(payload);
+
+        Assert.NotNull(frame);
+        Assert.Equal("conv-1", frame.ConversationId);
+        Assert.Equal("u2", frame.FromUserId);
+
+        string json = HermesRealtimeClient.SerializeTyping(
+            new RealtimeOutboundTyping(1, "chat.typing", "conv-1"));
+
+        using JsonDocument document = JsonDocument.Parse(json);
+        JsonElement root = document.RootElement;
+
+        Assert.Equal("chat.typing", root.GetProperty("type").GetString());
+        Assert.Equal("conv-1", root.GetProperty("conversationId").GetString());
+        Assert.False(root.TryGetProperty("extra", out _));
+    }
+
+    [Fact]
     public void ParsesARealtimeErrorFrame()
     {
         RealtimeErrorFrame? error = HermesRealtimeClient.ParseErrorFrame(

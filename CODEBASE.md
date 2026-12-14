@@ -16,8 +16,9 @@ the implementation.
   rooms, chats, and friends views, shared components, theme, validation, an
   Application layer (contracts, ports, session), and an Infrastructure layer
   (typed HTTP client, auth gateways, realtime WebSocket, composition root). It
-  has 144 xUnit tests under `apps/client/Tests`; `dotnet format` and a
-  warnings-as-errors build gate it.
+  persists the Windows session with DPAPI, restores it at startup, scales
+  programmatic dialogs per monitor, and has 207 xUnit tests under
+  `apps/client/Tests`; `dotnet format` and a warnings-as-errors build gate it.
 - Root tooling provides oxlint, oxfmt, the vendored anti-slop plugin, Lefthook,
   file and emoji checks, lint workflows, server/emulator CI tests, the Windows
   release pipeline, and the multi-arch server image pipeline.
@@ -74,7 +75,7 @@ apps/
       Ports/       IHermesApi, IAuthGateway, IRealtimeClient, ISessionTokenStore
       Session/     HermesSession, ISessionService, HermesSessionService
     Infrastructure/
-      Auth/        Firebase and dev gateways, SessionTokenStore
+      Auth/        Firebase and dev gateways, SessionTokenStore, DPAPI session storage
       Composition/ HermesClientComposition
       Configuration/ HermesClientOptions
       Http/        HermesApiClient partials, JSON context, error mapping
@@ -150,6 +151,7 @@ apps/
           RoomsView.cs
           RoomsView.Designer.cs
           SparkSessionDialog.cs
+          SparkSessionDialog.Actions.cs
         Chats/
           ChatDialogs.cs
           ChatSampleData.cs
@@ -367,7 +369,10 @@ and messages, sends messages, marks receipts, blocks, reports, and invites a
 direct call. Friends support search, sort, filter, grouping, themed profile
 dialogs, server-loaded presence, unfriend, and block. `RoomsView` raises a
 join request; `SparkSessionDialog` polls the server, shows a match, and submits
-a private Connect, Skip, or End decision.
+a private Connect, Skip, or End decision. The in-call media page carries a
+private side chat, and the Spark dialog ends the call before sending Connect so
+the server accepts the decision. Chat typing frames are relayed to the active
+conversation partner.
 
 ### `Tests/`
 
@@ -389,8 +394,9 @@ source-generated JSON implementation. `HermesSessionService` owns the current
 session and never exposes a token to a form. `HermesClientComposition` is the
 only place that builds `HttpClient` instances, through `IHttpClientFactory`.
 `HermesRealtimeClient` keeps the authenticated WebSocket, sends a 20-second
-ping, surfaces `domain.event` frames, and sends and receives `webrtc.offer`,
-`webrtc.answer`, and `webrtc.ice` frames. `Main/Media` owns the WebView2 surface,
+ping, surfaces `domain.event` frames, relays `chat.typing` and `call.chat`, and
+sends and receives `webrtc.offer`, `webrtc.answer`, and `webrtc.ice` frames.
+`Main/Media` owns the WebView2 surface,
 the narrow JSON bridge, and the media form for Sparks, direct calls, and Rooms.
 The media page reports peer RTP and LiveKit quality; the native side evaluates
 it and turns the camera off after sustained poor quality while keeping audio.
@@ -431,9 +437,10 @@ Server tests use Vitest at `apps/server/tests`, grouped by layer. Route tests us
 suite lives in `tests/firebase`. Add a test for every state transition and
 refusal path; WebSocket tests start a real `ws` server and assert frames.
 
-The current suite is 515 server unit/request tests, 88 Firebase emulator tests,
-and 144 client tests (including API client, auth, token refresh, session,
-realtime frames, and server-backed view tests). Client tests use xUnit at `apps/client/Tests`. Pure
+The current suite is 537 server unit/request tests, 88 Firebase emulator tests,
+and 207 client tests (including API client, auth, token refresh, session,
+DPAPI storage, DPI scaling, realtime frames, and server-backed view tests).
+Client tests use xUnit at `apps/client/Tests`. Pure
 helpers such as `InputValidation`, `AgeGate`, and `RoomJoinSummary` are
 table-tested. Form tests run on an STA thread through `StaTestRunner` and assert
 named controls, Vietnamese copy, navigation, DPI layout, validation, the age

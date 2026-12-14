@@ -141,6 +141,30 @@ public sealed class LoginFormTests
     }
 
     [Fact]
+    public void LoginFormRestoresSavedSessionWithoutShowingLogin()
+    {
+        StaTestRunner.RunAsync(async () =>
+        {
+            var service = new TestSessionService();
+            service.SeedRestoredSession();
+            using var form = new LoginForm(service, null);
+
+            form.Show();
+            System.Windows.Forms.Application.DoEvents();
+            await Task.Delay(100);
+            System.Windows.Forms.Application.DoEvents();
+
+            Assert.NotNull(form.ActiveMainForm);
+            Assert.True(form.ActiveMainForm!.Visible);
+            Assert.False(form.Visible);
+
+            form.ActiveMainForm.SignOutToLogin();
+            Assert.True(form.Visible);
+            Assert.Null(form.ActiveMainForm);
+        });
+    }
+
+    [Fact]
     public void LoginFormKeepsLoginCardCenteredAndFixedWidthAcrossResolutions()
     {
         StaTestRunner.Run(() =>

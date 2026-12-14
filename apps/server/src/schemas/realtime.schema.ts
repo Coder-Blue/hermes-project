@@ -5,6 +5,7 @@ export const REALTIME_PROTOCOL_VERSION = 1;
 export const MAX_WS_FRAME_BYTES = 32_768;
 export const MAX_SDP_LENGTH = 16_384;
 export const MAX_ICE_CANDIDATE_LENGTH = 2_048;
+export const MAX_CHAT_BODY_LENGTH = 500;
 
 export const SIGNAL_TARGET_TYPES = ["spark", "room", "call"] as const;
 
@@ -119,6 +120,27 @@ export const RoomSignalFrameSchema = v.strictObject({
   toUserId: v.optional(SignalTargetIdSchema),
 });
 
+export const CallChatFrameSchema = v.strictObject({
+  v: v.literal(REALTIME_PROTOCOL_VERSION),
+  type: v.literal("call.chat"),
+  targetType: SignalTargetTypeSchema,
+  targetId: SignalTargetIdSchema,
+  toUserId: v.optional(SignalTargetIdSchema),
+  body: v.pipe(
+    v.string(),
+    v.trim(),
+    v.minLength(1),
+    v.maxLength(MAX_CHAT_BODY_LENGTH),
+    v.check((value) => !hasControlCharacter(value, { allowWhitespace: true })),
+  ),
+});
+
+export const ChatTypingFrameSchema = v.strictObject({
+  v: v.literal(REALTIME_PROTOCOL_VERSION),
+  type: v.literal("chat.typing"),
+  conversationId: SignalTargetIdSchema,
+});
+
 export const InboundRealtimeFrameSchema = v.variant("type", [
   PingFrameSchema,
   PresenceHeartbeatFrameSchema,
@@ -126,6 +148,8 @@ export const InboundRealtimeFrameSchema = v.variant("type", [
   WebRtcAnswerFrameSchema,
   WebRtcIceFrameSchema,
   RoomSignalFrameSchema,
+  CallChatFrameSchema,
+  ChatTypingFrameSchema,
 ]);
 
 export type SignalTargetType = (typeof SIGNAL_TARGET_TYPES)[number];

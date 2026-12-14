@@ -89,6 +89,24 @@ public sealed class ServerBackedViewsTests
     }
 
     [Fact]
+    public void ServerBackedFriendsViewDoesNotInventFriendRequests()
+    {
+        StaTestRunner.Run(() =>
+        {
+            using var view = new FriendsView();
+            string? shownMessage = null;
+            view.ShowDialogOverride = (message, _) => shownMessage = message;
+            view.LoadAsync(CreateFriendsApi(), CancellationToken.None).GetAwaiter().GetResult();
+
+            Button addFriend = ControlTestHelper.Find<Button>(view, "btnAddFriend");
+            addFriend.PerformClick();
+
+            Assert.Contains("Spark", shownMessage, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(0, view.SentRequestsCount);
+        });
+    }
+
+    [Fact]
     public void ChatsViewRendersServerConversationAndMessage()
     {
         StaTestRunner.Run(() =>

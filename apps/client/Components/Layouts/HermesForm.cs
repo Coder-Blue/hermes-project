@@ -37,6 +37,15 @@ public abstract class HermesForm : MaterialForm
 
     private protected AppFonts Fonts { get; }
 
+    protected void EnableDpiScaling()
+    {
+        // Programmatic forms must apply DPI scaling after their controls are added so every child scales once.
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+    }
+
+    protected void ReapplyBrandFonts() => ApplyBrandControlFonts(this);
+
     protected void ApplyMaterialTheme(bool isDateMode)
     {
         MaterialSkinManager skinManager = MaterialSkinManager.Instance;
@@ -92,6 +101,33 @@ public abstract class HermesForm : MaterialForm
     {
         base.OnHandleCreated(e);
         ApplyTitleBarColor();
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+
+        if (StartPosition != FormStartPosition.CenterScreen ||
+            WindowState != FormWindowState.Normal ||
+            FormBorderStyle != FormBorderStyle.Sizable)
+        {
+            return;
+        }
+
+        Rectangle workingArea = Screen.FromControl(this).WorkingArea;
+        Size fitted = WindowPlacement.FitInitialSize(Size, MinimumSize, workingArea, DeviceDpi);
+
+        if (fitted == Size)
+        {
+            return;
+        }
+
+        StartPosition = FormStartPosition.Manual;
+        Bounds = new Rectangle(
+            workingArea.Left + ((workingArea.Width - fitted.Width) / 2),
+            workingArea.Top + ((workingArea.Height - fitted.Height) / 2),
+            fitted.Width,
+            fitted.Height);
     }
 
     protected override void WndProc(ref Message message)

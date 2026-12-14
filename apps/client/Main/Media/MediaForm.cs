@@ -25,7 +25,7 @@ internal sealed record MediaSessionRequest(
     string? LiveKitToken,
     string? CallId);
 
-internal sealed class MediaForm : HermesForm
+internal sealed partial class MediaForm : HermesForm
 {
     private readonly IHermesApi api;
     private readonly IRealtimeClient realtime;
@@ -50,7 +50,12 @@ internal sealed class MediaForm : HermesForm
         this.realtime = realtime;
         this.request = request;
 
-        Text = request.TargetType == "room" ? "Phòng gọi Hermes" : "Cuộc gọi Hermes";
+        Text = request.TargetType switch
+        {
+            "room" => "Phòng gọi Hermes",
+            "spark" => "Kết bạn sau Spark",
+            _ => "Cuộc gọi Hermes",
+        };
         StartPosition = FormStartPosition.CenterParent;
         MinimumSize = new Size(760, 560);
         ClientSize = new Size(1000, 720);
@@ -61,6 +66,7 @@ internal sealed class MediaForm : HermesForm
 
         surface = new MediaSurface();
         Controls.Add(surface);
+        EnableDpiScaling();
     }
 
     protected override async void OnShown(EventArgs e)
@@ -80,9 +86,12 @@ internal sealed class MediaForm : HermesForm
         surface.QualityLevelReported += SurfaceQualityLevelReported;
         surface.BlockRequested += SurfaceBlockRequested;
         surface.ReportRequested += SurfaceReportRequested;
+        surface.FriendRequested += SurfaceFriendRequested;
+        surface.ChatSendRequested += SurfaceChatSendRequested;
         surface.Ended += SurfaceEnded;
         surface.Failed += SurfaceFailed;
         realtime.SignalReceived += RealtimeSignalReceived;
+        realtime.CallChatReceived += RealtimeCallChatReceived;
         realtime.ErrorReceived += RealtimeErrorReceived;
 
         try
@@ -179,9 +188,12 @@ internal sealed class MediaForm : HermesForm
         surface.QualityLevelReported -= SurfaceQualityLevelReported;
         surface.BlockRequested -= SurfaceBlockRequested;
         surface.ReportRequested -= SurfaceReportRequested;
+        surface.FriendRequested -= SurfaceFriendRequested;
+        surface.ChatSendRequested -= SurfaceChatSendRequested;
         surface.Ended -= SurfaceEnded;
         surface.Failed -= SurfaceFailed;
         realtime.SignalReceived -= RealtimeSignalReceived;
+        realtime.CallChatReceived -= RealtimeCallChatReceived;
         realtime.ErrorReceived -= RealtimeErrorReceived;
         _ = surface.StopAsync();
         _ = TeardownAsync();
@@ -204,84 +216,6 @@ internal sealed class MediaForm : HermesForm
         }
 
         _ = surface.SendQualityAsync(level, shouldDowngrade);
-    }
-
-    private async void SurfaceBlockRequested(object? sender, EventArgs e)
-    {
-        if (IsDisposed || request.PeerUserId.Length == 0)
-        {
-            return;
-        }
-
-        bool confirmed = AppDialog.ShowConfirm(
-            this,
-            "Chặn người này",
-            "Cuộc gọi sẽ kết thúc ngay và hai bạn sẽ không gặp lại nhau. Bạn có chắc không?");
-
-        if (!confirmed)
-        {
-            return;
-        }
-
-        try
-        {
-            await api.BlockUserAsync(
-                new BlockUserRequest(request.PeerUserId),
-                CancellationToken.None);
-            Close();
-        }
-        catch (HermesApiException error)
-        {
-            AppDialog.ShowInfo(this, "Không thể chặn", error.Message);
-        }
-        catch (HttpRequestException)
-        {
-            AppDialog.ShowInfo(
-                this,
-                "Không thể chặn",
-                "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.");
-        }
-    }
-
-    private async void SurfaceReportRequested(object? sender, EventArgs e)
-    {
-        if (IsDisposed || request.PeerUserId.Length == 0)
-        {
-            return;
-        }
-
-        ReportDraft? report = ReportDialog.Show(this, "Báo cáo người này");
-
-        if (report is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await api.CreateReportAsync(
-                new CreateReportRequest(
-                    request.PeerUserId,
-                    report.Category,
-                    report.Description,
-                    request.TargetType == "spark" ? request.TargetId : null),
-                CancellationToken.None);
-            AppDialog.ShowInfo(
-                this,
-                "Đã gửi báo cáo",
-                "Đội ngũ Hermes sẽ xem xét. Thông tin người báo cáo không được công khai.");
-        }
-        catch (HermesApiException error)
-        {
-            AppDialog.ShowInfo(this, "Không thể báo cáo", error.Message);
-        }
-        catch (HttpRequestException)
-        {
-            AppDialog.ShowInfo(
-                this,
-                "Không thể báo cáo",
-                "Không thể kết nối máy chủ Hermes. Vui lòng thử lại.");
-        }
     }
 
     private async void RealtimeErrorReceived(object? sender, RealtimeErrorFrame error)

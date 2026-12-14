@@ -9,7 +9,13 @@ const micButton = document.getElementById("micButton");
 const cameraButton = document.getElementById("cameraButton");
 const blockButton = document.getElementById("blockButton");
 const reportButton = document.getElementById("reportButton");
+const friendButton = document.getElementById("friendButton");
 const leaveButton = document.getElementById("leaveButton");
+const callTitle = document.getElementById("callTitle");
+const callSubtitle = document.getElementById("callSubtitle");
+const chatMessages = document.getElementById("chatMessages");
+const chatForm = document.getElementById("chatForm");
+const chatInput = document.getElementById("chatInput");
 
 let mode = null;
 let peerOptions = null;
@@ -39,6 +45,48 @@ function post(message) {
 function setStatus(text) {
   statusLabel.textContent = text;
 }
+
+function formatChatTime(value) {
+  const date = value ? new Date(value) : new Date();
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+}
+
+function ensureChatEmptyState() {
+  if (chatMessages.children.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "chat-empty";
+    empty.textContent = "Chưa có tin nhắn. Nhắn vài dòng để bắt đầu câu chuyện.";
+    chatMessages.appendChild(empty);
+  }
+}
+
+function appendChatMessage({ fromUserId, body, sentAt, outgoing }) {
+  const empty = chatMessages.querySelector(".chat-empty");
+  if (empty !== null) {
+    empty.remove();
+  }
+
+  const item = document.createElement("article");
+  item.className = `chat-message${outgoing ? " outgoing" : ""}`;
+  const meta = document.createElement("div");
+  meta.className = "chat-meta";
+  const sender = document.createElement("span");
+  sender.textContent = outgoing ? "Bạn" : "Người tham gia";
+  sender.title = outgoing ? "Bạn" : fromUserId || "";
+  const time = document.createElement("span");
+  time.textContent = formatChatTime(sentAt);
+  const text = document.createElement("p");
+  text.className = "chat-body";
+  text.textContent = body;
+  meta.append(sender, time);
+  item.append(meta, text);
+  chatMessages.appendChild(item);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+ensureChatEmptyState();
 
 function setQuality(level) {
   const labels = {
@@ -200,7 +248,13 @@ function createPeer(options) {
 async function startPeer(options) {
   mode = "peer";
   peerOptions = options;
-  const canModerate = options.targetType === "spark" || options.targetType === "call";
+  const isSpark = options.targetType === "spark";
+  const canModerate = isSpark || options.targetType === "call";
+  callTitle.textContent = isSpark ? "Spark Hermes" : "Cuộc gọi Hermes";
+  callSubtitle.textContent = isSpark
+    ? "Cuộc gọi video ngẫu nhiên"
+    : "Kết nối video riêng tư";
+  friendButton.hidden = !isSpark;
   blockButton.hidden = !canModerate;
   reportButton.hidden = !canModerate;
   setStatus("Đang bật camera và micro...");
@@ -397,6 +451,9 @@ function detachPublishedTrack(track) {
 
 async function startLiveKit(message) {
   mode = "livekit";
+  callTitle.textContent = "Phòng Hermes";
+  callSubtitle.textContent = "Trò chuyện nhóm";
+  friendButton.hidden = true;
   setStatus("Đang kết nối phòng gọi...");
 
   if (!window.LivekitClient) {
@@ -576,6 +633,16 @@ async function handleHostMessage(message) {
     case "start-livekit":
       startLiveKit(message);
       break;
+    case "chat-message":
+      if (typeof message.body === "string" && message.body.trim().length > 0) {
+        appendChatMessage({
+          fromUserId: message.fromUserId || "",
+          body: message.body.slice(0, 500),
+          sentAt: message.sentAt,
+          outgoing: false,
+        });
+      }
+      break;
     case "remote-sdp":
       applyRemoteSdp(message);
       break;
@@ -607,7 +674,27 @@ micButton.addEventListener("click", () => toggleMicrophone());
 cameraButton.addEventListener("click", () => toggleCamera());
 blockButton.addEventListener("click", () => post({ type: "block" }));
 reportButton.addEventListener("click", () => post({ type: "report" }));
+friendButton.addEventListener("click", () => post({ type: "friend" }));
 leaveButton.addEventListener("click", () => stopAll());
+chatForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const body = chatInput.value.trim();
+
+  if (body.length === 0) {
+    return;
+  }
+
+  const clipped = body.slice(0, 500);
+  post({ type: "chat-send", body: clipped });
+  appendChatMessage({
+    fromUserId: "",
+    body: clipped,
+    sentAt: new Date().toISOString(),
+    outgoing: true,
+  });
+  chatInput.value = "";
+  chatInput.focus();
+});
 
 setStatus("Sẵn sàng. Nhấn tham gia để bật camera và micro.");
 post({ type: "ready" });

@@ -24,6 +24,10 @@ internal sealed record MediaBridgeBlockRequest : MediaBridgeEvent;
 
 internal sealed record MediaBridgeReportRequest : MediaBridgeEvent;
 
+internal sealed record MediaBridgeFriendRequest : MediaBridgeEvent;
+
+internal sealed record MediaBridgeChatSend(string Body) : MediaBridgeEvent;
+
 internal sealed record MediaBridgeEnded : MediaBridgeEvent;
 
 internal sealed record MediaBridgeError(string Message) : MediaBridgeEvent;
@@ -56,6 +60,8 @@ internal static class MediaBridgeProtocol
                 "quality-level" => ParseQualityLevel(root),
                 "block" => new MediaBridgeBlockRequest(),
                 "report" => new MediaBridgeReportRequest(),
+                "friend" => new MediaBridgeFriendRequest(),
+                "chat-send" => ParseChatSend(root),
                 "ended" => new MediaBridgeEnded(),
                 "error" => new MediaBridgeError(
                     ReadString(root, "message") ?? "Lỗi cuộc gọi."),
@@ -113,6 +119,16 @@ internal static class MediaBridgeProtocol
             rttMs is >= 0 and <= 60_000 &&
             jitterMs is >= 0 and <= 60_000
             ? new MediaBridgeQualityMetrics(lossRatio.Value, rttMs.Value, jitterMs.Value)
+            : null;
+    }
+
+    private static MediaBridgeEvent? ParseChatSend(JsonElement root)
+    {
+        string? body = ReadString(root, "body");
+        string? trimmed = body?.Trim();
+
+        return trimmed is not null && trimmed.Length is >= 1 and <= 500
+            ? new MediaBridgeChatSend(trimmed)
             : null;
     }
 

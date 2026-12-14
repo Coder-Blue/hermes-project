@@ -69,6 +69,27 @@ public sealed class ChatsViewTests
     }
 
     [Fact]
+    public void ChatsViewShowsTypingForActiveConversationAndClearsItOnSwitch()
+    {
+        StaTestRunner.Run(() =>
+        {
+            using var form = new MainForm();
+            form.Show();
+            form.SelectTab(MainTab.Chats);
+
+            var chatsView = ControlTestHelper.Find<ChatsView>(form, "chatsView");
+            var status = ControlTestHelper.Find<Label>(chatsView, "lblActiveChatStatus");
+            string activeId = chatsView.ActiveConversationId;
+
+            chatsView.ShowTyping(activeId, "u-partner");
+            Assert.Contains("Đang nhập", status.Text, StringComparison.Ordinal);
+
+            chatsView.SelectConversationByName("Minh Anh");
+            Assert.DoesNotContain("Đang nhập", status.Text, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
     public void ChatsViewRendersDetailedGroupAndDirectSettingsAndInChatSearchView()
     {
         StaTestRunner.Run(() =>

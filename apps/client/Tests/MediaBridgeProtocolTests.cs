@@ -50,6 +50,17 @@ public sealed class MediaBridgeProtocolTests
             MediaBridgeProtocol.Parse("""{ "v": 1, "type": "block" }"""));
         Assert.IsType<MediaBridgeReportRequest>(
             MediaBridgeProtocol.Parse("""{ "v": 1, "type": "report" }"""));
+        Assert.IsType<MediaBridgeFriendRequest>(
+            MediaBridgeProtocol.Parse("""{ "v": 1, "type": "friend" }"""));
+
+        MediaBridgeChatSend? chat = Assert.IsType<MediaBridgeChatSend>(
+            MediaBridgeProtocol.Parse(
+                """{ "v": 1, "type": "chat-send", "body": "  Xin chào  " }"""));
+        Assert.Equal("Xin chào", chat.Body);
+        Assert.Null(MediaBridgeProtocol.Parse("""{ "v": 1, "type": "chat-send", "body": " " }"""));
+        Assert.Null(
+            MediaBridgeProtocol.Parse(
+                $$"""{ "v": 1, "type": "chat-send", "body": "{{new string('a', 501)}}" }"""));
     }
 
     [Fact]

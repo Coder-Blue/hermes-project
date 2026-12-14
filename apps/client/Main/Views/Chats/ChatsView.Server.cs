@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using client.Application.Contracts;
 using client.Application.Ports;
 using client.Components.Dialogs;
@@ -10,8 +11,103 @@ public partial class ChatsView
 {
     private IHermesApi? api;
     private string currentUserId = string.Empty;
+    private IRealtimeClient? realtime;
+    private System.Windows.Forms.Timer? typingIndicatorTimer;
+    private string? typingConversationId;
+    private string? lastTypingConversationId;
+    private DateTimeOffset lastTypingSentAt;
 
     internal bool IsLoadedFromServer { get; private set; }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal IRealtimeClient? Realtime
+    {
+        get => realtime;
+        set => realtime = value;
+    }
+
+    internal string ActiveConversationId => activeConversation.Id;
+
+    internal void ShowTyping(string conversationId, string fromUserId)
+    {
+        if (IsDisposed ||
+            string.IsNullOrWhiteSpace(conversationId) ||
+            !string.Equals(conversationId, activeConversation.Id, StringComparison.Ordinal) ||
+            string.Equals(fromUserId, currentUserId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        typingConversationId = conversationId;
+        typingIndicatorTimer ??= CreateTypingIndicatorTimer();
+        typingIndicatorTimer.Stop();
+        typingIndicatorTimer.Start();
+        UpdateActiveChatStatus();
+    }
+
+    private System.Windows.Forms.Timer CreateTypingIndicatorTimer()
+    {
+        var timer = new System.Windows.Forms.Timer { Interval = 4_000 };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            typingConversationId = null;
+            if (!IsDisposed)
+            {
+                UpdateActiveChatStatus();
+            }
+        };
+
+        return timer;
+    }
+
+    private void UpdateActiveChatStatus()
+    {
+        lblActiveChatStatus.Text =
+            typingConversationId is not null &&
+            string.Equals(typingConversationId, activeConversation.Id, StringComparison.Ordinal)
+                ? "Đang nhập..."
+                : activeConversation.StatusText;
+    }
+
+    private async void txtMessage_TextChanged(object? sender, EventArgs e)
+    {
+        UpdateComposerPlaceholder();
+
+        if (realtime is null || activeConversation.Id.Length == 0 || txtMessage.TextLength == 0)
+        {
+            return;
+        }
+
+        string conversationId = activeConversation.Id;
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+
+        if (string.Equals(lastTypingConversationId, conversationId, StringComparison.Ordinal) &&
+            now - lastTypingSentAt < TimeSpan.FromSeconds(2))
+        {
+            return;
+        }
+
+        lastTypingConversationId = conversationId;
+        lastTypingSentAt = now;
+
+        try
+        {
+            await realtime.SendTypingAsync(conversationId, CancellationToken.None);
+        }
+        catch (HermesApiException)
+        {
+            // Typing is best-effort and must never interrupt composing a message.
+        }
+        catch (HttpRequestException)
+        {
+            // Typing is best-effort while the realtime socket reconnects.
+        }
+        catch (ObjectDisposedException)
+        {
+            // The view closed while the typing frame was in flight.
+        }
+    }
 
     internal void ClearServerData()
     {

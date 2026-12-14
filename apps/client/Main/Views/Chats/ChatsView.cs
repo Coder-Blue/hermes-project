@@ -351,7 +351,7 @@ public partial class ChatsView : UserControl
     private void LoadActiveConversation()
     {
         lblActiveChatName.Text = activeConversation.Name;
-        lblActiveChatStatus.Text = activeConversation.StatusText;
+        UpdateActiveChatStatus();
         picActiveAvatar.Image = TrackImage(
             ChatSampleData.CreateAvatarBitmap(activeConversation.Initials, activeConversation.AvatarColor, 38, activeConversation.IsOnline));
 
@@ -458,6 +458,9 @@ public partial class ChatsView : UserControl
         }
 
         resourcesDisposed = true;
+        typingIndicatorTimer?.Stop();
+        typingIndicatorTimer?.Dispose();
+        typingIndicatorTimer = null;
         picChatSearch.Image = null;
         btnVideoCall.Image = null;
         btnChatInfo.Image = null;

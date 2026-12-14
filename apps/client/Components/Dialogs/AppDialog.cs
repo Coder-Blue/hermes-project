@@ -21,8 +21,6 @@ public sealed class AppDialog : Form
     private AppDialog(string title, string message, string iconFileName, bool isConfirm)
     {
         Text = title;
-        AutoScaleDimensions = new SizeF(96F, 96F);
-        AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = AppPalette.Surface;
         ClientSize = new Size(560, 360);
         FormBorderStyle = FormBorderStyle.None;
@@ -34,6 +32,8 @@ public sealed class AppDialog : Form
         ControlLayout.KeepRoundedCorners(this, 16);
 
         BuildLayout(title, message, iconFileName, isConfirm);
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
         Paint += DrawBorder;
     }
 
@@ -199,6 +199,7 @@ public sealed class AppDialog : Form
         {
             Anchor = AnchorStyles.None,
             AutoSize = true,
+            BackColor = AppPalette.Surface,
             Font = fonts.DialogTitle,
             ForeColor = AppPalette.TextPrimary,
             Margin = new Padding(0, 0, 0, 8),

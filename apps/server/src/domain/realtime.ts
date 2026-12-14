@@ -1,6 +1,12 @@
 import { isLiveSpark } from "./matching.js";
 import { isActiveRoomParticipant } from "./room.js";
-import type { DirectCallRecord, DomainEvent, SparkSession, UserPresence } from "../types/domain.js";
+import type {
+  ConversationRecord,
+  DirectCallRecord,
+  DomainEvent,
+  SparkSession,
+  UserPresence,
+} from "../types/domain.js";
 import type { RoomWithParticipants } from "../types/repositories.js";
 
 export const DEFAULT_PRESENCE_LEASE_MS = 30_000;
@@ -66,6 +72,35 @@ export type RoomBroadcastAuthorizationResult =
       ok: false;
       code: "CANNOT_SIGNAL_SELF" | "ROOM_NOT_FOUND" | "ROOM_ENDED" | "NOT_ROOM_PARTICIPANT";
     };
+
+export type ConversationTypingAuthInput = {
+  conversation: ConversationRecord | null;
+  senderId: string;
+};
+
+export type ConversationTypingAuthorizationResult =
+  | { ok: true; recipientId: string }
+  | { ok: false; code: "CONVERSATION_NOT_FOUND" | "NOT_CONVERSATION_MEMBER" };
+
+export function authorizeConversationTyping(
+  input: ConversationTypingAuthInput,
+): ConversationTypingAuthorizationResult {
+  const { conversation, senderId } = input;
+
+  if (conversation === null) {
+    return { ok: false, code: "CONVERSATION_NOT_FOUND" };
+  }
+
+  if (conversation.userLow === senderId) {
+    return { ok: true, recipientId: conversation.userHigh };
+  }
+
+  if (conversation.userHigh === senderId) {
+    return { ok: true, recipientId: conversation.userLow };
+  }
+
+  return { ok: false, code: "NOT_CONVERSATION_MEMBER" };
+}
 
 export function computePresenceLease(now: Date, leaseMs: number): PresenceLeaseWindow {
   const safeLeaseMs = Math.max(1_000, leaseMs);

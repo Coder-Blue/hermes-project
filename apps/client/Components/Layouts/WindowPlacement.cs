@@ -2,6 +2,10 @@ namespace client.Components.Layouts;
 
 internal static class WindowPlacement
 {
+    private const int PreferredLogicalWidth = 1440;
+    private const int PreferredLogicalHeight = 900;
+    private const int MarginLogical = 24;
+
     public static void CopyBoundsTo(Form source, Form target)
     {
         target.StartPosition = FormStartPosition.Manual;
@@ -30,5 +34,27 @@ internal static class WindowPlacement
         target.StartPosition = FormStartPosition.Manual;
         target.WindowState = FormWindowState.Normal;
         target.Bounds = source.Bounds;
+    }
+
+    public static Size FitInitialSize(
+        Size currentSize,
+        Size minimumSize,
+        Rectangle workingArea,
+        int deviceDpi)
+    {
+        double scale = Math.Max(1d, deviceDpi / 96d);
+        int margin = (int)Math.Round(MarginLogical * scale);
+        int maxWidth = Math.Max(minimumSize.Width, workingArea.Width - (margin * 2));
+        int maxHeight = Math.Max(minimumSize.Height, workingArea.Height - (margin * 2));
+        int targetWidth = Math.Min(
+            (int)Math.Round(PreferredLogicalWidth * scale),
+            (int)Math.Round(workingArea.Width * 0.85));
+        int targetHeight = Math.Min(
+            (int)Math.Round(PreferredLogicalHeight * scale),
+            (int)Math.Round(workingArea.Height * 0.85));
+        int width = Math.Clamp(Math.Max(currentSize.Width, targetWidth), minimumSize.Width, maxWidth);
+        int height = Math.Clamp(Math.Max(currentSize.Height, targetHeight), minimumSize.Height, maxHeight);
+
+        return new Size(width, height);
     }
 }

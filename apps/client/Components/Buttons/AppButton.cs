@@ -25,6 +25,7 @@ public sealed class AppButton : MaterialButton
                 | ControlStyles.ResizeRedraw,
             true);
 
+        AutoSize = false;
         DoubleBuffered = true;
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;

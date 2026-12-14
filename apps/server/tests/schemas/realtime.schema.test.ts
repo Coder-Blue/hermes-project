@@ -43,6 +43,26 @@ describe("realtime frame schema", () => {
         roomId: "room-1",
         kind: "camera_off",
       }),
+      JSON.stringify({
+        v: 1,
+        type: "call.chat",
+        targetType: "spark",
+        targetId: "spark-1",
+        toUserId: "u2",
+        body: "Xin chào",
+      }),
+      JSON.stringify({
+        v: 1,
+        type: "call.chat",
+        targetType: "room",
+        targetId: "room-1",
+        body: "Cả nhóm nghe rõ không?",
+      }),
+      JSON.stringify({
+        v: 1,
+        type: "chat.typing",
+        conversationId: "conv_1",
+      }),
     ];
 
     const endOfCandidates = JSON.stringify({
@@ -123,6 +143,29 @@ describe("realtime frame schema", () => {
         type: "room.signal",
         roomId: "room-1\u0000",
         kind: "mute",
+      }),
+      JSON.stringify({
+        v: 1,
+        type: "call.chat",
+        targetType: "spark",
+        targetId: "spark-1",
+        toUserId: "u2",
+        body: "   ",
+      }),
+      JSON.stringify({
+        v: 1,
+        type: "call.chat",
+        targetType: "spark",
+        targetId: "spark-1",
+        toUserId: "u2",
+        body: "a".repeat(501),
+      }),
+      JSON.stringify({ v: 1, type: "chat.typing", conversationId: "" }),
+      JSON.stringify({
+        v: 1,
+        type: "chat.typing",
+        conversationId: "conv-1",
+        extra: true,
       }),
     ];
 

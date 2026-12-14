@@ -44,9 +44,10 @@ public sealed class HermesSessionServiceTests
             Task.CompletedTask;
     }
 
-    private static (HermesSessionService Service, StubHttpMessageHandler Handler) Create()
+    private static (HermesSessionService Service, StubHttpMessageHandler Handler) Create(
+        ISessionStorage? storage = null,
+        bool ageVerified = false)
     {
-        var ageVerified = false;
         var handler = new StubHttpMessageHandler(
             (request, _) =>
             {
@@ -79,7 +80,7 @@ public sealed class HermesSessionServiceTests
                     });
             });
         var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:3000/") };
-        var tokens = new SessionTokenStore(new StubAuthGateway());
+        var tokens = new SessionTokenStore(new StubAuthGateway(), null, storage);
         var api = new HermesApiClient(new StubHttpClientFactory(http), tokens);
         var service = new HermesSessionService(new StubAuthGateway(), tokens, api);
 
@@ -163,6 +164,39 @@ public sealed class HermesSessionServiceTests
         Assert.Equal("Minh Anh", completed.Session?.DisplayName);
         Assert.NotNull(service.Current?.Profile);
         Assert.Equal("u-test", service.Current?.UserId);
+    }
+
+    [Fact]
+    public async Task RestoresSavedSessionAndSignOutClearsPersistedStorage()
+    {
+        string path = Path.Combine(
+            Path.GetTempPath(),
+            "hermes-tests",
+            Guid.NewGuid().ToString("N"),
+            "session.dat");
+        var storage = new DpapiSessionStorage(path);
+        var now = DateTimeOffset.UtcNow;
+        storage.Save(
+            new AuthCredential(
+                "dev-u-test",
+                "dev-u-test",
+                now.AddHours(1),
+                "u-test",
+                "minh@example.com"));
+
+        var (service, _) = Create(storage, ageVerified: true);
+
+        Assert.True(service.HasSavedSession);
+        HermesSession? restored = await service.TryRestoreSessionAsync(CancellationToken.None);
+
+        Assert.NotNull(restored);
+        Assert.Equal("u-test", restored?.UserId);
+        Assert.Equal("Minh Anh", restored?.DisplayName);
+
+        service.SignOut();
+
+        Assert.False(service.HasSavedSession);
+        Assert.Null(new DpapiSessionStorage(path).Load());
     }
 
     [Fact]

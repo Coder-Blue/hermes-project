@@ -1,5 +1,6 @@
 import {
   authorizeCallSignal,
+  authorizeConversationTyping,
   authorizeRoomBroadcastSignal,
   authorizeRoomPeerSignal,
   authorizeSparkSignal,
@@ -13,6 +14,7 @@ import type { OutboundRealtimeFrame, RealtimeTransport } from "../types/realtime
 import type {
   BlockRepository,
   CallRepository,
+  ConversationRepository,
   RoomRepository,
   SparkRepository,
 } from "../types/repositories.js";
@@ -21,6 +23,7 @@ export type SignalRelayContext = {
   sparks: SparkRepository;
   rooms: RoomRepository;
   calls?: CallRepository | undefined;
+  conversations?: ConversationRepository | undefined;
   blocks: BlockRepository;
   sendToUser: (userId: string, frame: OutboundRealtimeFrame) => Promise<void>;
 };
@@ -37,6 +40,10 @@ export type PeerSignalFrame = Extract<
 >;
 
 export type RoomSignalFrame = Extract<InboundRealtimeFrame, { type: "room.signal" }>;
+
+export type CallChatFrame = Extract<InboundRealtimeFrame, { type: "call.chat" }>;
+
+export type ChatTypingFrame = Extract<InboundRealtimeFrame, { type: "chat.typing" }>;
 
 export function sendFrame(
   connectionId: string,
@@ -86,6 +93,12 @@ export function signalErrorMessage(code: string): string {
       return "Cuộc gọi trực tiếp chưa được chấp nhận hoặc đã kết thúc.";
     case "NOT_CALL_PARTICIPANT":
       return "Bạn không thuộc cuộc gọi trực tiếp này.";
+    case "INVALID_CHAT_TARGET":
+      return "Không xác định được người nhận tin nhắn.";
+    case "CONVERSATION_NOT_FOUND":
+      return "Không tìm thấy cuộc trò chuyện.";
+    case "NOT_CONVERSATION_MEMBER":
+      return "Bạn không phải thành viên của cuộc trò chuyện này.";
     default:
       return "Không thể xử lý tín hiệu thời gian thực.";
   }
@@ -206,6 +219,184 @@ export async function relayPeerSignalFrame(
     candidate: frame.candidate,
     sdpMid: frame.sdpMid ?? null,
     sdpMLineIndex: frame.sdpMLineIndex ?? null,
+    sentAt: nowIso,
+  });
+}
+
+export async function relayCallChatFrame(
+  ctx: SignalRelayContext,
+  sender: SignalSender,
+  frame: CallChatFrame,
+  nowIso: string,
+): Promise<void> {
+  const recipients: string[] = [];
+
+  if (frame.targetType === "room") {
+    const room = await ctx.rooms.findById(frame.targetId);
+
+    const authResult = authorizeRoomBroadcastSignal({
+      room,
+      senderId: sender.userId,
+      toUserId: frame.toUserId,
+    });
+
+    if (!authResult.ok) {
+      logger.warn("ws.call_chat.denied", {
+        connectionId: sender.connectionId,
+        userId: sender.userId,
+        frameType: frame.type,
+        targetType: frame.targetType,
+        targetId: frame.targetId,
+        code: authResult.code,
+      });
+
+      sendFrame(sender.connectionId, sender.userId, sender.transport, {
+        v: REALTIME_PROTOCOL_VERSION,
+        type: "error",
+        code: authResult.code,
+        message: signalErrorMessage(authResult.code),
+      });
+
+      return;
+    }
+
+    recipients.push(...authResult.recipientIds);
+  } else {
+    if (frame.toUserId === undefined || frame.toUserId.length === 0) {
+      sendFrame(sender.connectionId, sender.userId, sender.transport, {
+        v: REALTIME_PROTOCOL_VERSION,
+        type: "error",
+        code: "INVALID_CHAT_TARGET",
+        message: signalErrorMessage("INVALID_CHAT_TARGET"),
+      });
+
+      return;
+    }
+
+    if (frame.toUserId === sender.userId) {
+      sendFrame(sender.connectionId, sender.userId, sender.transport, {
+        v: REALTIME_PROTOCOL_VERSION,
+        type: "error",
+        code: "CANNOT_SIGNAL_SELF",
+        message: signalErrorMessage("CANNOT_SIGNAL_SELF"),
+      });
+
+      return;
+    }
+
+    if (await ctx.blocks.isBlocked(sender.userId, frame.toUserId)) {
+      sendFrame(sender.connectionId, sender.userId, sender.transport, {
+        v: REALTIME_PROTOCOL_VERSION,
+        type: "error",
+        code: "SIGNAL_BLOCKED",
+        message: signalErrorMessage("SIGNAL_BLOCKED"),
+      });
+
+      return;
+    }
+
+    const authResult =
+      frame.targetType === "spark"
+        ? authorizeSparkSignal({
+            spark: await ctx.sparks.findById(frame.targetId),
+            senderId: sender.userId,
+            toUserId: frame.toUserId,
+          })
+        : authorizeCallSignal({
+            call: ctx.calls === undefined ? null : await ctx.calls.findById(frame.targetId),
+            senderId: sender.userId,
+            toUserId: frame.toUserId,
+          });
+
+    if (!authResult.ok) {
+      logger.warn("ws.call_chat.denied", {
+        connectionId: sender.connectionId,
+        userId: sender.userId,
+        frameType: frame.type,
+        targetType: frame.targetType,
+        targetId: frame.targetId,
+        code: authResult.code,
+      });
+
+      sendFrame(sender.connectionId, sender.userId, sender.transport, {
+        v: REALTIME_PROTOCOL_VERSION,
+        type: "error",
+        code: authResult.code,
+        message: signalErrorMessage(authResult.code),
+      });
+
+      return;
+    }
+
+    recipients.push(frame.toUserId);
+  }
+
+  for (const recipientId of recipients) {
+    if (await ctx.blocks.isBlocked(sender.userId, recipientId)) {
+      continue;
+    }
+
+    await ctx.sendToUser(recipientId, {
+      v: REALTIME_PROTOCOL_VERSION,
+      type: "call.chat",
+      fromUserId: sender.userId,
+      targetType: frame.targetType,
+      targetId: frame.targetId,
+      body: frame.body,
+      sentAt: nowIso,
+    });
+  }
+}
+
+export async function relayChatTypingFrame(
+  ctx: SignalRelayContext,
+  sender: SignalSender,
+  frame: ChatTypingFrame,
+  nowIso: string,
+): Promise<void> {
+  const conversation =
+    ctx.conversations === undefined ? null : await ctx.conversations.findById(frame.conversationId);
+
+  const authResult = authorizeConversationTyping({
+    conversation,
+    senderId: sender.userId,
+  });
+
+  if (!authResult.ok) {
+    logger.warn("ws.chat_typing.denied", {
+      connectionId: sender.connectionId,
+      userId: sender.userId,
+      frameType: frame.type,
+      targetId: frame.conversationId,
+      code: authResult.code,
+    });
+
+    sendFrame(sender.connectionId, sender.userId, sender.transport, {
+      v: REALTIME_PROTOCOL_VERSION,
+      type: "error",
+      code: authResult.code,
+      message: signalErrorMessage(authResult.code),
+    });
+
+    return;
+  }
+
+  if (await ctx.blocks.isBlocked(sender.userId, authResult.recipientId)) {
+    sendFrame(sender.connectionId, sender.userId, sender.transport, {
+      v: REALTIME_PROTOCOL_VERSION,
+      type: "error",
+      code: "SIGNAL_BLOCKED",
+      message: signalErrorMessage("SIGNAL_BLOCKED"),
+    });
+
+    return;
+  }
+
+  await ctx.sendToUser(authResult.recipientId, {
+    v: REALTIME_PROTOCOL_VERSION,
+    type: "chat.typing",
+    conversationId: frame.conversationId,
+    fromUserId: sender.userId,
     sentAt: nowIso,
   });
 }

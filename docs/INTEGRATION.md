@@ -42,6 +42,16 @@ The same values can be baked into a release build with MSBuild properties:
 release workflow maps repository Variables to those properties. Environment
 variables override the compiled values at runtime.
 
+The client stores the current session credential in
+`%LOCALAPPDATA%\Hermes\session.dat`, encrypted with Windows DPAPI
+(`DataProtectionScope.CurrentUser`). On startup `LoginForm` validates the saved
+credential through `/auth/session` and `/profile`, refreshes it when near expiry,
+and opens the main shell directly when valid. Sign-out, expired refresh tokens,
+and rejected restore credentials delete the stored file; a transient network
+failure keeps it for the next launch. The client also applies Per-Monitor V2 DPI
+scaling to programmatic dialogs and enlarges the initial shell window on
+high-resolution displays within the working area.
+
 ## Local two-user flow
 
 1. Start the server with dev auth:
@@ -117,10 +127,12 @@ explains a duplicate or expired transition, and `429` asks the user to wait.
 After sign-in the shell opens `/api/v1/realtime/ws` with the bearer token,
 sends a ping every 20 seconds, and listens for `domain.event` frames. It
 refreshes the friend list on `friendship.created`, `friend.removed`, and
-`presence.updated`, and refreshes the chat list on `chat.message.sent`. The
-media surface closes when it receives `spark.ended`, and terminal signaling
-errors close the call instead of leaving capture running. Frame payloads are
-parsed; tokens, SDP, ICE candidates, and message bodies are never logged.
+`presence.updated`, refreshes the chat list on `chat.message.sent`, and shows
+`chat.typing` frames from the active conversation partner. The media surface
+relays `call.chat` frames for Spark, direct-call, and Room side chat and closes
+when it receives `spark.ended`; terminal signaling errors close the call instead
+of leaving capture running. Frame payloads are parsed; tokens, SDP, ICE
+candidates, and message bodies are never logged.
 
 ## Remaining integration work
 
@@ -135,6 +147,9 @@ stream are wired. The media path is implemented with a WebView2 surface:
 - a `spark.ended` event from the server that closes the media surface for both
   sides when a Spark is ended or blocked;
 - Block and Report controls on one-to-one media calls;
+- a Spark-side Friend action that ends the call before submitting the private
+  Connect decision, plus a private side chat during Spark, direct-call, and
+  Room media;
 - a visible connection-quality label driven by peer RTP statistics and LiveKit
   quality events, with automatic camera-off when quality stays poor so audio
   keeps flowing.
