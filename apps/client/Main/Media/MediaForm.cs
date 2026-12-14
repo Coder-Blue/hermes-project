@@ -31,6 +31,7 @@ internal sealed class MediaForm : HermesForm
     private readonly IRealtimeClient realtime;
     private readonly MediaSessionRequest request;
     private readonly MediaSurface surface;
+    private readonly ConnectionQualityMonitor qualityMonitor;
     private readonly TaskCompletionSource<bool> ready = new(
         TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -55,6 +56,8 @@ internal sealed class MediaForm : HermesForm
         ClientSize = new Size(1000, 720);
         BackColor = AppPalette.CameraSurface;
         ApplyMaterialTheme(isDateMode: false);
+        qualityMonitor = new ConnectionQualityMonitor(
+            request.Mode == MediaSessionMode.LiveKit ? 1 : 3);
 
         surface = new MediaSurface();
         Controls.Add(surface);
@@ -73,6 +76,8 @@ internal sealed class MediaForm : HermesForm
         surface.Ready += SurfaceReady;
         surface.SdpGenerated += SurfaceSdpGenerated;
         surface.IceCandidateGenerated += SurfaceIceCandidateGenerated;
+        surface.QualityMeasured += SurfaceQualityMeasured;
+        surface.QualityLevelReported += SurfaceQualityLevelReported;
         surface.BlockRequested += SurfaceBlockRequested;
         surface.ReportRequested += SurfaceReportRequested;
         surface.Ended += SurfaceEnded;
@@ -170,6 +175,8 @@ internal sealed class MediaForm : HermesForm
         surface.Ready -= SurfaceReady;
         surface.SdpGenerated -= SurfaceSdpGenerated;
         surface.IceCandidateGenerated -= SurfaceIceCandidateGenerated;
+        surface.QualityMeasured -= SurfaceQualityMeasured;
+        surface.QualityLevelReported -= SurfaceQualityLevelReported;
         surface.BlockRequested -= SurfaceBlockRequested;
         surface.ReportRequested -= SurfaceReportRequested;
         surface.Ended -= SurfaceEnded;
@@ -182,6 +189,22 @@ internal sealed class MediaForm : HermesForm
     }
 
     private void SurfaceReady(object? sender, EventArgs e) => ready.TrySetResult(true);
+
+    private void SurfaceQualityMeasured(object? sender, MediaQualitySample sample) =>
+        ApplyQuality(ConnectionQualityEvaluator.Evaluate(sample));
+
+    private void SurfaceQualityLevelReported(object? sender, MediaQualityLevel level) =>
+        ApplyQuality(level);
+
+    private void ApplyQuality(MediaQualityLevel level)
+    {
+        if (IsDisposed || !qualityMonitor.Observe(level, out bool shouldDowngrade))
+        {
+            return;
+        }
+
+        _ = surface.SendQualityAsync(level, shouldDowngrade);
+    }
 
     private async void SurfaceBlockRequested(object? sender, EventArgs e)
     {

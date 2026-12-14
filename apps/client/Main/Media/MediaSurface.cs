@@ -25,6 +25,10 @@ internal sealed class MediaSurface : UserControl
 
     public event EventHandler<MediaIceEventArgs>? IceCandidateGenerated;
 
+    public event EventHandler<MediaQualitySample>? QualityMeasured;
+
+    public event EventHandler<MediaQualityLevel>? QualityLevelReported;
+
     public event EventHandler? BlockRequested;
 
     public event EventHandler? ReportRequested;
@@ -142,6 +146,28 @@ internal sealed class MediaSurface : UserControl
         return Task.CompletedTask;
     }
 
+    public Task SendQualityAsync(MediaQualityLevel level, bool downgrade)
+    {
+        if (webView?.CoreWebView2 is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        string value = level switch
+        {
+            MediaQualityLevel.Good => "good",
+            MediaQualityLevel.Fair => "fair",
+            MediaQualityLevel.Poor => "poor",
+            _ => "unknown",
+        };
+
+        Post(
+            new MediaQualityMessage(1, "quality", value, downgrade),
+            MediaBridgeJsonContext.Default.MediaQualityMessage);
+
+        return Task.CompletedTask;
+    }
+
     public Task StopAsync()
     {
         if (webView?.CoreWebView2 is not null)
@@ -223,6 +249,14 @@ internal sealed class MediaSurface : UserControl
                 IceCandidateGenerated?.Invoke(
                     this,
                     new MediaIceEventArgs(ice.Candidate, ice.SdpMid, ice.SdpMLineIndex));
+                break;
+            case MediaBridgeQualityMetrics metrics:
+                QualityMeasured?.Invoke(
+                    this,
+                    new MediaQualitySample(metrics.LossRatio, metrics.RttMs, metrics.JitterMs));
+                break;
+            case MediaBridgeQualityLevel quality:
+                QualityLevelReported?.Invoke(this, quality.Level);
                 break;
             case MediaBridgeBlockRequest:
                 BlockRequested?.Invoke(this, EventArgs.Empty);

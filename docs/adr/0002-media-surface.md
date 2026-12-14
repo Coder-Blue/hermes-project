@@ -42,10 +42,13 @@ and camera and microphone permissions are granted only to it.
 | native to web | `remote-ice`    | remote ICE candidate                             |
 | native to web | `set-muted`     | change the microphone state                      |
 | native to web | `set-camera`    | change the camera state                          |
+| native to web | `quality`       | show connection quality and downgrade if needed  |
 | native to web | `stop`          | stop capture and leave the call                  |
 | web to native | `ready`         | local preview is ready                           |
 | web to native | `sdp`           | local offer or answer                            |
 | web to native | `ice`           | local ICE candidate                              |
+| web to native | `quality-metrics` | peer RTP loss, round-trip time, and jitter     |
+| web to native | `quality-level` | LiveKit connection quality                       |
 | web to native | `state`         | microphone and camera state                      |
 | web to native | `ended`         | the call ended inside the media page             |
 | web to native | `error`         | permission, device, or connection failure        |
@@ -86,6 +89,6 @@ the call ends.
 ## Follow-ups
 
 - Verify a two-user Spark and a group Room with real devices on Windows.
-- Decide whether weak uplinks should downgrade to audio-only automatically.
+- Tune the quality thresholds against real network traces.
 - Measure end-to-end latency and CPU on a mid-range Windows laptop.
 - Document the WebView2 runtime installation and update path.

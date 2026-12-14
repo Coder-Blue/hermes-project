@@ -215,7 +215,8 @@ profiles, friends/presence, conversations/messages, read receipts, queue and
 Date mode, rooms, decisions, reports, blocks, direct calls, realtime domain
 events, and media signaling over an authenticated WebSocket. A WebView2 surface
 captures camera and microphone for peer-to-peer Sparks and direct calls with
-short-lived TURN credentials, and joins LiveKit group Rooms. `GET /metrics`
+short-lived TURN credentials, joins LiveKit group Rooms, shows connection
+quality, and drops to audio when the link stays poor. `GET /metrics`
 exposes latency and status counters for a future monitoring backend. Manual
 Windows verification of real devices remains before release.
 

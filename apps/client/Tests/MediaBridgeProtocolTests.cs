@@ -53,6 +53,60 @@ public sealed class MediaBridgeProtocolTests
     }
 
     [Fact]
+    public void ParsesQualityMetricsAndLevels()
+    {
+        MediaBridgeEvent? metrics = MediaBridgeProtocol.Parse(
+            """
+            {
+              "v": 1,
+              "type": "quality-metrics",
+              "lossRatio": 0.05,
+              "rttMs": 180,
+              "jitterMs": 25
+            }
+            """);
+        MediaBridgeEvent? level = MediaBridgeProtocol.Parse(
+            """{ "v": 1, "type": "quality-level", "level": "poor" }""");
+
+        MediaBridgeQualityMetrics sample = Assert.IsType<MediaBridgeQualityMetrics>(metrics);
+        MediaBridgeQualityLevel quality = Assert.IsType<MediaBridgeQualityLevel>(level);
+        Assert.Equal(0.05, sample.LossRatio);
+        Assert.Equal(180, sample.RttMs);
+        Assert.Equal(25, sample.JitterMs);
+        Assert.Equal(MediaQualityLevel.Poor, quality.Level);
+    }
+
+    [Fact]
+    public void RejectsOutOfRangeQualitySamplesAndUnknownLevels()
+    {
+        Assert.Null(
+            MediaBridgeProtocol.Parse(
+                """
+                {
+                  "v": 1,
+                  "type": "quality-metrics",
+                  "lossRatio": 1.5,
+                  "rttMs": 180,
+                  "jitterMs": 25
+                }
+                """));
+        Assert.Null(
+            MediaBridgeProtocol.Parse(
+                """
+                {
+                  "v": 1,
+                  "type": "quality-metrics",
+                  "lossRatio": 0.1,
+                  "rttMs": -1,
+                  "jitterMs": 25
+                }
+                """));
+        Assert.Null(
+            MediaBridgeProtocol.Parse(
+                """{ "v": 1, "type": "quality-level", "level": "terrible" }"""));
+    }
+
+    [Fact]
     public void RejectsUnknownVersionsAndMalformedMessages()
     {
         Assert.Null(MediaBridgeProtocol.Parse("not-json"));

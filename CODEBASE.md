@@ -386,6 +386,8 @@ only place that builds `HttpClient` instances, through `IHttpClientFactory`.
 ping, surfaces `domain.event` frames, and sends and receives `webrtc.offer`,
 `webrtc.answer`, and `webrtc.ice` frames. `Main/Media` owns the WebView2 surface,
 the narrow JSON bridge, and the media form for Sparks, direct calls, and Rooms.
+The media page reports peer RTP and LiveKit quality; the native side evaluates
+it and turns the camera off after sustained poor quality while keeping audio.
 
 The media surface is a WebView2 control. The native client owns navigation,
 chat, friendship, and settings; the embedded page owns camera and microphone

@@ -129,8 +129,10 @@ stream are wired. The media path is implemented with a WebView2 surface:
 - incoming-call ring UI and remote end, decline, and missed handling;
 - a `spark.ended` event from the server that closes the media surface for both
   sides when a Spark is ended or blocked;
-- Block and Report controls on one-to-one media calls.
+- Block and Report controls on one-to-one media calls;
+- a visible connection-quality label driven by peer RTP statistics and LiveKit
+  quality events, with automatic camera-off when quality stays poor so audio
+  keeps flowing.
 
-Automatic audio-only downgrade when the uplink is weak is not implemented.
 Media must not be recorded or sampled without explicit consent and a visible
 indicator.
