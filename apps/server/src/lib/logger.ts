@@ -16,6 +16,7 @@ type LogFields = {
   status?: number | undefined;
   port?: number | undefined;
   environment?: string | undefined;
+  channel?: string | undefined;
   error?: unknown;
 };
 

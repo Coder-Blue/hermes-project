@@ -24,6 +24,8 @@ public partial class MainForm : HermesForm
     private Bitmap? menuUserIcon;
     private Bitmap? menuSettingsIcon;
     private Bitmap? menuSignOutIcon;
+    private System.Windows.Forms.Timer? realtimeReconnectTimer;
+    private bool realtimeSubscribed;
 
     private bool resourcesDisposed;
 
@@ -108,6 +110,10 @@ public partial class MainForm : HermesForm
         if (realtime is not null)
         {
             realtime.DomainEventReceived -= RealtimeDomainEventReceived;
+            realtime.ConnectionChanged -= RealtimeConnectionChanged;
+            realtimeReconnectTimer?.Stop();
+            realtimeReconnectTimer?.Dispose();
+            realtimeReconnectTimer = null;
             _ = realtime.DisconnectAsync(CancellationToken.None);
         }
 

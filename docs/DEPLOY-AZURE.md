@@ -1,5 +1,8 @@
 # Azure + DuckDNS deployment
 
+> Vercel is the primary deployment path. This Azure runbook is kept as a
+> rollback and self-hosted option; see [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md).
+
 This is the concrete path for the Hermes server: an Azure Linux VM, Docker
 Compose, Caddy TLS, and a DuckDNS hostname. It assumes the merged
 `compose.yaml`, `deploy/Caddyfile`, and `apps/server/Dockerfile`.

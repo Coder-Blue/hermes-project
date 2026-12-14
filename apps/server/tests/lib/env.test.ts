@@ -11,7 +11,23 @@ describe("server environment", () => {
       callRingTimeoutSeconds: 30,
       maxBodyBytes: 65536,
       persistence: "memory",
+      redisUrl: null,
+      cronSecret: null,
     });
+  });
+
+  it("parses Vercel Redis and cron settings", () => {
+    const env = loadServerEnv({
+      REDIS_URL: "rediss://default:password@redis.example:6379",
+      CRON_SECRET: "a-very-long-cron-secret",
+    });
+
+    expect(env.redisUrl).toBe("rediss://default:password@redis.example:6379");
+    expect(env.cronSecret).toBe("a-very-long-cron-secret");
+  });
+
+  it("rejects a short cron secret", () => {
+    expect(() => loadServerEnv({ CRON_SECRET: "short" })).toThrow();
   });
 
   it("selects Firestore persistence explicitly", () => {

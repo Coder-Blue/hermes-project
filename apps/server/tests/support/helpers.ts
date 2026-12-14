@@ -30,6 +30,7 @@ export type TestAppOptions = {
   turnUrls?: string;
   turnSecret?: string;
   stunUrls?: string;
+  cronSecret?: string;
   tokenVerifier?: TokenVerifier | null;
   userRepository?: UserRepository;
   profileRepository?: ProfileRepository;
@@ -61,6 +62,7 @@ export function createTestApp(options: TestAppOptions = {}): AppRouter {
     TURN_URLS: options.turnUrls,
     TURN_SECRET: options.turnSecret,
     STUN_URLS: options.stunUrls,
+    CRON_SECRET: options.cronSecret,
   };
 
   const deps: AppDependencies = {

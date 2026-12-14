@@ -89,6 +89,11 @@ export type OutboundRealtimeFrame =
       message: string;
     };
 
+export type RealtimeRelay = {
+  publish(userId: string, frame: OutboundRealtimeFrame): Promise<void>;
+  close(): Promise<void>;
+};
+
 export type RegisterConnectionParams = {
   userId: string;
   transport: RealtimeTransport;
@@ -129,6 +134,8 @@ export type RealtimeHub = {
   sweepIdleConnections(): Promise<number>;
   getUsersPresence(userIds: readonly string[]): Promise<UserPresence[]>;
   activeConnectionCount(): number;
+  attachRelay(relay: RealtimeRelay): void;
+  deliverRelayedFrame(userId: string, payload: string): void;
   startSweepTimer(intervalMs?: number): void;
   stopSweepTimer(): void;
 };

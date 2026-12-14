@@ -5,7 +5,9 @@ ports 80 and 443, terminates TLS, and proxies to the Hono server on the private
 Compose network. The server is the only process that receives Firebase and
 LiveKit credentials.
 
-Azure + DuckDNS is covered step by step in
+Vercel is the primary deployment path in
+[DEPLOY-VERCEL.md](DEPLOY-VERCEL.md). Azure + DuckDNS is retained as a
+fallback and is covered step by step in
 [DEPLOY-AZURE.md](DEPLOY-AZURE.md). Reference material lives in
 [DEPLOY-REFERENCE.md](DEPLOY-REFERENCE.md): GHCR publishing, upgrades and
 rollback, the systemd unit, backups, client build configuration, and

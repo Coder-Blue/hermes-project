@@ -53,4 +53,6 @@ export const ServerEnvSchema = v.object({
     ),
   ),
   PERSISTENCE: v.optional(v.picklist(["memory", "firestore"])),
+  REDIS_URL: v.optional(v.pipe(v.string(), v.minLength(1))),
+  CRON_SECRET: v.optional(v.pipe(v.string(), v.minLength(16))),
 });

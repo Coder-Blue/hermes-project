@@ -57,10 +57,10 @@ export function createRealtimeRoutes(deps: RealtimeRouteDependencies): AppRouter
   const router = appFactory.createApp();
 
   router.use("/ice", deps.authMiddleware);
-  router.get("/ice", (c) => {
+  router.get("/ice", async (c) => {
     const principal = getAuth(c);
 
-    return c.json(createIceServers(deps.turnConfig, principal.uid, deps.clock()));
+    return c.json(await createIceServers(deps.turnConfig, principal.uid, deps.clock()));
   });
 
   router.use("/ws", async (c, next) => {

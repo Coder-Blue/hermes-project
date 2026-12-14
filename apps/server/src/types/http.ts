@@ -1,7 +1,7 @@
 import type { Context, Hono, MiddlewareHandler } from "hono";
 import type { CallService } from "./call-services.js";
 import type { AuthPrincipal, IdGenerator, TokenVerifier } from "./domain.js";
-import type { RealtimeHub } from "./realtime.js";
+import type { RealtimeHub, RealtimeRelay } from "./realtime.js";
 import type {
   BlockRepository,
   CallRepository,
@@ -55,6 +55,7 @@ export type RealtimeServerRuntime = {
   app: AppRouter;
   realtimeHub: RealtimeHub;
   callService: CallService;
+  realtimeRelay: RealtimeRelay | null;
 };
 
 export type AppDependencies = {
@@ -74,6 +75,7 @@ export type AppDependencies = {
   callRepository?: CallRepository;
   sfuTokenIssuer?: SfuTokenIssuer | null;
   realtimeHub?: RealtimeHub;
+  realtimeRelay?: RealtimeRelay;
   presenceLeaseMs?: number;
   idleTimeoutMs?: number;
   callRingTimeoutSeconds?: number;

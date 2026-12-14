@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { secureHeaders } from "hono/secure-headers";
 import { type AppMiddleware, type AppRouter, appFactory } from "./context/app-context.js";
 import { systemClock } from "./lib/clock.js";
@@ -18,6 +18,7 @@ import {
 import { requestIdMiddleware } from "./middleware/request-id.js";
 import { requestLoggerMiddleware } from "./middleware/request-logger.js";
 import { createRealtimeHub } from "./realtime/hub.js";
+import { createRedisRealtimeRelay } from "./realtime/redis-relay.js";
 import { createDevSfuTokenIssuer } from "./realtime/sfu.js";
 import { createLiveKitController } from "./realtime/livekit.js";
 import { loadLiveKitConfig } from "./lib/livekit-env.js";
@@ -154,6 +155,18 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
       idleTimeoutMs: deps.idleTimeoutMs,
     });
 
+  const realtimeRelay =
+    deps.realtimeRelay ??
+    (env.redisUrl === null
+      ? null
+      : createRedisRealtimeRelay(env.redisUrl, (userId, payload) =>
+          realtimeHub.deliverRelayedFrame(userId, payload),
+        ));
+
+  if (realtimeRelay !== null) {
+    realtimeHub.attachRelay(realtimeRelay);
+  }
+
   async function publishDomainEvent(event: DomainEvent): Promise<void> {
     await realtimeHub.publishDomainEvent(event);
 
@@ -287,6 +300,33 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
     return c.json({ status: "ok", service: "hermes-server" });
   });
 
+  if (env.cronSecret !== null) {
+    const expected = `Bearer ${env.cronSecret}`;
+
+    app.get("/internal/sweep", async (c) => {
+      const provided = c.req.header("Authorization") ?? "";
+
+      if (!safeEqual(provided, expected)) {
+        return c.json(
+          {
+            error: {
+              code: "UNAUTHORIZED",
+              message: "Không thể xác thực tác vụ định kỳ.",
+            },
+          },
+          401,
+        );
+      }
+
+      const [connections, calls] = await Promise.all([
+        realtimeHub.sweepIdleConnections(),
+        callService.sweepExpiredCalls(),
+      ]);
+
+      return c.json({ status: "ok", connections, calls });
+    });
+  }
+
   app.get("/metrics", (c) => {
     return c.body(metrics.render(), 200, {
       "Content-Type": "text/plain; version=0.0.4; charset=utf-8",
@@ -357,7 +397,15 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
     app,
     realtimeHub,
     callService,
+    realtimeRelay,
   };
+}
+
+function safeEqual(left: string, right: string): boolean {
+  const leftBytes = Buffer.from(left);
+  const rightBytes = Buffer.from(right);
+
+  return leftBytes.length === rightBytes.length && timingSafeEqual(leftBytes, rightBytes);
 }
 
 export function createApp(deps: AppDependencies = {}): AppRouter {

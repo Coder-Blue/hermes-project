@@ -18,6 +18,11 @@ match, friendship, or block.
 | `CALL_RING_TIMEOUT_SECONDS` | `5` to `300`                        | Ring timeout before a call becomes missed.        |
 | `MAX_BODY_BYTES`            | `1024` to `1048576`                 | JSON request limit.                               |
 | `LIVEKIT_URL/API_KEY/SECRET`| optional                            | Enables verifiable group SFU tokens.              |
+| `REDIS_URL`                 | optional                            | Redis pub/sub for multi-instance WebSocket fan-out. |
+| `CRON_SECRET`               | optional, 16+ chars                 | Auth for `/internal/sweep` on Vercel Cron.        |
+| `TURN_PROVIDER`             | `auto`, `coturn`, `cloudflare`, `stun` | Selects the TURN credential source.             |
+| `TURN_KEY_ID`               | optional                            | Cloudflare Realtime TURN key ID.                  |
+| `TURN_KEY_API_TOKEN`        | optional                            | Cloudflare Realtime TURN key secret.              |
 | `TURN_URLS`                 | optional                            | Comma-separated `turn:` or `turns:` URLs.         |
 | `TURN_SECRET`               | optional                            | coturn REST secret, at least 32 characters.       |
 | `TURN_TTL_SECONDS`          | `60` to `3600`                      | Lifetime of issued TURN credentials.              |
