@@ -10,7 +10,7 @@ LiveKit Cloud remains the SFU for group Rooms. Firebase remains auth and data.
 
 - `apps/server/src/server.ts`: Hono HTTP plus WebSocket upgrade.
 - `apps/server/vercel.json`: build, function duration, and the
-  minute sweep cron.
+  Hobby-safe daily sweep cron.
 - Vercel Cron calls `/internal/sweep` with `Authorization: Bearer
   <CRON_SECRET>`.
 - Vercel does not run `src/dev.ts`; no `setInterval` timers run in production.
@@ -148,9 +148,14 @@ Look for `ws.relay.redis.ready` and `ws.relay.publish.failed`.
 
 ## 6. Cron and connection duration
 
-`vercel.json` schedules `/internal/sweep` every minute. Vercel Cron sends the
-`CRON_SECRET` in the `Authorization` header. Without the secret, the route is
-not registered.
+`vercel.json` uses Hobby-compatible defaults so the project deploys without a
+plan upgrade:
+
+- `maxDuration: 300`
+- cron `0 3 * * *`, once per day
+
+Vercel Cron sends the `CRON_SECRET` in the `Authorization` header. Without the
+secret, the route is not registered.
 
 Vercel Functions cap a WebSocket connection at the function duration:
 
@@ -158,18 +163,21 @@ Vercel Functions cap a WebSocket connection at the function duration:
 - Pro: 800 seconds.
 - Enterprise extended beta: up to 1800 seconds.
 
-The Windows client reconnects with a 5-second timer when the socket closes,
-so a Pro connection that reaches 800 seconds reconnects without losing the
-media peer connection.
+The Windows client reconnects with a 5-second timer when the socket closes, so
+a connection that reaches the cap reconnects without losing the media peer
+connection.
 
-Minute cron requires a plan that supports minute schedules. On Hobby, use an
-external cron service to call:
+Minute cron requires Pro. On Hobby, Vercel rejects cron expressions that run
+more than once per day, so use an external cron service every minute to call:
 
 ```bash
 curl -fsS \\
   -H "Authorization: Bearer $CRON_SECRET" \
   https://your-vercel-domain/internal/sweep
 ```
+
+On Pro, change the schedule in `apps/server/vercel.json` to `* * * * *` and
+raise `maxDuration` to `800`.
 
 ## 7. Custom domain
 
@@ -187,7 +195,7 @@ Do not keep the old Caddy or Azure origin active after the DNS cutover.
 4. Close one media window and confirm the peer media closes.
 5. Send a chat message while both WebSockets are connected.
 6. Join a LiveKit Room with three accounts.
-7. Leave the app idle for more than 13 minutes and confirm the client
+7. Leave the app idle for more than 5 minutes and confirm the client
    reconnects and still receives events.
 
 ## 9. Rollback
@@ -200,7 +208,8 @@ the same project while changing schema or rules.
 ## Limits
 
 - Vercel cannot host coturn; Cloudflare TURN or LiveKit-for-1:1 is required.
-- Vercel Functions have a maximum connection duration.
+- Vercel Functions have a maximum connection duration. The checked-in
+  `maxDuration` is 300 seconds for Hobby; Pro allows 800 seconds.
 - Redis is required for multi-instance WebSockets.
 - Serverless functions still need one region close to users; `iad1` is the
   default, so set the region to Singapore or another region near Vietnam.

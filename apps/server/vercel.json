@@ -5,14 +5,14 @@
   "buildCommand": "pnpm build",
   "functions": {
     "src/server.ts": {
-      "maxDuration": 800,
+      "maxDuration": 300,
       "memory": 1024
     }
   },
   "crons": [
     {
       "path": "/internal/sweep",
-      "schedule": "* * * * *"
+      "schedule": "0 3 * * *"
     }
   ]
 }
