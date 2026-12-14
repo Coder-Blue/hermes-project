@@ -40,6 +40,10 @@ public sealed partial class HermesApiClient : IHermesApi
             string json = JsonSerializer.Serialize(body, body.GetType(), HermesJsonContext.Default);
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
         }
+        else if (method == HttpMethod.Post || method == HttpMethod.Put || method == HttpMethod.Patch)
+        {
+            request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+        }
 
         using HttpResponseMessage response = await http.SendAsync(
             request,

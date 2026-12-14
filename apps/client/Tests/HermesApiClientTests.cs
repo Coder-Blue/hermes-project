@@ -157,6 +157,35 @@ public sealed class HermesApiClientTests
     }
 
     [Fact]
+    public async Task EndSparkSendsTheRequiredJsonContentType()
+    {
+        var (api, handler, _) = Create(
+            (_, _) => Task.FromResult(
+                StubHttpMessageHandler.Json(
+                    HttpStatusCode.OK,
+                    """
+                    {
+                      "session": {
+                        "id": "spark-1",
+                        "userA": "u-1",
+                        "userB": "u-2",
+                        "dateMode": false,
+                        "state": "ended",
+                        "createdAt": "2026-01-01T00:00:00.000Z",
+                        "endedAt": "2026-01-01T00:01:00.000Z"
+                      }
+                    }
+                    """)));
+
+        await api.EndSparkAsync("spark-1", CancellationToken.None);
+
+        Assert.Equal(
+            "application/json",
+            handler.Requests[0].Content?.Headers.ContentType?.MediaType);
+        Assert.Equal("{}", handler.RequestBodies[0]);
+    }
+
+    [Fact]
     public async Task GetIceServersParsesShortLivedTurnCredentials()
     {
         var (api, handler, _) = Create(
