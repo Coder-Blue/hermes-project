@@ -43,12 +43,17 @@ internal sealed class MediaSurface : UserControl
         };
         Controls.Add(webView);
 
+        // Native clicks do not count as page gestures, so allow remote call audio to autoplay.
+        var environmentOptions = new CoreWebView2EnvironmentOptions(
+            "--autoplay-policy=no-user-gesture-required");
+
         await webView.EnsureCoreWebView2Async(
             await CoreWebView2Environment.CreateAsync(
                 userDataFolder: Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "Hermes",
-                    "WebView2")));
+                    "WebView2"),
+                options: environmentOptions));
         CoreWebView2 core = webView.CoreWebView2;
         core.Settings.AreDefaultContextMenusEnabled = false;
         core.Settings.AreDevToolsEnabled = false;
