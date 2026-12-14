@@ -143,7 +143,11 @@ jobs:
           $required = @(
             'artifacts/client/client.exe',
             'artifacts/client/Assets/Icons',
-            'artifacts/client/Assets/Font'
+            'artifacts/client/Assets/Font',
+            'artifacts/client/Assets/Media',
+            'artifacts/client/Assets/Media/index.html',
+            'artifacts/client/Assets/Media/media.js',
+            'artifacts/client/Assets/Media/livekit-client.umd.js'
           )
           foreach ($path in $required) {
             if (-not (Test-Path -Path $path)) {
@@ -210,7 +214,7 @@ jobs:
                 throw "The release archive is missing $required."
               }
             }
-            foreach ($prefix in @('Assets/Icons/', 'Assets/Font/')) {
+            foreach ($prefix in @('Assets/Icons/', 'Assets/Font/', 'Assets/Media/')) {
               if (-not ($entries | Where-Object { $_ -like "$prefix*" })) {
                 throw "The release archive is missing $prefix."
               }
