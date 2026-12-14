@@ -1,35 +1,46 @@
-# Oracle Cloud Always Free + DuckDNS deployment
+# Azure + DuckDNS deployment
 
-This is the concrete free path for the Hermes server: Oracle Cloud Always Free
-VM, Docker Compose, Caddy TLS, and a DuckDNS hostname. It assumes the merged
+This is the concrete path for the Hermes server: an Azure Linux VM, Docker
+Compose, Caddy TLS, and a DuckDNS hostname. It assumes the merged
 `compose.yaml`, `deploy/Caddyfile`, and `apps/server/Dockerfile`.
 
-## 1. Create the Oracle account
+The free Azure account and Azure for Students both start with credit rather
+than an unlimited free VM. Check the current offer before creating resources.
 
-1. Open https://www.oracle.com/cloud/free/.
-2. Sign up at https://signup.cloud.oracle.com/.
-3. Use a real email, phone, and card for verification.
-4. Choose the home region closest to your users. Singapore is the best choice
-   for Vietnam. The home region cannot be changed later.
-5. Do not upgrade to Pay As You Go unless you intend to pay.
+## 1. Create the Azure account
+
+1. Open https://azure.microsoft.com/free/ for a personal account, or
+   https://azure.microsoft.com/free/students/ for a student account.
+2. Complete identity verification. A card may be required for the personal
+   free account.
+3. Choose the subscription you want to use.
+4. Do not add paid services while following this runbook.
 
 ## 2. Create the VM
 
-In the Oracle console:
+In the Azure portal:
 
-1. Compute, Instances, Create instance.
-2. Name: `hermes-server`.
-3. Image: Ubuntu 24.04.
-4. Shape:
-   - Prefer `VM.Standard.A1.Flex`, 1 OCPU, 6 GB RAM.
-   - If ARM capacity is unavailable, use `VM.Standard.E2.1.Micro`, 1 GB RAM.
-5. Networking: public subnet, assign a public IPv4 address.
-6. Add your SSH public key.
-7. Create the instance and download the private key.
+1. Virtual machines, Create, Azure virtual machine.
+2. Resource group: create `hermes-rg`.
+3. Name: `hermes-server`.
+4. Region: Southeast Asia, or the region closest to your users.
+5. Image: Ubuntu 24.04 LTS x64.
+6. Size:
+   - `Standard_B1s` (1 vCPU, 1 GiB RAM) is the cheapest option and is covered
+     by the free-account B-series allowance while it lasts.
+   - `Standard_B2s` (2 vCPU, 4 GiB RAM) is recommended if you build images on
+     the VM instead of pulling from GHCR.
+7. Authentication: SSH public key. Use `azureuser` as the username and create
+   or reuse a key pair.
+8. Inbound ports: allow SSH 22, HTTP 80, and HTTPS 443.
+9. OS disk: Standard SSD, 30 GiB, delete with the VM.
+10. Public IP: create a new Standard public IP with static assignment.
+11. Review and create.
 
-Reserve the public IP so it survives restarts.
+A static public IP survives a stop and deallocate, so DuckDNS does not need to
+change when the VM restarts.
 
-For the 1 GB AMD shape, add swap after login:
+For the 1 GiB B1s shape, add swap after login:
 
 ```bash
 sudo fallocate -l 2G /swapfile
@@ -39,32 +50,32 @@ sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
-## 3. Open Oracle networking
+## 3. Open Azure networking
 
-Edit the VCN security list or network security group ingress rules:
+The VM network security group is the firewall. In the VM, Networking, add
+inbound port rules:
 
 - TCP 22 from your home IP only
-- TCP 80 from `0.0.0.0/0`
-- TCP 443 from `0.0.0.0/0`
+- TCP 80 from Any
+- TCP 443 from Any
 
-Then open the Ubuntu firewall on the VM:
+Remove any broader SSH rule that the portal created.
+
+Do not publish port 3000. Only Caddy exposes 80 and 443.
+
+The Ubuntu image can also run `ufw`. If it is active, allow SSH before enabling
+the web ports:
 
 ```bash
-sudo apt update
-sudo apt install -y iptables-persistent
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
-sudo netfilter-persistent save
+sudo ufw allow from YOUR_HOME_IP to any port 22 proto tcp
+sudo ufw allow 80,443/tcp
+sudo ufw status
 ```
-
-If `ufw` is active, also run `sudo ufw allow 80,443/tcp`.
-
-Do not publish port 3000. Only Caddy exposes 80/443.
 
 ## 4. SSH and install Docker
 
 ```bash
-ssh -i ~/.ssh/hermes ubuntu@YOUR_PUBLIC_IP
+ssh -i ~/.ssh/hermes azureuser@YOUR_PUBLIC_IP
 sudo apt update
 sudo apt upgrade -y
 ```
@@ -114,7 +125,7 @@ From your workstation:
 
 ```bash
 scp -i ~/.ssh/hermes service-account.json \
-  ubuntu@YOUR_PUBLIC_IP:/tmp/service-account.json
+  azureuser@YOUR_PUBLIC_IP:/tmp/service-account.json
 ```
 
 On the VM:
@@ -166,11 +177,29 @@ HERMES_SERVER_IMAGE=ghcr.io/owner/repository/server:latest
 Use `HERMES_SERVER_IMAGE=hermes-server:local` if you build on the VM instead
 of pulling the GHCR image.
 
-## 8. Start the stack
+## 8. Create DuckDNS
+
+1. Open https://www.duckdns.org.
+2. Sign in with GitHub, Google, or another provider.
+3. Create a subdomain such as `hermes-yourname`.
+4. Set the IP address to the Azure VM public IP.
+5. Save.
+
+Verify from the VM:
+
+```bash
+getent hosts hermes-yourname.duckdns.org
+```
+
+It must return the public IP. If the public IP was created as dynamic, update
+DuckDNS whenever Azure changes it; a static public IP avoids that.
+
+## 9. Start the stack
 
 If the GHCR image exists:
 
 ```bash
+cd /opt/hermes
 docker compose pull
 docker compose up -d
 ```
@@ -189,25 +218,6 @@ docker compose logs --tail=50 hermes-server
 ```
 
 The server log should contain `server.listening` on port 3000.
-
-## 9. Create DuckDNS
-
-1. Open https://www.duckdns.org.
-2. Sign in with GitHub, Google, or another provider.
-3. Create a subdomain such as `hermes-yourname`.
-4. Set the IP address to the Oracle VM public IP.
-5. Save.
-
-Verify from the VM:
-
-```bash
-getent hosts hermes-yourname.duckdns.org
-```
-
-It must return the public IP.
-
-If the Oracle public IP changes, update DuckDNS. Reserving the Oracle IP avoids
-this.
 
 ## 10. Start Caddy and TLS
 
@@ -269,18 +279,20 @@ In GitHub repository Variables:
 
 Then tag `v1.0.0` after the smoke passes.
 
-## 14. Oracle free-tier caveats
+## 14. Azure cost and capacity caveats
 
-- Always Free ARM capacity is often exhausted. Try another availability domain
-  or fall back to the AMD micro shape.
-- Oracle may reclaim Always Free compute instances that stay idle for several
-  days. A low-traffic API can qualify. Keep an eye on the instance.
-- The AMD micro shape has 1 GB RAM. Use swap and consider building the image on
-  GitHub instead of on the VM.
-- Docker images are published for `linux/amd64` and `linux/arm64`, so both
-  shapes can pull the GHCR image.
+- The personal free account includes credit and a limited set of free services.
+  The B1s allowance is time-limited; check the subscription after the trial.
+- Azure for Students provides credit for a limited period, not a permanent free
+  VM.
+- Stop and deallocate the VM when you do not need it. A static public IP can
+  still incur a small charge while the VM is stopped.
+- The B1s shape has 1 GiB RAM. Add swap and pull the GHCR image instead of
+  building a Node image on the VM.
+- Docker images are published for `linux/amd64` and `linux/arm64`. The usual
+  Azure B-series VM is x64 and pulls the amd64 image.
 - The server keeps WebSocket connections and sweep timers alive. Do not move it
-  to a serverless free tier that sleeps.
+  to a serverless tier that sleeps.
 
 ## 15. Update and rollback
 

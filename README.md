@@ -174,8 +174,8 @@ pipelines:
 
 All workflows publish their status through named GitHub environments, so the
 results also appear in the repository Deployments section. Release tags look
-like `v1.0.0`. The Oracle Cloud + DuckDNS runbook is
-[docs/DEPLOY-ORACLE.md](docs/DEPLOY-ORACLE.md); the general VPS runbook is
+like `v1.0.0`. The Azure + DuckDNS runbook is
+[docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md); the general VPS runbook is
 [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Documentation
@@ -194,8 +194,7 @@ Start with the document that matches your role:
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): local workflow.
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): client-server wiring and runtime
   configuration.
-- [docs/DEPLOY-ORACLE.md](docs/DEPLOY-ORACLE.md): Oracle Cloud Always Free and
-  DuckDNS deployment.
+- [docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md): Azure VM and DuckDNS deployment.
 - [docs/DEPLOY.md](docs/DEPLOY.md): general Docker Compose VPS runbook.
 - [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md): metrics and the smoke command.
 - [docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md): Windows release pipeline.
