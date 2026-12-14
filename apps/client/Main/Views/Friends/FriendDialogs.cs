@@ -15,6 +15,7 @@ internal static class FriendDialogs
         var lblPrompt = new Label
         {
             Text = "Nhập tên đăng nhập, số điện thoại hoặc email:",
+            BackColor = AppPalette.Surface,
             Font = fonts.Body,
             ForeColor = AppPalette.TextBody,
             Location = new Point(Scale(dialog, 18), Scale(dialog, 18)),
@@ -82,6 +83,7 @@ internal static class FriendDialogs
         var lblName = new Label
         {
             Text = friend.Name,
+            BackColor = AppPalette.Surface,
             Font = fonts.DialogTitle,
             ForeColor = AppPalette.TextPrimary,
             TextAlign = ContentAlignment.MiddleCenter,
@@ -92,6 +94,7 @@ internal static class FriendDialogs
         var lblHandle = new Label
         {
             Text = friend.Handle,
+            BackColor = AppPalette.Surface,
             Font = fonts.Footnote,
             ForeColor = AppPalette.TextMuted,
             TextAlign = ContentAlignment.MiddleCenter,
@@ -102,6 +105,7 @@ internal static class FriendDialogs
         var lblStatus = new Label
         {
             Text = friend.StatusText,
+            BackColor = AppPalette.Surface,
             Font = fonts.Caption,
             ForeColor = AppPalette.TextBody,
             TextAlign = ContentAlignment.MiddleCenter,
@@ -139,7 +143,7 @@ internal static class FriendDialogs
 
     private static Form CreateDialog(string title, int width, int height)
     {
-        return new Form
+        var dialog = new Form
         {
             Text = title,
             AutoScaleMode = AutoScaleMode.Dpi,
@@ -149,8 +153,10 @@ internal static class FriendDialogs
             MinimizeBox = false,
             ShowInTaskbar = false,
             BackColor = AppPalette.Surface,
-            ClientSize = new Size(width, height),
         };
+        ControlLayout.SetLogicalClientSize(dialog, width, height);
+
+        return dialog;
     }
 
     private static Button CreateSecondaryButton(

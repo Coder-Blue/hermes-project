@@ -147,6 +147,7 @@ export function createRealtimeServerApp(deps: AppDependencies = {}): RealtimeSer
       sparks: sparkRepository,
       rooms: roomRepository,
       calls: callRepository,
+      conversations: conversationRepository,
       friendships: friendshipRepository,
       blocks: blockRepository,
       clock,

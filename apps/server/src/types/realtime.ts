@@ -3,6 +3,7 @@ import type { DomainEvent, IdGenerator, UserPresence } from "./domain.js";
 import type {
   BlockRepository,
   CallRepository,
+  ConversationRepository,
   FriendshipRepository,
   QueueRepository,
   RoomRepository,
@@ -79,6 +80,22 @@ export type OutboundRealtimeFrame =
     }
   | {
       v: 1;
+      type: "call.chat";
+      fromUserId: string;
+      targetType: SignalTargetType;
+      targetId: string;
+      body: string;
+      sentAt: string;
+    }
+  | {
+      v: 1;
+      type: "chat.typing";
+      conversationId: string;
+      fromUserId: string;
+      sentAt: string;
+    }
+  | {
+      v: 1;
       type: "domain.event";
       event: DomainEvent;
     }
@@ -118,6 +135,7 @@ export type RealtimeHubDependencies = {
   sparks: SparkRepository;
   rooms: RoomRepository;
   calls?: CallRepository | undefined;
+  conversations?: ConversationRepository | undefined;
   friendships: FriendshipRepository;
   blocks: BlockRepository;
   clock: Clock;

@@ -27,7 +27,6 @@ internal static class ReportDialog
         using var dialog = new Form
         {
             Text = title,
-            AutoScaleMode = AutoScaleMode.Dpi,
             BackColor = AppPalette.Surface,
             ClientSize = new Size(440, 330),
             FormBorderStyle = FormBorderStyle.FixedDialog,
@@ -54,6 +53,7 @@ internal static class ReportDialog
         var categoryLabel = new Label
         {
             AutoSize = true,
+            BackColor = AppPalette.Surface,
             Font = fonts.Body,
             ForeColor = AppPalette.TextBody,
             Text = "Danh mục",
@@ -74,6 +74,7 @@ internal static class ReportDialog
         var descriptionLabel = new Label
         {
             AutoSize = true,
+            BackColor = AppPalette.Surface,
             Font = fonts.Body,
             ForeColor = AppPalette.TextBody,
             Text = "Mô tả",
@@ -143,6 +144,8 @@ internal static class ReportDialog
         layout.Controls.Add(description, 0, 3);
         layout.Controls.Add(buttons, 0, 4);
         dialog.Controls.Add(layout);
+        dialog.AutoScaleDimensions = new SizeF(96F, 96F);
+        dialog.AutoScaleMode = AutoScaleMode.Dpi;
         dialog.AcceptButton = submit;
         dialog.CancelButton = cancel;
 

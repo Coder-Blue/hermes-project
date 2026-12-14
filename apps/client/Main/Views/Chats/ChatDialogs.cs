@@ -1,4 +1,5 @@
 using client.Components.Buttons;
+using client.Components.Layouts;
 using client.Core.Theme;
 
 namespace client.Main.Views.Chats;
@@ -32,6 +33,7 @@ internal static class ChatDialogs
         var lblName = new Label
         {
             Text = conversation.Name,
+            BackColor = AppPalette.Surface,
             Font = fonts.DialogTitle,
             ForeColor = AppPalette.TextPrimary,
             TextAlign = ContentAlignment.MiddleCenter,
@@ -42,6 +44,7 @@ internal static class ChatDialogs
         var lblHandle = new Label
         {
             Text = $"{conversation.UsernameHandle} · {conversation.StatusText}",
+            BackColor = AppPalette.Surface,
             Font = fonts.Footnote,
             ForeColor = AppPalette.TextMuted,
             TextAlign = ContentAlignment.MiddleCenter,
@@ -103,6 +106,7 @@ internal static class ChatDialogs
         var lblPrompt = new Label
         {
             Text = prompt,
+            BackColor = AppPalette.Surface,
             Font = fonts.Body,
             ForeColor = AppPalette.TextBody,
             Location = new Point(Scale(dialog, 16), Scale(dialog, 18)),
@@ -162,6 +166,7 @@ internal static class ChatDialogs
         var lblPrompt = new Label
         {
             Text = "Chọn đoạn chat muốn chuyển tiếp:",
+            BackColor = AppPalette.Surface,
             Font = fonts.Body,
             ForeColor = AppPalette.TextBody,
             Location = new Point(Scale(dialog, 16), Scale(dialog, 16)),
@@ -222,7 +227,7 @@ internal static class ChatDialogs
 
     private static Form CreateDialog(string title, int width, int height)
     {
-        return new Form
+        var dialog = new Form
         {
             Text = title,
             AutoScaleMode = AutoScaleMode.Dpi,
@@ -231,9 +236,11 @@ internal static class ChatDialogs
             MaximizeBox = false,
             MinimizeBox = false,
             ShowInTaskbar = false,
-            ClientSize = new Size(width, height),
             BackColor = AppPalette.Surface,
         };
+        ControlLayout.SetLogicalClientSize(dialog, width, height);
+
+        return dialog;
     }
 
     private static int Scale(Control control, int value) =>

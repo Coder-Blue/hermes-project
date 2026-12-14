@@ -353,6 +353,7 @@ partial class ChatsView
         txtMessage.Name = "txtMessage";
         txtMessage.PlaceholderText = string.Empty;
         txtMessage.KeyDown += txtMessage_KeyDown;
+        txtMessage.TextChanged += txtMessage_TextChanged;
 
         btnSend.Cursor = Cursors.Hand;
         btnSend.Dock = DockStyle.Fill;

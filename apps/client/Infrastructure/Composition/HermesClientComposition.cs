@@ -52,6 +52,7 @@ public sealed class HermesClientComposition : IDisposable
                 })
             .ConfigurePrimaryHttpMessageHandler(CreateHandler);
 
+        services.AddSingleton<ISessionStorage>(_ => new DpapiSessionStorage());
         services.AddSingleton<ISessionTokenStore, SessionTokenStore>();
         services.AddSingleton<ISessionTokenSource>(
             serviceProvider => serviceProvider.GetRequiredService<ISessionTokenStore>());

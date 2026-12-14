@@ -8,6 +8,10 @@ public interface IRealtimeClient : IAsyncDisposable
 
     event EventHandler<RealtimeSignalFrame>? SignalReceived;
 
+    event EventHandler<RealtimeCallChatFrame>? CallChatReceived;
+
+    event EventHandler<RealtimeTypingFrame>? TypingReceived;
+
     event EventHandler<RealtimeErrorFrame>? ErrorReceived;
 
     event EventHandler<bool>? ConnectionChanged;
@@ -42,4 +46,13 @@ public interface IRealtimeClient : IAsyncDisposable
         string? sdpMid,
         int? sdpMLineIndex,
         CancellationToken cancellationToken);
+
+    Task SendCallChatAsync(
+        string targetType,
+        string targetId,
+        string? toUserId,
+        string body,
+        CancellationToken cancellationToken);
+
+    Task SendTypingAsync(string conversationId, CancellationToken cancellationToken);
 }

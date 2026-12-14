@@ -7,7 +7,7 @@ using client.Infrastructure.Http;
 
 namespace client.Main.Views.Rooms;
 
-internal sealed class SparkSessionDialog : HermesForm
+internal sealed partial class SparkSessionDialog : HermesForm
 {
     private enum SparkStage
     {
@@ -65,6 +65,7 @@ internal sealed class SparkSessionDialog : HermesForm
         lblTitle = new Label
         {
             AutoSize = true,
+            BackColor = AppPalette.Surface,
             Font = Fonts.Title,
             ForeColor = AppPalette.TextPrimary,
             Text = dateMode ? "Đang tìm người phù hợp..." : "Đang tìm người trò chuyện...",
@@ -74,6 +75,7 @@ internal sealed class SparkSessionDialog : HermesForm
         lblStatus = new Label
         {
             AutoSize = true,
+            BackColor = AppPalette.Surface,
             Font = Fonts.Body,
             ForeColor = AppPalette.TextMuted,
             MaximumSize = new Size(440, 0),
@@ -128,9 +130,26 @@ internal sealed class SparkSessionDialog : HermesForm
         Controls.Add(card);
         CardSurface.Apply(card);
 
+        // MaterialSkin resets child fonts and label surfaces when a control tree is attached.
+        lblTitle.BackColor = AppPalette.Surface;
+        lblTitle.ForeColor = AppPalette.TextPrimary;
+        lblTitle.Font = Fonts.Title;
+        lblStatus.BackColor = AppPalette.Surface;
+        lblStatus.ForeColor = AppPalette.TextMuted;
+        lblStatus.Font = Fonts.Body;
+        btnPrimary.Font = Fonts.Button;
+        btnSecondary.BackColor = AppPalette.Surface;
+        btnSecondary.ForeColor = AppPalette.TextMuted;
+        btnSecondary.FlatAppearance.MouseOverBackColor = AppPalette.PrimarySoft;
+        btnSecondary.Font = Fonts.Body;
+        btnClose.BackColor = AppPalette.Surface;
+        btnClose.ForeColor = AppPalette.TextMuted;
+        btnClose.FlatAppearance.MouseOverBackColor = AppPalette.PrimarySoft;
+        btnClose.Font = Fonts.Caption;
+
         pollTimer = new System.Windows.Forms.Timer { Interval = 3_000 };
         pollTimer.Tick += PollTimerTick;
-
+        EnableDpiScaling();
     }
 
     public event EventHandler? RelationshipMayHaveChanged;
@@ -208,15 +227,15 @@ internal sealed class SparkSessionDialog : HermesForm
         session = matched;
         stage = SparkStage.Matched;
         pollTimer.Stop();
-        lblTitle.Text = "Đã ghép cặp";
+        Text = "Spark Hermes";
+        lblTitle.Text = "Đã kết nối";
         lblStatus.Text =
-            $"Phiên {matched.Id}\n" +
-            $"Người A: {matched.UserA}\n" +
-            $"Người B: {matched.UserB}\n\n" +
-            "Hai bạn có thể trò chuyện qua WebSocket. Hãy chọn có muốn kết nối sau khi phiên kết thúc.";
-        btnPrimary.Text = "Mời kết nối";
+            "Cuộc gọi đang diễn ra. Bạn có thể kết thúc cuộc gọi để gửi lời mời kết bạn riêng tư, " +
+            "hoặc bỏ qua để tìm người khác.";
+        btnPrimary.Text = "Kết bạn";
         btnPrimary.Enabled = true;
         btnSecondary.Text = "Bỏ qua";
+        btnSecondary.Enabled = true;
         btnSecondary.Visible = true;
         btnClose.Visible = true;
         SessionMatched?.Invoke(this, matched);
@@ -312,7 +331,7 @@ internal sealed class SparkSessionDialog : HermesForm
             return;
         }
 
-        await SubmitAcceptDecisionAsync();
+        await RequestFriendAsync();
     }
 
     private async void BtnSecondaryClick(object? sender, EventArgs e)
@@ -325,51 +344,11 @@ internal sealed class SparkSessionDialog : HermesForm
 
         if (stage is SparkStage.DecisionSent)
         {
-            await EndSessionAsync();
+            Close();
             return;
         }
 
         await SkipSessionAsync();
-    }
-
-    private async Task SubmitAcceptDecisionAsync()
-    {
-        if (session is null)
-        {
-            return;
-        }
-
-        isBusy = true;
-        btnPrimary.Enabled = false;
-
-        try
-        {
-            await api.SubmitDecisionAsync(
-                session.Id,
-                new DecisionRequest("accept"),
-                CancellationToken.None);
-            stage = SparkStage.DecisionSent;
-            lblTitle.Text = "Đã gửi lời mời kết nối";
-            lblStatus.Text =
-                "Quyết định của bạn là riêng tư. Nếu đối phương cũng đồng ý, hai bạn sẽ trở thành bạn bè.";
-            btnPrimary.Text = "Đã gửi";
-            btnSecondary.Text = "Kết thúc";
-            RelationshipMayHaveChanged?.Invoke(this, EventArgs.Empty);
-        }
-        catch (HermesApiException error)
-        {
-            ShowStatus(error.Message);
-            btnPrimary.Enabled = true;
-        }
-        catch (HttpRequestException)
-        {
-            ShowStatus("Không thể kết nối máy chủ Hermes. Vui lòng thử lại.");
-            btnPrimary.Enabled = true;
-        }
-        finally
-        {
-            isBusy = false;
-        }
     }
 
     private async Task SkipSessionAsync()
@@ -397,36 +376,6 @@ internal sealed class SparkSessionDialog : HermesForm
             await api.JoinQueueAsync(new JoinQueueRequest(dateMode), CancellationToken.None);
             pollTimer.Start();
             await PollAsync();
-        }
-        catch (HermesApiException error)
-        {
-            ShowStatus(error.Message);
-        }
-        catch (HttpRequestException)
-        {
-            ShowStatus("Không thể kết nối máy chủ Hermes. Vui lòng thử lại.");
-        }
-        finally
-        {
-            isBusy = false;
-        }
-    }
-
-    private async Task EndSessionAsync()
-    {
-        if (session is null)
-        {
-            Close();
-            return;
-        }
-
-        isBusy = true;
-
-        try
-        {
-            await api.EndSparkAsync(session.Id, CancellationToken.None);
-            SessionEnded?.Invoke(this, EventArgs.Empty);
-            ShowFinished("Phiên đã kết thúc", "Bạn có thể đóng cửa sổ này.");
         }
         catch (HermesApiException error)
         {

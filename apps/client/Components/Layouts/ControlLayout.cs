@@ -45,6 +45,14 @@ internal static class ControlLayout
         previousRegion?.Dispose();
     }
 
+    public static void SetLogicalClientSize(Form form, int width, int height)
+    {
+        double scale = form.DeviceDpi / 96d;
+        form.ClientSize = new Size(
+            Math.Max(1, (int)Math.Round(width * scale)),
+            Math.Max(1, (int)Math.Round(height * scale)));
+    }
+
     public static GraphicsPath CreateRoundedPath(Rectangle bounds, int cornerRadius)
     {
         var path = new GraphicsPath();

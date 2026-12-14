@@ -74,6 +74,7 @@ public partial class MainForm : HermesForm
         {
             friendsView.ClearServerData();
             chatsView.ClearServerData();
+            chatsView.Realtime = this.realtime;
             roomsView.JoinRequested += roomsView_JoinRequested;
         }
 
@@ -110,6 +111,7 @@ public partial class MainForm : HermesForm
         if (realtime is not null)
         {
             realtime.DomainEventReceived -= RealtimeDomainEventReceived;
+            realtime.TypingReceived -= RealtimeTypingReceived;
             realtime.ConnectionChanged -= RealtimeConnectionChanged;
             realtimeReconnectTimer?.Stop();
             realtimeReconnectTimer?.Dispose();
@@ -338,8 +340,17 @@ public partial class MainForm : HermesForm
         dialog.RelationshipMayHaveChanged += async (_, _) => await ReloadFriendsAsync();
         dialog.SessionMatched += (_, matched) => OpenSparkMedia(matched, dialog);
         dialog.SessionEnded += (_, _) => CloseMediaFor("spark");
-        dialog.ShowDialog(this);
-        CloseMediaFor("spark");
+        activeSparkDialog = dialog;
+
+        try
+        {
+            dialog.ShowDialog(this);
+        }
+        finally
+        {
+            activeSparkDialog = null;
+            CloseMediaFor("spark");
+        }
     }
 
     private void ShowRoom(RoomDetailsDto room)

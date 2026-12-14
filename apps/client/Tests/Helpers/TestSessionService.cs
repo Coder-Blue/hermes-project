@@ -9,6 +9,26 @@ internal sealed class TestSessionService : ISessionService
 
     public string? LastResetEmail { get; private set; }
 
+    public HermesSession? RestoredSession { get; private set; }
+
+    public bool HasSavedSession => RestoredSession is not null;
+
+    public HermesSession SeedRestoredSession()
+    {
+        AuthResult result = CreateResult("minh@example.com");
+        RestoredSession = result.Session;
+        Current = null;
+
+        return result.Session ?? throw new InvalidOperationException("Restored session missing.");
+    }
+
+    public Task<HermesSession?> TryRestoreSessionAsync(CancellationToken cancellationToken)
+    {
+        Current = RestoredSession;
+
+        return Task.FromResult(RestoredSession);
+    }
+
     public Task<AuthResult> SignInAsync(
         string email,
         string password,

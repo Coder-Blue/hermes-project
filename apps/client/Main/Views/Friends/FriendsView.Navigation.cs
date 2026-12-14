@@ -273,6 +273,15 @@ partial class FriendsView
 
     private void btnAddFriend_Click(object? sender, EventArgs e)
     {
+        if (api is not null)
+        {
+            ShowInfoDialog(
+                "Kết bạn qua Spark: sau khi cuộc gọi kết thúc, chọn Kết bạn để gửi lời mời riêng tư. " +
+                "Hermes không tìm người dùng theo số điện thoại hay email.",
+                "Thêm bạn");
+            return;
+        }
+
         string? target = FriendDialogs.PromptAddFriend(this);
         if (string.IsNullOrWhiteSpace(target))
         {

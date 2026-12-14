@@ -9,6 +9,8 @@ internal sealed record MediaSdpEventArgs(string SdpType, string Sdp);
 
 internal sealed record MediaIceEventArgs(string Candidate, string? SdpMid, int? SdpMLineIndex);
 
+internal sealed record MediaChatEventArgs(string Body);
+
 internal sealed class MediaSurface : UserControl
 {
     private WebView2? webView;
@@ -32,6 +34,10 @@ internal sealed class MediaSurface : UserControl
     public event EventHandler? BlockRequested;
 
     public event EventHandler? ReportRequested;
+
+    public event EventHandler? FriendRequested;
+
+    public event EventHandler<MediaChatEventArgs>? ChatSendRequested;
 
     public event EventHandler? Ended;
 
@@ -168,6 +174,15 @@ internal sealed class MediaSurface : UserControl
         return Task.CompletedTask;
     }
 
+    public Task SendChatMessageAsync(string fromUserId, string body, string sentAt)
+    {
+        Post(
+            new MediaChatMessage(1, "chat-message", fromUserId, body, sentAt),
+            MediaBridgeJsonContext.Default.MediaChatMessage);
+
+        return Task.CompletedTask;
+    }
+
     public Task StopAsync()
     {
         if (webView?.CoreWebView2 is not null)
@@ -263,6 +278,12 @@ internal sealed class MediaSurface : UserControl
                 break;
             case MediaBridgeReportRequest:
                 ReportRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case MediaBridgeFriendRequest:
+                FriendRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case MediaBridgeChatSend chat:
+                ChatSendRequested?.Invoke(this, new MediaChatEventArgs(chat.Body));
                 break;
             case MediaBridgeEnded:
                 Ended?.Invoke(this, EventArgs.Empty);

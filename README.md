@@ -174,7 +174,7 @@ pipelines:
 
 All workflows publish their status through named GitHub environments, so the
 results also appear in the repository Deployments section. Release tags look
-like `v1.0.0`. The Vercel runbook is
+like `v1.0.1`. The Vercel runbook is
 [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md); the Azure + DuckDNS runbook is
 [docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md); the general VPS runbook is
 [docs/DEPLOY.md](docs/DEPLOY.md).
@@ -220,9 +220,13 @@ Date mode, rooms, decisions, reports, blocks, direct calls, realtime domain
 events, and media signaling over an authenticated WebSocket. A WebView2 surface
 captures camera and microphone for peer-to-peer Sparks and direct calls with
 short-lived TURN credentials, joins LiveKit group Rooms, shows connection
-quality, and drops to audio when the link stays poor. `GET /metrics`
-exposes latency and status counters for a future monitoring backend. Manual
-Windows verification of real devices remains before release.
+quality, drops to audio when the link stays poor, and carries a private side
+chat during the call. Chat typing frames update the active conversation. The
+Windows session is encrypted with DPAPI under the current Windows user, so the
+client restores a valid saved session on launch and clears it on sign-out or an
+invalid credential. `GET /metrics` exposes latency and status counters for a
+future monitoring backend. Manual Windows verification of real devices remains
+before release.
 
 ## License
 

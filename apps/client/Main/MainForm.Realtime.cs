@@ -50,6 +50,7 @@ public partial class MainForm
 
         realtimeSubscribed = true;
         realtime.DomainEventReceived += RealtimeDomainEventReceived;
+        realtime.TypingReceived += RealtimeTypingReceived;
         realtime.ConnectionChanged += RealtimeConnectionChanged;
         realtimeReconnectTimer = new System.Windows.Forms.Timer { Interval = 5_000 };
         realtimeReconnectTimer.Tick += RealtimeReconnectTick;
@@ -148,6 +149,37 @@ public partial class MainForm
         catch (TaskCanceledException)
         {
             // The form or request was cancelled.
+        }
+    }
+
+    private async void RealtimeTypingReceived(object? sender, RealtimeTypingFrame typing)
+    {
+        if (IsDisposed || !IsHandleCreated)
+        {
+            return;
+        }
+
+        try
+        {
+            await InvokeAsync(
+                _ =>
+                {
+                    if (!IsDisposed)
+                    {
+                        chatsView.ShowTyping(typing.ConversationId, typing.FromUserId);
+                    }
+
+                    return ValueTask.CompletedTask;
+                },
+                CancellationToken.None);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The form closed while the typing frame was in flight.
+        }
+        catch (InvalidOperationException)
+        {
+            // The form closed while the typing frame was in flight.
         }
     }
 

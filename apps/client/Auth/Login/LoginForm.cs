@@ -26,6 +26,7 @@ public partial class LoginForm : HermesForm
 
     private bool isPasswordVisible;
     private bool resourcesDisposed;
+    private bool restorationAttempted;
 
     public LoginForm()
         : this(null, null, null)
@@ -49,6 +50,72 @@ public partial class LoginForm : HermesForm
     }
 
     internal MainForm? ActiveMainForm { get; private set; }
+
+    protected override async void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+
+        if (restorationAttempted || sessionService is null || !sessionService.HasSavedSession || IsDisposed)
+        {
+            return;
+        }
+
+        restorationAttempted = true;
+        SetRestoring(true);
+        ShowStatusMessage("Đang khôi phục phiên đăng nhập...", isError: false);
+
+        try
+        {
+            HermesSession? restored = await sessionService.TryRestoreSessionAsync(CancellationToken.None);
+
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            if (restored is not null)
+            {
+                OpenMainForm(restored);
+                return;
+            }
+
+            ShowStatusMessage(
+                "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+                isError: true);
+        }
+        catch (HermesApiException error)
+        {
+            if (!IsDisposed)
+            {
+                ShowStatusMessage(error.Message, isError: true);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            if (!IsDisposed)
+            {
+                ShowStatusMessage(
+                    "Không thể kết nối máy chủ Hermes. Vui lòng đăng nhập lại.",
+                    isError: true);
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            if (!IsDisposed)
+            {
+                ShowStatusMessage(
+                    "Máy chủ phản hồi quá lâu. Vui lòng đăng nhập lại.",
+                    isError: true);
+            }
+        }
+        finally
+        {
+            if (!IsDisposed)
+            {
+                SetRestoring(false);
+            }
+        }
+    }
 
     public void SetAppPreviewImage(Image? image)
     {
@@ -301,6 +368,17 @@ public partial class LoginForm : HermesForm
         lblError.ForeColor = isError ? AppPalette.Danger : AppPalette.Success;
         lblError.Text = message;
         lblError.Visible = true;
+    }
+
+    private void SetRestoring(bool restoring)
+    {
+        txtEmail.Enabled = !restoring;
+        txtPassword.Enabled = !restoring;
+        chkRememberMe.Enabled = !restoring;
+        btnLogin.Enabled = !restoring;
+        lnkForgotPassword.Enabled = !restoring;
+        lnkSignUp.Enabled = !restoring;
+        UseWaitCursor = restoring;
     }
 
     private void DisposeManagedResources()

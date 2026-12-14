@@ -33,3 +33,12 @@ public interface ISessionTokenStore : ISessionTokenSource
 
     void Set(AuthCredential credential);
 }
+
+public interface ISessionStorage
+{
+    AuthCredential? Load();
+
+    void Save(AuthCredential credential);
+
+    void Clear();
+}

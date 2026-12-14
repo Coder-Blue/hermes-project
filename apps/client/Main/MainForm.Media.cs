@@ -2,12 +2,14 @@ using client.Application.Contracts;
 using client.Components.Dialogs;
 using client.Infrastructure.Http;
 using client.Main.Media;
+using client.Main.Views.Rooms;
 
 namespace client.Main;
 
 public partial class MainForm
 {
     private MediaForm? mediaForm;
+    private SparkSessionDialog? activeSparkDialog;
     private string? activeCallId;
 
     private void OpenSparkMedia(SparkSessionDto spark, IWin32Window owner)
@@ -93,6 +95,7 @@ public partial class MainForm
         mediaForm?.Close();
         activeCallId = request.CallId;
         mediaForm = new MediaForm(api, realtime, request);
+        mediaForm.FriendRequested += MediaFormFriendRequested;
         mediaForm.FormClosed += (_, _) =>
         {
             mediaForm = null;
@@ -106,6 +109,38 @@ public partial class MainForm
         else
         {
             mediaForm.Show(owner);
+        }
+    }
+
+    private async void MediaFormFriendRequested(object? sender, EventArgs e)
+    {
+        SparkSessionDialog? dialog = activeSparkDialog;
+        if (dialog is null || dialog.IsDisposed)
+        {
+            return;
+        }
+
+        bool sent;
+
+        try
+        {
+            sent = await dialog.RequestFriendAsync();
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+        catch (InvalidOperationException)
+        {
+            return;
+        }
+
+        if (!sent && sender is MediaForm form && !form.IsDisposed)
+        {
+            AppDialog.ShowInfo(
+                form,
+                "Chưa thể gửi lời mời",
+                "Không thể gửi lời mời kết bạn lúc này. Vui lòng thử lại.");
         }
     }
 

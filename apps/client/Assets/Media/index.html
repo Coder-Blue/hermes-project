@@ -9,43 +9,73 @@
       color-scheme: dark;
       --surface: #0f172a;
       --panel: #111c33;
+      --panel-soft: #17233d;
       --border: #263550;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --danger: #dc2626;
       --primary: #4f46e5;
+      --friend: #047857;
+      --friend-hover: #065f46;
+      --danger: #b91c1c;
+      --danger-hover: #991b1b;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      min-height: 100vh;
+      height: 100vh;
       background: var(--surface);
       color: var(--text);
       font-family: "Segoe UI", sans-serif;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
 
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 18px;
+      gap: 16px;
+      padding: 14px 20px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
 
-    h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    .heading { min-width: 0; }
 
-    #status { color: var(--muted); font-size: 13px; }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
 
-    .call-status { display: flex; align-items: center; gap: 12px; }
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .call-status {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      min-width: 0;
+      text-align: right;
+    }
+
+    #status {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
 
     .quality {
-      padding: 3px 8px;
-      border-radius: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
       background: #1e293b;
       color: var(--muted);
       font-size: 12px;
@@ -56,12 +86,18 @@
     .quality.fair { background: #422006; color: #fde68a; }
     .quality.poor { background: #450a0a; color: #fca5a5; }
 
-    #stage {
+    .call-layout {
       flex: 1;
+      min-height: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      padding: 14px;
+      grid-template-columns: minmax(0, 1fr) 300px;
+    }
+
+    #stage {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      padding: 16px;
       align-content: start;
       overflow: auto;
     }
@@ -69,7 +105,7 @@
     .tile {
       position: relative;
       min-height: 180px;
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
       background: #020617;
       border: 1px solid var(--border);
@@ -85,71 +121,196 @@
 
     .tile .label {
       position: absolute;
-      left: 10px;
-      bottom: 8px;
-      padding: 3px 8px;
-      border-radius: 8px;
+      left: 12px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
       background: rgba(2, 6, 23, 0.72);
-      color: var(--muted);
+      color: var(--text);
       font-size: 12px;
     }
 
     .tile.local video { transform: scaleX(-1); }
 
+    .chat-panel {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+    }
+
+    .chat-panel h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .chat-messages {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .chat-empty {
+      margin: auto 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .chat-message {
+      max-width: 92%;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+    }
+
+    .chat-message.outgoing {
+      align-self: flex-end;
+      background: #312e81;
+      border-color: #4338ca;
+    }
+
+    .chat-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .chat-body {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-form input {
+      min-width: 0;
+      flex: 1;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .chat-form input::placeholder { color: var(--muted); }
+    .chat-form input:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 1px; }
+    .chat-form button { min-width: 72px; }
+
     footer {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       justify-content: center;
-      padding: 14px;
+      padding: 14px 16px;
       background: var(--panel);
       border-top: 1px solid var(--border);
     }
 
     button {
-      min-width: 120px;
+      min-width: 116px;
       min-height: 44px;
+      padding: 0 16px;
       border: 0;
       border-radius: 12px;
       color: var(--text);
       background: #1e293b;
       font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
+      transition: background-color 150ms ease, transform 120ms ease;
     }
 
     button:hover { background: #334155; }
+    button:active { transform: translateY(1px); }
     button.off { background: var(--danger); }
-    button.danger { background: #7f1d1d; }
+    button.off:hover { background: var(--danger-hover); }
+    button.friend { background: var(--friend); }
+    button.friend:hover { background: var(--friend-hover); }
+    button.danger { background: var(--danger); }
+    button.danger:hover { background: var(--danger-hover); }
     button.leave { background: var(--primary); }
+    button.leave:hover { background: #4338ca; }
     button:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
 
+    @media (max-width: 820px) {
+      .call-layout { grid-template-columns: 1fr; grid-template-rows: minmax(200px, 1fr) minmax(150px, 38vh); }
+      .chat-panel { border-left: 0; border-top: 1px solid var(--border); }
+    }
+
+    @media (max-width: 720px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .call-status { justify-content: flex-start; text-align: left; flex-wrap: wrap; }
+    }
+
     @media (max-width: 640px) {
-      footer { flex-wrap: wrap; }
-      button { min-width: 100px; flex: 1; }
+      button { min-width: 100px; flex: 1 1 120px; }
+      .chat-form button { flex: 0 0 auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Cuộc gọi Hermes</h1>
+    <div class="heading">
+      <h1 id="callTitle">Cuộc gọi Hermes</h1>
+      <p id="callSubtitle" class="subtitle">Kết nối video riêng tư</p>
+    </div>
     <div class="call-status">
       <span id="quality" class="quality unknown">Đang kiểm tra kết nối</span>
-      <span id="status">Đang chuẩn bị camera và micro...</span>
+      <span id="status" role="status" aria-live="polite">Đang chuẩn bị camera và micro...</span>
     </div>
   </header>
-  <main id="stage" aria-live="polite">
-    <section class="tile local">
-      <video id="localVideo" autoplay muted playsinline></video>
-      <span class="label">Bạn</span>
-    </section>
-    <section class="tile" id="remoteTile" hidden>
-      <video id="remoteVideo" autoplay playsinline></video>
-      <span class="label" id="remoteLabel">Người tham gia</span>
-    </section>
-    <div id="participants"></div>
-  </main>
+  <div class="call-layout">
+    <main id="stage" aria-live="polite">
+      <section class="tile local">
+        <video id="localVideo" autoplay muted playsinline></video>
+        <span class="label">Bạn</span>
+      </section>
+      <section class="tile" id="remoteTile" hidden>
+        <video id="remoteVideo" autoplay playsinline></video>
+        <span class="label" id="remoteLabel">Người tham gia</span>
+      </section>
+      <div id="participants"></div>
+    </main>
+    <aside class="chat-panel" aria-label="Trò chuyện trong cuộc gọi">
+      <h2>Trò chuyện</h2>
+      <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" maxlength="500" autocomplete="off" placeholder="Nhập tin nhắn..." aria-label="Tin nhắn trong cuộc gọi">
+        <button id="chatSend" class="friend" type="submit">Gửi</button>
+      </form>
+    </aside>
+  </div>
   <footer>
     <button id="micButton" type="button" aria-pressed="false">Tắt micro</button>
     <button id="cameraButton" type="button" aria-pressed="false">Tắt camera</button>
+    <button id="friendButton" class="friend" type="button" hidden>Kết bạn</button>
     <button id="blockButton" class="danger" type="button" hidden>Chặn</button>
     <button id="reportButton" class="danger" type="button" hidden>Báo cáo</button>
     <button id="leaveButton" class="leave" type="button">Rời cuộc gọi</button>

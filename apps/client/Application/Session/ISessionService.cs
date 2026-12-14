@@ -22,6 +22,10 @@ public interface ISessionService
 {
     HermesSession? Current { get; }
 
+    bool HasSavedSession { get; }
+
+    Task<HermesSession?> TryRestoreSessionAsync(CancellationToken cancellationToken);
+
     Task<AuthResult> SignInAsync(string email, string password, CancellationToken cancellationToken);
 
     Task<AuthResult> SignUpAsync(

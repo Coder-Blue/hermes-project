@@ -23,3 +23,15 @@ public sealed record RealtimeSignalFrame(
     string? Candidate,
     string? SdpMid,
     int? SdpMLineIndex);
+
+public sealed record RealtimeCallChatFrame(
+    string FromUserId,
+    string TargetType,
+    string TargetId,
+    string Body,
+    string SentAt);
+
+public sealed record RealtimeTypingFrame(
+    string ConversationId,
+    string FromUserId,
+    string SentAt);
