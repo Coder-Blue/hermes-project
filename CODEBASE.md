@@ -36,7 +36,9 @@ Firestore room/call adapters and the LiveKit Cloud signer; the default runtime
 still selects in-memory storage and the dev SFU issuer. The Windows client now
 talks to the server for the product flows listed in `docs/INTEGRATION.md`,
 including the WebView2 camera and microphone surface, WebRTC signaling with
-TURN fallback, and LiveKit group Rooms.
+TURN fallback, and LiveKit group Rooms. The Vercel entrypoint is
+`src/server.ts`, with Redis fan-out, Vercel Cron sweeps, and Cloudflare TURN;
+see `docs/DEPLOY-VERCEL.md`.
 
 ## Runtime shape
 
@@ -304,17 +306,20 @@ an explicit client or transaction. The Admin SDK is server-only.
 ### `src/realtime/`
 
 Implemented in `src/realtime/hub.ts`, `src/realtime/signaling.ts`,
-`src/realtime/node-websocket.ts`, `src/realtime/sfu.ts`, and
-`src/routes/realtime.ts` (`/api/v1/realtime/ws`). The transport is the
-`@hono/node-server` built-in `upgradeWebSocket` with a `ws` server passed to
-`serve({ websocket })`; `@hono/node-ws` is deprecated and absent. The hub
-manages authenticated connections, presence leases, heartbeat renewal, idle
-sweeps, a per-user socket cap, authorized WebRTC, call, and group relay, and
-`DomainEvent` fan-out. `sfu.ts` owns the `SfuTokenIssuer` boundary. Frames use
-protocol version `1` and are validated with Valibot
+`src/realtime/node-websocket.ts`, `src/realtime/redis-relay.ts`,
+`src/realtime/sfu.ts`, and `src/routes/realtime.ts` (`/api/v1/realtime/ws`). The
+transport is the `@hono/node-server` built-in `upgradeWebSocket` with a `ws`
+server passed to `serve({ websocket })`; `@hono/node-ws` is deprecated and
+absent. The hub manages authenticated connections, presence leases, heartbeat
+renewal, idle sweeps, a per-user socket cap, authorized WebRTC, call, and group
+relay, and `DomainEvent` fan-out. With `REDIS_URL`, `redis-relay.ts` publishes
+every user frame so sockets on different Vercel instances receive it; without
+Redis, delivery stays in-process. `sfu.ts` owns the `SfuTokenIssuer` boundary.
+Frames use protocol version `1` and are validated with Valibot
 (`src/schemas/realtime.schema.ts`); SDP, ICE candidates, and tokens never reach
-logs. `src/index.ts` stays fetch-only; upgrades require `src/dev.ts`, which
-starts the presence and call sweep timers and passes the `ws` server to `serve`.
+logs. `src/index.ts` stays fetch-only; `src/dev.ts` starts local timers, while
+`src/server.ts` is the Vercel entry and leaves sweeps to
+`/internal/sweep` with `CRON_SECRET`.
 
 ### `src/context/`, `src/schemas/`, and `src/lib/`
 

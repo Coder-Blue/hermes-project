@@ -48,7 +48,8 @@ Production authentication is provided by the Firebase Admin token verifier.
 - `DECISION_WINDOW_SECONDS`, `CALL_RING_TIMEOUT_SECONDS`, `MAX_BODY_BYTES`.
 
 Secrets belong in the host secret store or `.env` on the server, never in Git.
-The Azure + DuckDNS runbook is
+The Vercel runbook is
+[docs/DEPLOY-VERCEL.md](../../docs/DEPLOY-VERCEL.md); the Azure fallback is
 [docs/DEPLOY-AZURE.md](../../docs/DEPLOY-AZURE.md). Keep production
 credentials outside the repository.
 

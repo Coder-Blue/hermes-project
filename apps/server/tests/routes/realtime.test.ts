@@ -374,6 +374,8 @@ describe("realtime WebSocket and presence routes", () => {
       activeConnectionCount() {
         return 0;
       },
+      attachRelay() {},
+      deliverRelayedFrame() {},
       startSweepTimer() {},
       stopSweepTimer() {},
     };

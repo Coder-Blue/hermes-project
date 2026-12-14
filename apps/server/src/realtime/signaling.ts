@@ -22,7 +22,7 @@ export type SignalRelayContext = {
   rooms: RoomRepository;
   calls?: CallRepository | undefined;
   blocks: BlockRepository;
-  sendToUser: (userId: string, frame: OutboundRealtimeFrame) => void;
+  sendToUser: (userId: string, frame: OutboundRealtimeFrame) => Promise<void>;
 };
 
 export type SignalSender = {
@@ -170,7 +170,7 @@ export async function relayPeerSignalFrame(
   }
 
   if (frame.type === "webrtc.offer") {
-    ctx.sendToUser(frame.toUserId, {
+    await ctx.sendToUser(frame.toUserId, {
       v: REALTIME_PROTOCOL_VERSION,
       type: "webrtc.offer",
       fromUserId: sender.userId,
@@ -184,7 +184,7 @@ export async function relayPeerSignalFrame(
   }
 
   if (frame.type === "webrtc.answer") {
-    ctx.sendToUser(frame.toUserId, {
+    await ctx.sendToUser(frame.toUserId, {
       v: REALTIME_PROTOCOL_VERSION,
       type: "webrtc.answer",
       fromUserId: sender.userId,
@@ -197,7 +197,7 @@ export async function relayPeerSignalFrame(
     return;
   }
 
-  ctx.sendToUser(frame.toUserId, {
+  await ctx.sendToUser(frame.toUserId, {
     v: REALTIME_PROTOCOL_VERSION,
     type: "webrtc.ice",
     fromUserId: sender.userId,
@@ -260,7 +260,7 @@ export async function relayRoomSignalFrame(
       continue;
     }
 
-    ctx.sendToUser(recipientId, {
+    await ctx.sendToUser(recipientId, {
       v: REALTIME_PROTOCOL_VERSION,
       type: "room.signal",
       roomId: frame.roomId,

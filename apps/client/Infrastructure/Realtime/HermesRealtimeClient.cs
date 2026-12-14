@@ -43,6 +43,11 @@ public sealed partial class HermesRealtimeClient(
                 return;
             }
 
+            if (socket is not null || lifetime is not null)
+            {
+                await StopAsync();
+            }
+
             string idToken = await tokens.GetIdTokenAsync(forceRefresh: false, cancellationToken);
             var nextSocket = new ClientWebSocket();
             nextSocket.Options.SetRequestHeader("Authorization", $"Bearer {idToken}");

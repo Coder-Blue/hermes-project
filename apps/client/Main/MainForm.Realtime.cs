@@ -12,7 +12,7 @@ public partial class MainForm
             return;
         }
 
-        realtime.DomainEventReceived += RealtimeDomainEventReceived;
+        EnsureRealtimeSubscriptions();
 
         try
         {
@@ -33,6 +33,90 @@ public partial class MainForm
         catch (ObjectDisposedException)
         {
             // The composition root disposed the client during shutdown.
+        }
+
+        if (!realtime.IsConnected)
+        {
+            realtimeReconnectTimer?.Start();
+        }
+    }
+
+    private void EnsureRealtimeSubscriptions()
+    {
+        if (realtime is null || realtimeSubscribed)
+        {
+            return;
+        }
+
+        realtimeSubscribed = true;
+        realtime.DomainEventReceived += RealtimeDomainEventReceived;
+        realtime.ConnectionChanged += RealtimeConnectionChanged;
+        realtimeReconnectTimer = new System.Windows.Forms.Timer { Interval = 5_000 };
+        realtimeReconnectTimer.Tick += RealtimeReconnectTick;
+    }
+
+    private async void RealtimeConnectionChanged(object? sender, bool connected)
+    {
+        if (IsDisposed || !IsHandleCreated)
+        {
+            return;
+        }
+
+        try
+        {
+            await InvokeAsync(
+                _ =>
+                {
+                    if (connected)
+                    {
+                        realtimeReconnectTimer?.Stop();
+                    }
+                    else
+                    {
+                        realtimeReconnectTimer?.Start();
+                    }
+
+                    return ValueTask.CompletedTask;
+                },
+                CancellationToken.None);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The form closed while the connection state changed.
+        }
+        catch (InvalidOperationException)
+        {
+            // The form closed while the connection state changed.
+        }
+    }
+
+    private async void RealtimeReconnectTick(object? sender, EventArgs e)
+    {
+        if (realtime is null || IsDisposed || realtime.IsConnected)
+        {
+            realtimeReconnectTimer?.Stop();
+            return;
+        }
+
+        try
+        {
+            await realtime.ConnectAsync(CancellationToken.None);
+        }
+        catch (HermesApiException)
+        {
+            // The next tick retries.
+        }
+        catch (HttpRequestException)
+        {
+            // The next tick retries.
+        }
+        catch (System.Net.WebSockets.WebSocketException)
+        {
+            // The next tick retries.
+        }
+        catch (ObjectDisposedException)
+        {
+            realtimeReconnectTimer?.Stop();
         }
     }
 

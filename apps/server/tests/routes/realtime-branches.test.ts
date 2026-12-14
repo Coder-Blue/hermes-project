@@ -1,4 +1,4 @@
-﻿import { type ServerType, serve } from "@hono/node-server";
+import { type ServerType, serve } from "@hono/node-server";
 import * as v from "valibot";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
@@ -168,6 +168,8 @@ describe("realtime route branch coverage", () => {
       activeConnectionCount() {
         return 0;
       },
+      attachRelay() {},
+      deliverRelayedFrame() {},
       startSweepTimer() {},
       stopSweepTimer() {},
     };
@@ -229,6 +231,8 @@ describe("realtime route branch coverage", () => {
       activeConnectionCount() {
         return 0;
       },
+      attachRelay() {},
+      deliverRelayedFrame() {},
       startSweepTimer() {},
       stopSweepTimer() {},
     };

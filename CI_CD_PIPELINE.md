@@ -109,11 +109,11 @@ The reviewer must be a different agent instance from the author. The reviewer:
 
 ## Deployment
 
-The server runs on an Azure Linux VM with Docker Compose and Caddy TLS. The
-image is pulled from GHCR. Production requires
-`PERSISTENCE=firestore`, `FIREBASE_MODE=production`, a mounted Firebase service
-account, and LiveKit credentials from the host secret store. `ALLOW_DEV_AUTH` is
-forbidden in production. The Azure + DuckDNS runbook is
-[docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md); the general VPS runbook is
-[docs/DEPLOY.md](docs/DEPLOY.md). The Windows release runbook is
+The primary server target is Vercel Functions with a managed Redis for
+WebSocket fan-out, Vercel Cron for sweeps, and Cloudflare TURN. The Vercel
+runbook is [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md). The Azure VM path is
+kept as a rollback in [docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md); the general
+VPS runbook is [docs/DEPLOY.md](docs/DEPLOY.md). Production requires
+`PERSISTENCE=firestore`, `FIREBASE_MODE=production`, Firebase credentials,
+LiveKit credentials, and `ALLOW_DEV_AUTH=false`. The Windows release runbook is
 [docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md).

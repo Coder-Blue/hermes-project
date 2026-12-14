@@ -174,7 +174,8 @@ pipelines:
 
 All workflows publish their status through named GitHub environments, so the
 results also appear in the repository Deployments section. Release tags look
-like `v1.0.0`. The Azure + DuckDNS runbook is
+like `v1.0.0`. The Vercel runbook is
+[docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md); the Azure + DuckDNS runbook is
 [docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md); the general VPS runbook is
 [docs/DEPLOY.md](docs/DEPLOY.md).
 
@@ -194,6 +195,8 @@ Start with the document that matches your role:
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): local workflow.
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): client-server wiring and runtime
   configuration.
+- [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md): Vercel Functions, Redis,
+  Cloudflare TURN, and Vercel Cron.
 - [docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md): Azure VM and DuckDNS deployment.
 - [docs/TURN-AZURE.md](docs/TURN-AZURE.md): coturn for 1:1 calls on Azure.
 - [docs/DEPLOY.md](docs/DEPLOY.md): general Docker Compose VPS runbook.

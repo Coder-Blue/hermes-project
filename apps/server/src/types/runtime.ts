@@ -40,6 +40,11 @@ export type EnvSource = FirebaseEnvSource & {
   TURN_SECRET?: string | undefined;
   TURN_TTL_SECONDS?: string | undefined;
   STUN_URLS?: string | undefined;
+  TURN_PROVIDER?: string | undefined;
+  TURN_KEY_ID?: string | undefined;
+  TURN_KEY_API_TOKEN?: string | undefined;
+  REDIS_URL?: string | undefined;
+  CRON_SECRET?: string | undefined;
 };
 
 export type ServerEnv = {
@@ -50,6 +55,8 @@ export type ServerEnv = {
   callRingTimeoutSeconds: number;
   maxBodyBytes: number;
   persistence: PersistenceMode;
+  redisUrl: string | null;
+  cronSecret: string | null;
 };
 
 export type IdempotencyScalar = string | number | boolean | null;

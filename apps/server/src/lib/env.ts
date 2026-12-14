@@ -37,5 +37,7 @@ export function loadServerEnv(source: EnvSource): ServerEnv {
     callRingTimeoutSeconds: parsed.CALL_RING_TIMEOUT_SECONDS ?? DEFAULT_CALL_RING_TIMEOUT_SECONDS,
     maxBodyBytes: parsed.MAX_BODY_BYTES ?? DEFAULT_MAX_BODY_BYTES,
     persistence,
+    redisUrl: parsed.REDIS_URL ?? null,
+    cronSecret: parsed.CRON_SECRET ?? null,
   };
 }

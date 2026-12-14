@@ -9,6 +9,7 @@ import {
 } from "../domain/realtime.js";
 import { getFriendPartnerId } from "../domain/social.js";
 import { logger } from "../lib/logger.js";
+import { createLocalFrameDelivery } from "./local-delivery.js";
 import {
   REALTIME_PROTOCOL_VERSION,
   parseInboundRealtimeFrame,
@@ -19,6 +20,7 @@ import type {
   OutboundRealtimeFrame,
   RealtimeHub,
   RealtimeHubDependencies,
+  RealtimeRelay,
   RealtimeTransport,
   RegisterConnectionParams,
   RegisterConnectionResult,
@@ -56,21 +58,33 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
   const connectionsById = new Map<string, ManagedConnection>();
   const connectionIdsByUser = new Map<string, Set<string>>();
   let sweepTimer: ReturnType<typeof setInterval> | null = null;
+  let relay: RealtimeRelay | null = null;
+  const localDelivery = createLocalFrameDelivery(connectionsById, connectionIdsByUser);
 
-  function sendToUser(userId: string, frame: OutboundRealtimeFrame): void {
-    const ids = connectionIdsByUser.get(userId);
+  function deliverLocal(userId: string, frame: OutboundRealtimeFrame): void {
+    localDelivery.deliverFrame(userId, frame);
+  }
 
-    if (ids === undefined || ids.size === 0) {
-      return;
-    }
+  function deliverLocalPayload(userId: string, payload: string): void {
+    localDelivery.deliverPayload(userId, payload);
+  }
 
-    for (const id of ids) {
-      const conn = connectionsById.get(id);
+  async function sendToUser(userId: string, frame: OutboundRealtimeFrame): Promise<void> {
+    if (relay !== null) {
+      try {
+        await relay.publish(userId, frame);
 
-      if (conn !== undefined) {
-        sendFrame(conn.connectionId, conn.userId, conn.transport, frame);
+        return;
+      } catch (error) {
+        logger.error("ws.relay.publish.failed", {
+          userId,
+          code: "WS_RELAY_PUBLISH_FAILED",
+          error,
+        });
       }
     }
+
+    deliverLocal(userId, frame);
   }
 
   const relayContext: SignalRelayContext = {
@@ -96,12 +110,18 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
   async function deliverPresenceToFriends(presence: UserPresence): Promise<void> {
     const friendships = await deps.friendships.listByUserId(presence.userId);
     const connectedPartnerIds: string[] = [];
+    const nowMs = deps.clock().getTime();
 
     for (const friendship of friendships) {
       const partnerId = getFriendPartnerId(friendship, presence.userId);
-      const partnerSockets = partnerId === null ? undefined : connectionIdsByUser.get(partnerId);
 
-      if (partnerId !== null && partnerSockets !== undefined && partnerSockets.size > 0) {
+      if (partnerId === null) {
+        continue;
+      }
+
+      const partnerPresence = await deps.queue.getPresence(partnerId);
+
+      if (isPresenceLeaseActive(partnerPresence, nowMs)) {
         connectedPartnerIds.push(partnerId);
       }
     }
@@ -115,7 +135,7 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
         continue;
       }
 
-      sendToUser(partnerId, {
+      await sendToUser(partnerId, {
         v: REALTIME_PROTOCOL_VERSION,
         type: "presence.updated",
         userId: presence.userId,
@@ -354,7 +374,7 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
       const recipients = resolveDomainEventRecipients(event);
 
       for (const recipientId of recipients) {
-        sendToUser(recipientId, {
+        await sendToUser(recipientId, {
           v: REALTIME_PROTOCOL_VERSION,
           type: "domain.event",
           event,
@@ -426,6 +446,14 @@ export function createRealtimeHub(deps: RealtimeHubDependencies): RealtimeHub {
 
     activeConnectionCount(): number {
       return connectionsById.size;
+    },
+
+    attachRelay(nextRelay: RealtimeRelay): void {
+      relay = nextRelay;
+    },
+
+    deliverRelayedFrame(userId: string, payload: string): void {
+      deliverLocalPayload(userId, payload);
     },
 
     startSweepTimer(intervalMs = Math.max(1_000, Math.floor(leaseMs / 2))): void {

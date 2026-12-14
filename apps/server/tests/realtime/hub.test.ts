@@ -6,6 +6,7 @@ import { createInMemoryQueueRepository } from "../../src/repositories/queue-repo
 import { createInMemoryRoomRepository } from "../../src/repositories/room-repository.js";
 import { createInMemorySparkRepository } from "../../src/repositories/spark-repository.js";
 import { createInMemoryUserRepository } from "../../src/repositories/user-repository.js";
+import type { OutboundRealtimeFrame } from "../../src/types/realtime.js";
 import { createMockTransport, makeUser } from "./hub-fixtures.js";
 
 describe("realtime hub", () => {
@@ -38,6 +39,53 @@ describe("realtime hub", () => {
 
     expect(res2).toEqual({ ok: false, reason: "AGE_VERIFICATION_REQUIRED" });
     expect(t2.closedWith?.code).toBe(1008);
+  });
+
+  it("relays frames through an attached relay and delivers remote frames locally", async () => {
+    const users = createInMemoryUserRepository([makeUser("u1")]);
+
+    const hub = createRealtimeHub({
+      users,
+      queue: createInMemoryQueueRepository(),
+      sparks: createInMemorySparkRepository(),
+      rooms: createInMemoryRoomRepository(),
+      friendships: createInMemoryFriendshipRepository(),
+      blocks: createInMemoryBlockRepository(),
+      clock: () => new Date("2026-06-01T10:00:00.000Z"),
+      idGenerator: () => "conn-relay-1",
+    });
+
+    const transport = createMockTransport();
+    await hub.register({ userId: "u1", transport });
+    const published: Array<{ userId: string; frame: OutboundRealtimeFrame }> = [];
+
+    hub.attachRelay({
+      async publish(userId, frame) {
+        published.push({ userId, frame });
+      },
+      async close() {},
+    });
+
+    await hub.publishDomainEvent({
+      type: "room.ended",
+      roomId: "room-1",
+      endedBy: "u1",
+      recipientIds: ["u1"],
+      occurredAt: "2026-06-01T10:00:00.000Z",
+    });
+
+    expect(transport.sent.filter((frame) => frame.type === "domain.event")).toHaveLength(0);
+    expect(published).toHaveLength(1);
+    expect(published[0]?.userId).toBe("u1");
+
+    const relayed = published[0];
+
+    if (relayed === undefined) {
+      throw new Error("relay did not publish a frame");
+    }
+
+    hub.deliverRelayedFrame(relayed.userId, JSON.stringify(relayed.frame));
+    expect(transport.sent.at(-1)).toMatchObject({ type: "domain.event" });
   });
 
   it("manages presence leases across multiple tabs, heartbeats, friend notifications, and idle sweeps", async () => {
