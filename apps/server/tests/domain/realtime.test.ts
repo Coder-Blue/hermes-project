@@ -235,10 +235,17 @@ describe("realtime domain rules", () => {
         recipientIds: ["u1", "u2"],
         occurredAt: "2026-06-01T10:00:00.000Z",
       },
+      {
+        type: "spark.ended",
+        sparkId: "spark-1",
+        recipientIds: ["u1", "u2"],
+        occurredAt: "2026-06-01T10:00:00.000Z",
+      },
     ];
 
     expect(resolveDomainEventRecipients(events[0]!)).toEqual(["u1", "u2"]);
     expect(resolveDomainEventRecipients(events[1]!)).toEqual(["u2"]);
     expect(resolveDomainEventRecipients(events[2]!)).toEqual(["u1", "u2"]);
+    expect(resolveDomainEventRecipients(events[3]!)).toEqual(["u1", "u2"]);
   });
 });

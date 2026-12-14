@@ -13,6 +13,10 @@ internal sealed record MediaBridgeIce(string Candidate, string? SdpMid, int? Sdp
 
 internal sealed record MediaBridgeState(bool MicEnabled, bool CameraEnabled) : MediaBridgeEvent;
 
+internal sealed record MediaBridgeBlockRequest : MediaBridgeEvent;
+
+internal sealed record MediaBridgeReportRequest : MediaBridgeEvent;
+
 internal sealed record MediaBridgeEnded : MediaBridgeEvent;
 
 internal sealed record MediaBridgeError(string Message) : MediaBridgeEvent;
@@ -41,6 +45,8 @@ internal static class MediaBridgeProtocol
                 "sdp" => ParseSdp(root),
                 "ice" => ParseIce(root),
                 "state" => ParseState(root),
+                "block" => new MediaBridgeBlockRequest(),
+                "report" => new MediaBridgeReportRequest(),
                 "ended" => new MediaBridgeEnded(),
                 "error" => new MediaBridgeError(
                     ReadString(root, "message") ?? "Lỗi cuộc gọi."),

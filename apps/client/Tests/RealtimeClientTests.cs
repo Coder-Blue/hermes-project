@@ -230,6 +230,67 @@ public sealed class RealtimeClientTests
     }
 
     [Fact]
+    public void ParsesASparkEndedDomainEvent()
+    {
+        const string payload = """
+            {
+              "v": 1,
+              "type": "domain.event",
+              "event": {
+                "type": "spark.ended",
+                "sparkId": "spark-1",
+                "endedBy": "u1",
+                "reason": "blocked",
+                "recipientIds": ["u1", "u2"],
+                "occurredAt": "2026-01-01T00:00:00.000Z"
+              }
+            }
+            """;
+
+        RealtimeDomainEvent? domainEvent = HermesRealtimeClient.ParseDomainEvent(payload);
+
+        Assert.NotNull(domainEvent);
+        Assert.Equal("spark.ended", domainEvent.Type);
+        Assert.Equal("spark-1", domainEvent.SparkId);
+        Assert.Equal("blocked", domainEvent.Reason);
+    }
+
+    [Fact]
+    public void ParsesARealtimeErrorFrame()
+    {
+        RealtimeErrorFrame? error = HermesRealtimeClient.ParseErrorFrame(
+            """
+            {
+              "v": 1,
+              "type": "error",
+              "code": "SPARK_NOT_ACTIVE",
+              "message": "Phiên ghép cặp đã kết thúc."
+            }
+            """);
+
+        Assert.NotNull(error);
+        Assert.Equal("SPARK_NOT_ACTIVE", error.Code);
+        Assert.Equal("Phiên ghép cặp đã kết thúc.", error.Message);
+    }
+
+    [Fact]
+    public void IgnoresSignalFramesWithAnUnknownProtocolVersion()
+    {
+        Assert.Null(
+            HermesRealtimeClient.ParseSignalFrame(
+                """
+                {
+                  "v": 2,
+                  "type": "webrtc.offer",
+                  "fromUserId": "u2",
+                  "targetType": "call",
+                  "targetId": "call-1",
+                  "sdp": "v=0"
+                }
+                """));
+    }
+
+    [Fact]
     public void IgnoresMalformedFramesAndNonDomainFrames()
     {
         Assert.Null(HermesRealtimeClient.ParseDomainEvent("not-json"));

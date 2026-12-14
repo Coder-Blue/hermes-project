@@ -39,6 +39,18 @@ describe("TURN credentials", () => {
     expect(response.expiresAt).toBe("2026-01-01T00:02:00.000Z");
   });
 
+  it("keeps a STUN fallback when TURN is configured without STUN_URLS", () => {
+    const config = loadTurnConfig({
+      TURN_URLS: "turn:turn.example.com:3478",
+      TURN_SECRET: secret,
+    });
+
+    const response = createIceServers(config, "u-1", new Date("2026-01-01T00:00:00.000Z"));
+
+    expect(response.iceServers[0]).toEqual({ urls: ["stun:stun.l.google.com:19302"] });
+    expect(response.iceServers[1]?.urls).toEqual(["turn:turn.example.com:3478"]);
+  });
+
   it("rejects partial or invalid TURN configuration", () => {
     expect(() => loadTurnConfig({ TURN_URLS: "turn:turn.example.com:3478" })).toThrow(
       "Cấu hình máy chủ TURN chưa đầy đủ.",
@@ -78,7 +90,10 @@ describe("TURN credentials", () => {
 
     expect(body.ttlSeconds).toBe(300);
     expect(body.iceServers.some((server) => server.username?.endsWith(":u-1"))).toBe(true);
-    expect(body.iceServers.every((server) => server.credential !== "")).toBe(true);
+
+    const turn = body.iceServers.find((server) => server.username !== undefined);
+    expect(turn?.credential).toEqual(expect.any(String));
+    expect(turn?.credential?.length).toBeGreaterThan(0);
   });
 
   it("serves STUN only when TURN is absent", async () => {

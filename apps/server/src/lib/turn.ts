@@ -88,11 +88,12 @@ export function loadTurnConfig(source: {
 
   const secret = source.TURN_SECRET?.trim() ?? "";
   const ttlSeconds = parseTtl(source.TURN_TTL_SECONDS);
+  const resolvedStunUrls = stunUrls.length === 0 ? [...DEFAULT_STUN_URLS] : stunUrls;
 
   if (turnUrls.length === 0 && secret.length === 0) {
     return {
       turnUrls: [],
-      stunUrls: stunUrls.length === 0 ? [...DEFAULT_STUN_URLS] : stunUrls,
+      stunUrls: resolvedStunUrls,
       secret: null,
       ttlSeconds,
     };
@@ -104,7 +105,7 @@ export function loadTurnConfig(source: {
 
   return {
     turnUrls,
-    stunUrls,
+    stunUrls: resolvedStunUrls,
     secret,
     ttlSeconds,
   };

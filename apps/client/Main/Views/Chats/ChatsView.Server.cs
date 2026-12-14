@@ -226,13 +226,9 @@ public partial class ChatsView
             return;
         }
 
-        string? description = ChatDialogs.PromptText(
-            this,
-            "Báo cáo cuộc trò chuyện",
-            "Mô tả ngắn về vấn đề bạn gặp phải:",
-            string.Empty);
+        ReportDraft? report = ReportDialog.Show(this, "Báo cáo cuộc trò chuyện");
 
-        if (string.IsNullOrWhiteSpace(description))
+        if (report is null)
         {
             return;
         }
@@ -242,8 +238,8 @@ public partial class ChatsView
             await api.CreateReportAsync(
                 new CreateReportRequest(
                     activeConversation.PartnerUserId,
-                    "other",
-                    description.Trim(),
+                    report.Category,
+                    report.Description,
                     SparkId: null),
                 CancellationToken.None);
             ShowInfoDialog(

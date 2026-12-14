@@ -103,6 +103,7 @@
 
     button:hover { background: #334155; }
     button.off { background: var(--danger); }
+    button.danger { background: #7f1d1d; }
     button.leave { background: var(--primary); }
     button:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
 
@@ -131,6 +132,8 @@
   <footer>
     <button id="micButton" type="button" aria-pressed="false">Tắt micro</button>
     <button id="cameraButton" type="button" aria-pressed="false">Tắt camera</button>
+    <button id="blockButton" class="danger" type="button" hidden>Chặn</button>
+    <button id="reportButton" class="danger" type="button" hidden>Báo cáo</button>
     <button id="leaveButton" class="leave" type="button">Rời cuộc gọi</button>
   </footer>
   <script src="livekit-client.umd.js"></script>

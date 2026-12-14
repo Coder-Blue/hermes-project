@@ -104,6 +104,9 @@ public partial class MainForm
             case "call.ended":
                 CloseCallMedia(domainEvent.CallId);
                 break;
+            case "spark.ended":
+                CloseSparkMedia(domainEvent.SparkId);
+                break;
         }
     }
 }
