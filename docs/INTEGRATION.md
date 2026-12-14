@@ -125,8 +125,10 @@ stream are wired. The media path is implemented with a WebView2 surface:
 - WebRTC offer/answer/ICE exchange over the existing realtime frames;
 - short-lived coturn credentials from `GET /api/v1/realtime/ice`;
 - LiveKit client rendering for three-to-five person Rooms;
-- incoming-call ring UI and remote end, decline, and missed handling.
+- incoming-call ring UI and remote end, decline, and missed handling;
+- a visible connection-quality label driven by peer RTP statistics and LiveKit
+  quality events, with automatic camera-off when quality stays poor so audio
+  keeps flowing.
 
-Automatic audio-only downgrade when the uplink is weak is not implemented.
 Media must not be recorded or sampled without explicit consent and a visible
 indicator.

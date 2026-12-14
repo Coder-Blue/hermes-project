@@ -13,6 +13,13 @@ internal sealed record MediaBridgeIce(string Candidate, string? SdpMid, int? Sdp
 
 internal sealed record MediaBridgeState(bool MicEnabled, bool CameraEnabled) : MediaBridgeEvent;
 
+internal sealed record MediaBridgeQualityMetrics(
+    double LossRatio,
+    double RttMs,
+    double JitterMs) : MediaBridgeEvent;
+
+internal sealed record MediaBridgeQualityLevel(MediaQualityLevel Level) : MediaBridgeEvent;
+
 internal sealed record MediaBridgeEnded : MediaBridgeEvent;
 
 internal sealed record MediaBridgeError(string Message) : MediaBridgeEvent;
@@ -41,6 +48,8 @@ internal static class MediaBridgeProtocol
                 "sdp" => ParseSdp(root),
                 "ice" => ParseIce(root),
                 "state" => ParseState(root),
+                "quality-metrics" => ParseQualityMetrics(root),
+                "quality-level" => ParseQualityLevel(root),
                 "ended" => new MediaBridgeEnded(),
                 "error" => new MediaBridgeError(
                     ReadString(root, "message") ?? "Lỗi cuộc gọi."),
@@ -88,6 +97,29 @@ internal static class MediaBridgeProtocol
         return new MediaBridgeState(mic.GetBoolean(), camera.GetBoolean());
     }
 
+    private static MediaBridgeEvent? ParseQualityMetrics(JsonElement root)
+    {
+        double? lossRatio = ReadDouble(root, "lossRatio");
+        double? rttMs = ReadDouble(root, "rttMs");
+        double? jitterMs = ReadDouble(root, "jitterMs");
+
+        return lossRatio is >= 0 and <= 1 &&
+            rttMs is >= 0 and <= 60_000 &&
+            jitterMs is >= 0 and <= 60_000
+            ? new MediaBridgeQualityMetrics(lossRatio.Value, rttMs.Value, jitterMs.Value)
+            : null;
+    }
+
+    private static MediaBridgeEvent? ParseQualityLevel(JsonElement root) =>
+        ReadString(root, "level") switch
+        {
+            "excellent" or "good" => new MediaBridgeQualityLevel(MediaQualityLevel.Good),
+            "fair" => new MediaBridgeQualityLevel(MediaQualityLevel.Fair),
+            "poor" => new MediaBridgeQualityLevel(MediaQualityLevel.Poor),
+            "unknown" => new MediaBridgeQualityLevel(MediaQualityLevel.Unknown),
+            _ => null,
+        };
+
     private static string? ReadString(JsonElement element, string propertyName) =>
         element.TryGetProperty(propertyName, out JsonElement value) &&
         value.ValueKind == JsonValueKind.String
@@ -98,6 +130,14 @@ internal static class MediaBridgeProtocol
         element.TryGetProperty(propertyName, out JsonElement value) &&
         value.ValueKind == JsonValueKind.Number &&
         value.TryGetInt32(out int result)
+            ? result
+            : null;
+
+    private static double? ReadDouble(JsonElement element, string propertyName) =>
+        element.TryGetProperty(propertyName, out JsonElement value) &&
+        value.ValueKind == JsonValueKind.Number &&
+        value.TryGetDouble(out double result) &&
+        double.IsFinite(result)
             ? result
             : null;
 }

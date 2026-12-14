@@ -41,6 +41,21 @@
 
     #status { color: var(--muted); font-size: 13px; }
 
+    .call-status { display: flex; align-items: center; gap: 12px; }
+
+    .quality {
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #1e293b;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .quality.good { background: #052e16; color: #86efac; }
+    .quality.fair { background: #422006; color: #fde68a; }
+    .quality.poor { background: #450a0a; color: #fca5a5; }
+
     #stage {
       flex: 1;
       display: grid;
@@ -115,7 +130,10 @@
 <body>
   <header>
     <h1>Cuộc gọi Hermes</h1>
-    <span id="status">Đang chuẩn bị camera và micro...</span>
+    <div class="call-status">
+      <span id="quality" class="quality unknown">Đang kiểm tra kết nối</span>
+      <span id="status">Đang chuẩn bị camera và micro...</span>
+    </div>
   </header>
   <main id="stage" aria-live="polite">
     <section class="tile local">

@@ -4,6 +4,7 @@ const remoteTile = document.getElementById("remoteTile");
 const remoteLabel = document.getElementById("remoteLabel");
 const participants = document.getElementById("participants");
 const statusLabel = document.getElementById("status");
+const qualityLabel = document.getElementById("quality");
 const micButton = document.getElementById("micButton");
 const cameraButton = document.getElementById("cameraButton");
 const leaveButton = document.getElementById("leaveButton");
@@ -23,6 +24,9 @@ let seenAnswerSdp = null;
 let localAnswerSdp = null;
 let micEnabled = true;
 let cameraEnabled = true;
+let cameraAutoDisabled = false;
+let qualityTimer = null;
+let lastQualityTotals = null;
 let ended = false;
 const tiles = new Map();
 
@@ -32,6 +36,97 @@ function post(message) {
 
 function setStatus(text) {
   statusLabel.textContent = text;
+}
+
+function setQuality(level) {
+  const labels = {
+    good: "Kết nối tốt",
+    fair: "Kết nối ổn định",
+    poor: "Kết nối yếu",
+    unknown: "Đang kiểm tra kết nối",
+  };
+  const safeLevel = level in labels ? level : "unknown";
+  qualityLabel.textContent = labels[safeLevel];
+  qualityLabel.className = `quality ${safeLevel}`;
+}
+
+async function applyQuality(message) {
+  setQuality(message.level);
+
+  if (message.downgrade) {
+    setStatus("Kết nối yếu. Đã tắt camera để giữ âm thanh.");
+
+    if (cameraEnabled) {
+      cameraAutoDisabled = true;
+      await setCameraEnabled(false);
+    }
+
+    return;
+  }
+
+  if (cameraAutoDisabled && (message.level === "good" || message.level === "fair")) {
+    setStatus("Kết nối đã ổn định. Bạn có thể bật lại camera.");
+  }
+}
+
+function startPeerQualityMonitor() {
+  stopPeerQualityMonitor();
+  lastQualityTotals = null;
+  qualityTimer = setInterval(() => {
+    void samplePeerQuality();
+  }, 3_000);
+}
+
+function stopPeerQualityMonitor() {
+  if (qualityTimer !== null) {
+    clearInterval(qualityTimer);
+    qualityTimer = null;
+  }
+
+  lastQualityTotals = null;
+}
+
+async function samplePeerQuality() {
+  if (ended || peer === null || peer.connectionState !== "connected") {
+    return;
+  }
+
+  let packetsReceived = 0;
+  let packetsLost = 0;
+  let jitterMs = 0;
+  let rttMs = 0;
+
+  try {
+    const stats = await peer.getStats();
+
+    stats.forEach((report) => {
+      const kind = report.kind || report.mediaType;
+
+      if (report.type === "inbound-rtp" && (kind === "audio" || kind === "video")) {
+        packetsReceived += report.packetsReceived || 0;
+        packetsLost += report.packetsLost || 0;
+        jitterMs = Math.max(jitterMs, (report.jitter || 0) * 1_000);
+      }
+
+      if (report.type === "candidate-pair" && report.state === "succeeded") {
+        rttMs = Math.max(rttMs, (report.currentRoundTripTime || 0) * 1_000);
+      }
+    });
+  } catch (error) {
+    return;
+  }
+
+  let lossRatio = 0;
+
+  if (lastQualityTotals !== null) {
+    const received = Math.max(0, packetsReceived - lastQualityTotals.received);
+    const lost = Math.max(0, packetsLost - lastQualityTotals.lost);
+    const total = received + lost;
+    lossRatio = total > 0 ? lost / total : 0;
+  }
+
+  lastQualityTotals = { received: packetsReceived, lost: packetsLost };
+  post({ type: "quality-metrics", lossRatio, rttMs, jitterMs });
 }
 
 function fail(message) {
@@ -86,10 +181,13 @@ function createPeer(options) {
 
     if (peer.connectionState === "connected") {
       stopOfferRetry();
+      startPeerQualityMonitor();
       setStatus("Đã kết nối âm thanh và video.");
     } else if (peer.connectionState === "failed") {
+      stopPeerQualityMonitor();
       fail("Không thể kết nối trực tiếp. Hãy thử lại hoặc dùng TURN.");
     } else if (peer.connectionState === "disconnected") {
+      stopPeerQualityMonitor();
       setStatus("Kết nối đang gián đoạn...");
     }
   };
@@ -319,6 +417,11 @@ async function startLiveKit(message) {
       }
       setStatus("Đã rời phòng gọi.");
     });
+    liveKitRoom.on(RoomEvent.ConnectionQualityChanged, (quality, participant) => {
+      if (participant.identity === liveKitRoom.localParticipant.identity) {
+        post({ type: "quality-level", level: quality });
+      }
+    });
 
     await liveKitRoom.connect(message.url, message.token);
     await liveKitRoom.localParticipant.setCameraEnabled(true);
@@ -370,6 +473,11 @@ async function setMicrophoneEnabled(enabled) {
 
 async function setCameraEnabled(enabled) {
   cameraEnabled = enabled;
+
+  if (enabled) {
+    cameraAutoDisabled = false;
+  }
+
   cameraButton.textContent = cameraEnabled ? "Tắt camera" : "Bật camera";
   cameraButton.classList.toggle("off", !cameraEnabled);
   cameraButton.setAttribute("aria-pressed", String(!cameraEnabled));
@@ -427,6 +535,8 @@ function stopAll() {
   seenOfferSdp = null;
   seenAnswerSdp = null;
   localAnswerSdp = null;
+  cameraAutoDisabled = false;
+  stopPeerQualityMonitor();
   stopOfferRetry();
   localVideo.srcObject = null;
   remoteVideo.srcObject = null;
@@ -464,6 +574,9 @@ async function handleHostMessage(message) {
       break;
     case "set-camera":
       await setCameraEnabled(message.enabled);
+      break;
+    case "quality":
+      await applyQuality(message);
       break;
     case "stop":
       stopAll();
