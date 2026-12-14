@@ -59,6 +59,10 @@ inbound port rules:
 - TCP 80 from Any
 - TCP 443 from Any
 
+If you want the 1:1 TURN fallback, also open UDP `3478` and the relay range
+`49160-49200`, plus TCP `3478` and optionally `5349` for TURN over TLS. See
+[TURN-AZURE.md](TURN-AZURE.md). LiveKit Rooms use LiveKit's own media path.
+
 Remove any broader SSH rule that the portal created.
 
 Do not publish port 3000. Only Caddy exposes 80 and 443.
@@ -166,7 +170,8 @@ LIVEKIT_API_KEY=your-livekit-key
 LIVEKIT_API_SECRET=your-livekit-secret
 
 # Optional: short-lived TURN credentials. Requires a coturn server.
-# TURN_URLS=turn:turn.yourdomain.example:3478?transport=udp
+# Follow docs/TURN-AZURE.md, then set these values.
+# TURN_URLS=turn:hermes-yourname.duckdns.org:3478?transport=udp
 # TURN_SECRET=replace-with-the-coturn-shared-secret
 # TURN_TTL_SECONDS=300
 
@@ -279,7 +284,21 @@ In GitHub repository Variables:
 
 Then tag `v1.0.0` after the smoke passes.
 
-## 14. Azure cost and capacity caveats
+## 14. TURN for 1:1 calls
+
+LiveKit covers group Rooms, but 1:1 Sparks and direct calls are peer-to-peer.
+They need coturn when STUN cannot traverse both networks.
+
+Follow [TURN-AZURE.md](TURN-AZURE.md) on the same VM. It covers:
+
+- Azure NSG ports `3478/udp`, `3478/tcp`, and `49160-49200/udp`;
+- coturn installation and `external-ip=public/private` configuration;
+- the shared `TURN_SECRET`, `TURN_URLS`, and `TURN_TTL_SECONDS` values;
+- direct TURN testing and optional TURN over TLS.
+
+Do not put the TURN secret in Git.
+
+## 15. Azure cost and capacity caveats
 
 - The personal free account includes credit and a limited set of free services.
   The B1s allowance is time-limited; check the subscription after the trial.
@@ -294,7 +313,7 @@ Then tag `v1.0.0` after the smoke passes.
 - The server keeps WebSocket connections and sweep timers alive. Do not move it
   to a serverless tier that sleeps.
 
-## 15. Update and rollback
+## 16. Update and rollback
 
 ```bash
 cd /opt/hermes

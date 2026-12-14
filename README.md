@@ -195,6 +195,7 @@ Start with the document that matches your role:
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): client-server wiring and runtime
   configuration.
 - [docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md): Azure VM and DuckDNS deployment.
+- [docs/TURN-AZURE.md](docs/TURN-AZURE.md): coturn for 1:1 calls on Azure.
 - [docs/DEPLOY.md](docs/DEPLOY.md): general Docker Compose VPS runbook.
 - [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md): metrics and the smoke command.
 - [docs/RELEASE-CLIENT.md](docs/RELEASE-CLIENT.md): Windows release pipeline.
