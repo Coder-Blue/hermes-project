@@ -222,6 +222,60 @@ internal sealed class SparkSessionDialog : HermesForm
         SessionMatched?.Invoke(this, matched);
     }
 
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        if (session is not null)
+        {
+            _ = EndSparkOnCloseAsync(session.Id);
+        }
+        else if (stage == SparkStage.Searching)
+        {
+            _ = LeaveQueueOnCloseAsync();
+        }
+
+        base.OnFormClosed(e);
+    }
+
+    private async Task EndSparkOnCloseAsync(string sessionId)
+    {
+        try
+        {
+            await api.EndSparkAsync(sessionId, CancellationToken.None);
+        }
+        catch (HermesApiException)
+        {
+            // The session may already have ended or been blocked.
+        }
+        catch (HttpRequestException)
+        {
+            // The server sweep finalizes a session that cannot be reached here.
+        }
+        catch (ObjectDisposedException)
+        {
+            // The app is shutting down.
+        }
+    }
+
+    private async Task LeaveQueueOnCloseAsync()
+    {
+        try
+        {
+            await api.LeaveQueueAsync(CancellationToken.None);
+        }
+        catch (HermesApiException)
+        {
+            // The queue entry may already be gone.
+        }
+        catch (HttpRequestException)
+        {
+            // The server sweep expires a stale queue entry.
+        }
+        catch (ObjectDisposedException)
+        {
+            // The app is shutting down.
+        }
+    }
+
     private void ShowFinished(string title, string message)
     {
         stage = SparkStage.Finished;

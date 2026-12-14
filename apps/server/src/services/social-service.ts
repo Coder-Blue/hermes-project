@@ -247,8 +247,6 @@ export function createSocialService(deps: SocialServiceDependencies): SocialServ
             await deps.onEvent({
               type: "spark.ended",
               sparkId: endedSpark.id,
-              endedBy: uid,
-              reason: "blocked",
               recipientIds: [endedSpark.userA, endedSpark.userB],
               occurredAt: nowIso,
             });

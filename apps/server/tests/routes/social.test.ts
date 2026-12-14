@@ -175,8 +175,6 @@ describe("friendship, block, and reports", () => {
       {
         type: "spark.ended",
         sparkId: "generated-1",
-        endedBy: "u1",
-        reason: "blocked",
         recipientIds: expect.arrayContaining(["u1", "u2"]),
         occurredAt: "2026-06-01T00:10:00.000Z",
       },

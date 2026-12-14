@@ -176,8 +176,6 @@ describe("SparkService", () => {
     expect(sparkEvent).toEqual({
       type: "spark.ended",
       sparkId: "spark-end-1",
-      endedBy: "u1",
-      reason: "completed",
       recipientIds: expect.arrayContaining(["u1", "u2"]),
       occurredAt: "2026-06-01T00:00:00.000Z",
     });

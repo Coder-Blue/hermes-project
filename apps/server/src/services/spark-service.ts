@@ -116,8 +116,6 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
       await deps.onEvent({
         type: "spark.ended",
         sparkId: ended.id,
-        endedBy: uid,
-        reason: endReason,
         recipientIds: [ended.userA, ended.userB],
         occurredAt: ended.endedAt,
       });

@@ -238,8 +238,6 @@ describe("realtime domain rules", () => {
       {
         type: "spark.ended",
         sparkId: "spark-1",
-        endedBy: "u1",
-        reason: "blocked",
         recipientIds: ["u1", "u2"],
         occurredAt: "2026-06-01T10:00:00.000Z",
       },

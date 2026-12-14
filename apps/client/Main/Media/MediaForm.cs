@@ -5,7 +5,6 @@ using client.Components.Dialogs;
 using client.Components.Layouts;
 using client.Core.Theme;
 using client.Infrastructure.Http;
-using client.Main.Views.Chats;
 using Microsoft.Web.WebView2.Core;
 
 namespace client.Main.Media;
@@ -251,13 +250,9 @@ internal sealed class MediaForm : HermesForm
             return;
         }
 
-        string? description = ChatDialogs.PromptText(
-            this,
-            "Báo cáo người này",
-            "Mô tả ngắn về vấn đề bạn gặp phải:",
-            string.Empty);
+        ReportDraft? report = ReportDialog.Show(this, "Báo cáo người này");
 
-        if (string.IsNullOrWhiteSpace(description))
+        if (report is null)
         {
             return;
         }
@@ -267,8 +262,8 @@ internal sealed class MediaForm : HermesForm
             await api.CreateReportAsync(
                 new CreateReportRequest(
                     request.PeerUserId,
-                    "other",
-                    description.Trim(),
+                    report.Category,
+                    report.Description,
                     request.TargetType == "spark" ? request.TargetId : null),
                 CancellationToken.None);
             AppDialog.ShowInfo(
@@ -289,15 +284,38 @@ internal sealed class MediaForm : HermesForm
         }
     }
 
-    private void RealtimeErrorReceived(object? sender, RealtimeErrorFrame error)
+    private async void RealtimeErrorReceived(object? sender, RealtimeErrorFrame error)
     {
-        if (IsDisposed || !IsTerminalSignalError(error.Code))
+        if (IsDisposed || !IsHandleCreated || !IsTerminalSignalError(error.Code))
         {
             return;
         }
 
-        AppDialog.ShowInfo(this, "Cuộc gọi đã kết thúc", error.Message);
-        Close();
+        try
+        {
+            await InvokeAsync(
+                _ =>
+                {
+                    if (IsDisposed)
+                    {
+                        return ValueTask.CompletedTask;
+                    }
+
+                    AppDialog.ShowInfo(this, "Cuộc gọi đã kết thúc", error.Message);
+                    Close();
+
+                    return ValueTask.CompletedTask;
+                },
+                CancellationToken.None);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The form closed before the error reached the UI thread.
+        }
+        catch (InvalidOperationException)
+        {
+            // The form closed before the error reached the UI thread.
+        }
     }
 
     private static bool IsTerminalSignalError(string code) =>
@@ -307,6 +325,7 @@ internal sealed class MediaForm : HermesForm
             or "CALL_NOT_FOUND"
             or "ROOM_ENDED"
             or "ROOM_NOT_FOUND"
+            or "SIGNAL_BLOCKED"
             or "NOT_SPARK_PARTICIPANT"
             or "NOT_CALL_PARTICIPANT"
             or "NOT_ROOM_PARTICIPANT";
@@ -322,6 +341,10 @@ internal sealed class MediaForm : HermesForm
             else if (request.TargetType == "room")
             {
                 await api.LeaveRoomAsync(request.TargetId, CancellationToken.None);
+            }
+            else if (request.TargetType == "spark")
+            {
+                await api.EndSparkAsync(request.TargetId, CancellationToken.None);
             }
         }
         catch (HermesApiException)

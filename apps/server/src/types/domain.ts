@@ -357,8 +357,6 @@ export type DomainEvent =
   | {
       type: "spark.ended";
       sparkId: string;
-      endedBy: string;
-      reason: "completed" | "skipped" | "blocked";
       recipientIds: [string, string];
       occurredAt: string;
     };
