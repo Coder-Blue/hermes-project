@@ -48,8 +48,8 @@ Production authentication is provided by the Firebase Admin token verifier.
 - `DECISION_WINDOW_SECONDS`, `CALL_RING_TIMEOUT_SECONDS`, `MAX_BODY_BYTES`.
 
 Secrets belong in the host secret store or `.env` on the server, never in Git.
-The Oracle Cloud Always Free runbook is
-[docs/DEPLOY-ORACLE.md](../../docs/DEPLOY-ORACLE.md). Keep production
+The Azure + DuckDNS runbook is
+[docs/DEPLOY-AZURE.md](../../docs/DEPLOY-AZURE.md). Keep production
 credentials outside the repository.
 
 ## Verification
