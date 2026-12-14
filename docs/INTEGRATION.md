@@ -18,6 +18,10 @@ match, friendship, or block.
 | `CALL_RING_TIMEOUT_SECONDS` | `5` to `300`                        | Ring timeout before a call becomes missed.        |
 | `MAX_BODY_BYTES`            | `1024` to `1048576`                 | JSON request limit.                               |
 | `LIVEKIT_URL/API_KEY/SECRET`| optional                            | Enables verifiable group SFU tokens.              |
+| `TURN_URLS`                 | optional                            | Comma-separated `turn:` or `turns:` URLs.         |
+| `TURN_SECRET`               | optional                            | coturn REST secret, at least 32 characters.       |
+| `TURN_TTL_SECONDS`          | `60` to `3600`                      | Lifetime of issued TURN credentials.              |
+| `STUN_URLS`                 | optional                            | Comma-separated `stun:` URLs; public default.     |
 
 ### Client
 
@@ -77,6 +81,7 @@ variables override the compiled values at runtime.
 | Spark      | queue join/leave, session status, end, skip, decision           |
 | Rooms      | list, create, get, join, leave, end, SFU token                   |
 | Calls      | active, invite, get, accept, decline, end                        |
+| Media      | `GET /api/v1/realtime/ice`, `GET /api/v1/realtime/ws`            |
 | Reports    | `GET/POST /api/v1/reports`                                      |
 | Realtime   | `GET /api/v1/realtime/ws` with a bearer token                    |
 
@@ -113,15 +118,15 @@ logged.
 
 ## Remaining integration work
 
-The server-backed Spark and Room lifecycle and the realtime event stream are
-wired. The media path is not:
+The server-backed Spark, Room, and direct-call lifecycles and the realtime event
+stream are wired. The media path is implemented with a WebView2 surface:
 
-- the WebView2 camera/microphone surface and its JavaScript bridge;
+- camera and microphone capture through `navigator.mediaDevices.getUserMedia`;
 - WebRTC offer/answer/ICE exchange over the existing realtime frames;
-- TURN credential issuance and automatic audio-only downgrade;
-- SFU client rendering for three-to-five person Rooms;
-- incoming-call ring UI and missed-call notification.
+- short-lived coturn credentials from `GET /api/v1/realtime/ice`;
+- LiveKit client rendering for three-to-five person Rooms;
+- incoming-call ring UI and remote end, decline, and missed handling.
 
-The server already exposes the signaling relay, call states, SFU token grants,
-and presence leases those pieces consume. Media must not be recorded or sampled
-without explicit consent and a visible indicator.
+Automatic audio-only downgrade when the uplink is weak is not implemented.
+Media must not be recorded or sampled without explicit consent and a visible
+indicator.

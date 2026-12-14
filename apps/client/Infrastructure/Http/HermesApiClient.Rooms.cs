@@ -56,4 +56,11 @@ public sealed partial class HermesApiClient
             $"api/v1/rooms/{Escape(roomId)}/sfu-token",
             body: null,
             cancellationToken);
+
+    public Task<IceServersResponse> GetIceServersAsync(CancellationToken cancellationToken) =>
+        SendAsync<IceServersResponse>(
+            HttpMethod.Get,
+            "api/v1/realtime/ice",
+            body: null,
+            cancellationToken);
 }

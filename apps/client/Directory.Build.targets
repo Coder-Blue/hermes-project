@@ -1,0 +1,9 @@
+<Project>
+  <!-- The WebView2 package always references its WPF assembly, which conflicts
+       with the WindowsBase 4.0 reference from the WinForms target framework. -->
+  <Target Name="RemoveWebView2WpfReference" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>

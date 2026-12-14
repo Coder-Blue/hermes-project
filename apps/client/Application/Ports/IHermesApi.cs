@@ -88,6 +88,8 @@ public interface IHermesApi
 
     Task<SfuGrantResponse> IssueSfuTokenAsync(string roomId, CancellationToken cancellationToken);
 
+    Task<IceServersResponse> GetIceServersAsync(CancellationToken cancellationToken);
+
     Task<CallResponse> GetActiveCallAsync(CancellationToken cancellationToken);
 
     Task<CallResponse> InviteCallAsync(InviteCallRequest request, CancellationToken cancellationToken);

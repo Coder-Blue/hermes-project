@@ -37,6 +37,7 @@ namespace client.Infrastructure.Http;
 [JsonSerializable(typeof(RoomResponse))]
 [JsonSerializable(typeof(CreateRoomRequest))]
 [JsonSerializable(typeof(SfuGrantResponse))]
+[JsonSerializable(typeof(IceServersResponse))]
 [JsonSerializable(typeof(CallResponse))]
 [JsonSerializable(typeof(InviteCallRequest))]
 internal sealed partial class HermesJsonContext : JsonSerializerContext

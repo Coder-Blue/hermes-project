@@ -6,4 +6,17 @@ public sealed record RealtimeDomainEvent(
     string? SenderId,
     IReadOnlyList<string> UserIds,
     string? RemovedBy,
-    string? Reason);
+    string? Reason,
+    string? CallId,
+    string? CallerId,
+    string? CalleeId);
+
+public sealed record RealtimeSignalFrame(
+    string Type,
+    string FromUserId,
+    string TargetType,
+    string TargetId,
+    string? Sdp,
+    string? Candidate,
+    string? SdpMid,
+    int? SdpMLineIndex);

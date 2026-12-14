@@ -36,6 +36,10 @@ export type EnvSource = FirebaseEnvSource & {
   CALL_RING_TIMEOUT_SECONDS?: string | undefined;
   MAX_BODY_BYTES?: string | undefined;
   PERSISTENCE?: string | undefined;
+  TURN_URLS?: string | undefined;
+  TURN_SECRET?: string | undefined;
+  TURN_TTL_SECONDS?: string | undefined;
+  STUN_URLS?: string | undefined;
 };
 
 export type ServerEnv = {

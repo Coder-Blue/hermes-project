@@ -26,6 +26,7 @@ internal sealed class SparkSessionDialog : HermesForm
     private readonly Button btnClose;
     private readonly System.Windows.Forms.Timer pollTimer;
 
+    private readonly SparkSessionDto? initialSession;
     private SparkSessionDto? session;
     private SparkStage stage = SparkStage.Searching;
     private bool isBusy;
@@ -34,6 +35,7 @@ internal sealed class SparkSessionDialog : HermesForm
     {
         this.api = api;
         this.dateMode = dateMode;
+        this.initialSession = initialSession;
 
         Text = dateMode ? "Tìm người phù hợp" : "Tìm người trò chuyện";
         StartPosition = FormStartPosition.CenterParent;
@@ -129,17 +131,21 @@ internal sealed class SparkSessionDialog : HermesForm
         pollTimer = new System.Windows.Forms.Timer { Interval = 3_000 };
         pollTimer.Tick += PollTimerTick;
 
-        if (initialSession is not null)
-        {
-            ShowMatched(initialSession);
-        }
     }
 
     public event EventHandler? RelationshipMayHaveChanged;
 
+    internal event EventHandler<SparkSessionDto>? SessionMatched;
+
     protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
+
+        if (initialSession is not null)
+        {
+            ShowMatched(initialSession);
+            return;
+        }
 
         if (stage == SparkStage.Searching)
         {
@@ -211,6 +217,7 @@ internal sealed class SparkSessionDialog : HermesForm
         btnSecondary.Text = "Bỏ qua";
         btnSecondary.Visible = true;
         btnClose.Visible = true;
+        SessionMatched?.Invoke(this, matched);
     }
 
     private void ShowFinished(string title, string message)

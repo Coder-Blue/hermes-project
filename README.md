@@ -213,12 +213,12 @@ in memory for tests and local work.
 
 The Windows client now talks to the server for sign-in, age verification,
 profiles, friends/presence, conversations/messages, read receipts, queue and
-Date mode, rooms, decisions, reports, blocks, direct-call invites, and realtime
-domain events over an authenticated WebSocket. The WebView2/WebRTC media
-surface, TURN credentials, and group SFU media rendering remain the next
-release blockers; the server-side signaling and token contracts are in place.
-`GET /metrics` exposes latency and status counters for a future monitoring
-backend.
+Date mode, rooms, decisions, reports, blocks, direct calls, realtime domain
+events, and media signaling over an authenticated WebSocket. A WebView2 surface
+captures camera and microphone for peer-to-peer Sparks and direct calls with
+short-lived TURN credentials, and joins LiveKit group Rooms. `GET /metrics`
+exposes latency and status counters for a future monitoring backend. Manual
+Windows verification of real devices remains before release.
 
 ## License
 

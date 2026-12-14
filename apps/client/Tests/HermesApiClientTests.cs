@@ -155,4 +155,35 @@ public sealed class HermesApiClientTests
         Assert.DoesNotContain("\"bio\"", body, StringComparison.Ordinal);
         Assert.Equal("PATCH", handler.Requests[0].Method.Method);
     }
+
+    [Fact]
+    public async Task GetIceServersParsesShortLivedTurnCredentials()
+    {
+        var (api, handler, _) = Create(
+            (_, _) => Task.FromResult(
+                StubHttpMessageHandler.Json(
+                    HttpStatusCode.OK,
+                    """
+                    {
+                      "iceServers": [
+                        { "urls": ["stun:stun.example.com:3478"] },
+                        {
+                          "urls": ["turn:turn.example.com:3478?transport=udp"],
+                          "username": "1767225600:u-1",
+                          "credential": "signed"
+                        }
+                      ],
+                      "ttlSeconds": 300,
+                      "expiresAt": "2026-01-01T00:05:00.000Z"
+                    }
+                    """)));
+
+        IceServersResponse response = await api.GetIceServersAsync(CancellationToken.None);
+
+        Assert.Equal(300, response.TtlSeconds);
+        Assert.Equal("1767225600:u-1", response.IceServers[1].Username);
+        Assert.Equal("signed", response.IceServers[1].Credential);
+        Assert.Equal("http://localhost:3000/api/v1/realtime/ice", handler.Requests[0].RequestUri?.ToString());
+        Assert.Equal("Bearer", handler.Requests[0].Headers.Authorization?.Scheme);
+    }
 }

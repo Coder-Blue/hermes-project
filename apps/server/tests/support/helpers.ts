@@ -27,6 +27,9 @@ export type TestAppOptions = {
   rateLimiter?: RateLimiter;
   readinessProbe?: ReadinessProbe;
   metrics?: MetricsRegistry;
+  turnUrls?: string;
+  turnSecret?: string;
+  stunUrls?: string;
   tokenVerifier?: TokenVerifier | null;
   userRepository?: UserRepository;
   profileRepository?: ProfileRepository;
@@ -55,6 +58,9 @@ export function createTestApp(options: TestAppOptions = {}): AppRouter {
       options.decisionWindowSeconds === undefined
         ? undefined
         : String(options.decisionWindowSeconds),
+    TURN_URLS: options.turnUrls,
+    TURN_SECRET: options.turnSecret,
+    STUN_URLS: options.stunUrls,
   };
 
   const deps: AppDependencies = {
