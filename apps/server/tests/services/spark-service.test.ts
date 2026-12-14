@@ -12,6 +12,7 @@ import type { SparkRepository } from "../../src/repositories/spark-repository.js
 import { createInMemorySparkRepository } from "../../src/repositories/spark-repository.js";
 import { createInMemoryUserRepository } from "../../src/repositories/user-repository.js";
 import { createSparkService } from "../../src/services/spark-service.js";
+import type { DomainEvent } from "../../src/types/domain.js";
 
 const fixedClock = () => new Date("2026-06-01T00:00:00.000Z");
 
@@ -139,6 +140,45 @@ describe("SparkService", () => {
     await expect(queue.listWaiting()).resolves.toEqual([
       { userId: "u3", joinedAt: "2026-06-01T00:00:00.000Z", dateMode: true },
     ]);
+  });
+
+  it("publishes spark.ended to both participants when the session ends", async () => {
+    const users = createInMemoryUserRepository([verifiedUser("u1"), verifiedUser("u2")]);
+    const profiles = createInMemoryProfileRepository();
+    const queue = createInMemoryQueueRepository();
+    const events: DomainEvent[] = [];
+
+    const service = createSparkService({
+      users,
+      profiles,
+      queue,
+      sparks: createInMemorySparkRepository(),
+      decisions: createInMemoryDecisionRepository(),
+      friendships: createInMemoryFriendshipRepository(),
+      conversations: createInMemoryConversationRepository(),
+      blocks: createInMemoryBlockRepository(),
+      idempotency: createIdempotencyStore({ clock: fixedClock }),
+      clock: fixedClock,
+      idGenerator: () => "spark-end-1",
+      onEvent: (event) => {
+        events.push(event);
+      },
+    });
+
+    await service.joinQueue(principal("u1"), {});
+    const matched = await service.joinQueue(principal("u2"), {});
+    expect(matched.ok && matched.outcome.status).toBe("matched");
+
+    const ended = await service.endSession(principal("u1"), "spark-end-1");
+    expect(ended.ok).toBe(true);
+
+    const sparkEvent = events.find((event) => event.type === "spark.ended");
+    expect(sparkEvent).toEqual({
+      type: "spark.ended",
+      sparkId: "spark-end-1",
+      recipientIds: expect.arrayContaining(["u1", "u2"]),
+      occurredAt: "2026-06-01T00:00:00.000Z",
+    });
   });
 
   it("resolves concurrent joins without double-matching or leaving orphaned entries", async () => {

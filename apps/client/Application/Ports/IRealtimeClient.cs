@@ -8,6 +8,8 @@ public interface IRealtimeClient : IAsyncDisposable
 
     event EventHandler<RealtimeSignalFrame>? SignalReceived;
 
+    event EventHandler<RealtimeErrorFrame>? ErrorReceived;
+
     event EventHandler<bool>? ConnectionChanged;
 
     bool IsConnected { get; }

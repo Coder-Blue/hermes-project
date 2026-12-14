@@ -112,6 +112,15 @@ export function createSparkService(deps: SparkServiceDependencies): SparkService
     const ended = endSparkSession(session, uid, endReason, deps.clock().toISOString());
     await deps.sparks.save(ended);
 
+    if (ended.endedAt !== null && deps.onEvent !== undefined) {
+      await deps.onEvent({
+        type: "spark.ended",
+        sparkId: ended.id,
+        recipientIds: [ended.userA, ended.userB],
+        occurredAt: ended.endedAt,
+      });
+    }
+
     if (endReason === "skipped") {
       skippedPairs.add(toCanonicalUserPair(session.userA, session.userB).pairId);
     }

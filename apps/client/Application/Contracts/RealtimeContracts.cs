@@ -9,7 +9,10 @@ public sealed record RealtimeDomainEvent(
     string? Reason,
     string? CallId,
     string? CallerId,
-    string? CalleeId);
+    string? CalleeId,
+    string? SparkId);
+
+public sealed record RealtimeErrorFrame(string Code, string Message);
 
 public sealed record RealtimeSignalFrame(
     string Type,

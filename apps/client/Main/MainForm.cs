@@ -331,6 +331,7 @@ public partial class MainForm : HermesForm
             outcome.Status == "matched" ? outcome.Session : null);
         dialog.RelationshipMayHaveChanged += async (_, _) => await ReloadFriendsAsync();
         dialog.SessionMatched += (_, matched) => OpenSparkMedia(matched, dialog);
+        dialog.SessionEnded += (_, _) => CloseMediaFor("spark");
         dialog.ShowDialog(this);
         CloseMediaFor("spark");
     }

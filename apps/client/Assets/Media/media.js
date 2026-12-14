@@ -6,6 +6,8 @@ const participants = document.getElementById("participants");
 const statusLabel = document.getElementById("status");
 const micButton = document.getElementById("micButton");
 const cameraButton = document.getElementById("cameraButton");
+const blockButton = document.getElementById("blockButton");
+const reportButton = document.getElementById("reportButton");
 const leaveButton = document.getElementById("leaveButton");
 
 let mode = null;
@@ -100,6 +102,9 @@ function createPeer(options) {
 async function startPeer(options) {
   mode = "peer";
   peerOptions = options;
+  const canModerate = options.targetType === "spark" || options.targetType === "call";
+  blockButton.hidden = !canModerate;
+  reportButton.hidden = !canModerate;
   setStatus("Đang bật camera và micro...");
 
   try {
@@ -211,7 +216,8 @@ async function applyRemoteSdp(message) {
   }
 }
 
-async function applyRemoteIce(message) {  const candidate = {
+async function applyRemoteIce(message) {
+  const candidate = {
     candidate: message.candidate,
     sdpMid: message.sdpMid ?? null,
     sdpMLineIndex: message.sdpMLineIndex ?? null,
@@ -321,6 +327,13 @@ async function startLiveKit(message) {
     });
 
     await liveKitRoom.connect(message.url, message.token);
+
+    try {
+      await liveKitRoom.startAudio();
+    } catch (error) {
+      // The WebView2 autoplay policy normally covers this; the quality label still works.
+    }
+
     await liveKitRoom.localParticipant.setCameraEnabled(true);
     await liveKitRoom.localParticipant.setMicrophoneEnabled(true);
 
@@ -479,6 +492,8 @@ window.chrome.webview.addEventListener("message", (event) => {
 
 micButton.addEventListener("click", () => toggleMicrophone());
 cameraButton.addEventListener("click", () => toggleCamera());
+blockButton.addEventListener("click", () => post({ type: "block" }));
+reportButton.addEventListener("click", () => post({ type: "report" }));
 leaveButton.addEventListener("click", () => stopAll());
 
 setStatus("Sẵn sàng. Nhấn tham gia để bật camera và micro.");
