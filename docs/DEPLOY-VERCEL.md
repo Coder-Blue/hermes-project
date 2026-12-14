@@ -8,9 +8,14 @@ LiveKit Cloud remains the SFU for group Rooms. Firebase remains auth and data.
 
 ## What Vercel runs
 
-- `apps/server/src/server.ts`: Hono HTTP plus WebSocket upgrade.
-- `apps/server/vercel.json`: build, function duration, and the
-  Hobby-safe daily sweep cron.
+- `apps/server/api/server.ts`: Vercel Function exporting the non-listening Node
+  HTTP server with Hono HTTP and WebSocket upgrade handlers.
+- `apps/server/src/node-server.ts`: shared server factory using
+  `createAdaptorServer`; `src/server.ts` listens locally, while Vercel starts
+  the exported server on its own.
+- `apps/server/vercel.json`: install/build commands, Hobby-safe function
+  duration and daily sweep cron, and the rewrite from every path to
+  `/api/server`.
 - Vercel Cron calls `/internal/sweep` with `Authorization: Bearer
   <CRON_SECRET>`.
 - Vercel does not run `src/dev.ts`; no `setInterval` timers run in production.
@@ -72,10 +77,11 @@ Create a Vercel project with:
 - Build Command: `pnpm build`
 - Node.js: 24.x
 
-`apps/server/vercel.json` already sets the install/build commands,
-function duration, and cron.
-
-Vercel detects `src/server.ts` as a Node server and routes every request to it, so `/api/v1/realtime/ws` reaches the Hono WebSocket route.
+`apps/server/vercel.json` sets the install/build commands, function duration,
+cron, and the rewrite to `api/server.ts`. Every path, including
+`/api/v1/realtime/ws`, reaches the Hono server. The checked-in empty `public/`
+directory satisfies Vercel's static output check for the Other framework
+preset.
 
 ## 3. Set environment variables
 
@@ -101,9 +107,14 @@ TURN_PROVIDER=cloudflare
 TURN_KEY_ID=...
 TURN_KEY_API_TOKEN=...
 TURN_TTL_SECONDS=300
+
+NODE_OPTIONS=--experimental-require-module
 ```
 
-Do not set `ALLOW_DEV_AUTH=true` in production.
+`NODE_OPTIONS=--experimental-require-module` is required on Vercel: Vercel
+disables `require(esm)` by default, and Firebase Admin's CommonJS `jwks-rsa`
+loads the ESM-only `jose` package. Do not set `ALLOW_DEV_AUTH=true` in
+production.
 
 The client build variables stay separate:
 

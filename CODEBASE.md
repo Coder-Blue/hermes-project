@@ -37,8 +37,8 @@ still selects in-memory storage and the dev SFU issuer. The Windows client now
 talks to the server for the product flows listed in `docs/INTEGRATION.md`,
 including the WebView2 camera and microphone surface, WebRTC signaling with
 TURN fallback, and LiveKit group Rooms. The Vercel entrypoint is
-`src/server.ts`, with Redis fan-out, Vercel Cron sweeps, and Cloudflare TURN;
-see `docs/DEPLOY-VERCEL.md`.
+`api/server.ts` with `src/node-server.ts`, Redis fan-out, Vercel Cron sweeps,
+and Cloudflare TURN; see `docs/DEPLOY-VERCEL.md`.
 
 ## Runtime shape
 
@@ -318,8 +318,9 @@ Redis, delivery stays in-process. `sfu.ts` owns the `SfuTokenIssuer` boundary.
 Frames use protocol version `1` and are validated with Valibot
 (`src/schemas/realtime.schema.ts`); SDP, ICE candidates, and tokens never reach
 logs. `src/index.ts` stays fetch-only; `src/dev.ts` starts local timers, while
-`src/server.ts` is the Vercel entry and leaves sweeps to
-`/internal/sweep` with `CRON_SECRET`.
+`api/server.ts` exports the non-listening Vercel server created by
+`src/node-server.ts` and leaves sweeps to `/internal/sweep` with
+`CRON_SECRET`.
 
 ### `src/context/`, `src/schemas/`, and `src/lib/`
 
