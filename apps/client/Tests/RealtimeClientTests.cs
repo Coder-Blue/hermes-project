@@ -239,8 +239,6 @@ public sealed class RealtimeClientTests
               "event": {
                 "type": "spark.ended",
                 "sparkId": "spark-1",
-                "endedBy": "u1",
-                "reason": "blocked",
                 "recipientIds": ["u1", "u2"],
                 "occurredAt": "2026-01-01T00:00:00.000Z"
               }
@@ -252,7 +250,7 @@ public sealed class RealtimeClientTests
         Assert.NotNull(domainEvent);
         Assert.Equal("spark.ended", domainEvent.Type);
         Assert.Equal("spark-1", domainEvent.SparkId);
-        Assert.Equal("blocked", domainEvent.Reason);
+        Assert.Null(domainEvent.Reason);
     }
 
     [Fact]

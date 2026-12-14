@@ -13,6 +13,10 @@ secrets/
 *-debug.*.log
 ui-debug.log
 
+# Local Firebase service-account credentials
+firebase-service-account.json
+*service-account*.json
+
 # Graphify generated context
 graphify-out/
 
