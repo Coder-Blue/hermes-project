@@ -353,6 +353,14 @@ export type DomainEvent =
       call: DirectCallRecord;
       recipientIds: [string, string];
       occurredAt: string;
+    }
+  | {
+      type: "spark.ended";
+      sparkId: string;
+      endedBy: string;
+      reason: "completed" | "skipped" | "blocked";
+      recipientIds: [string, string];
+      occurredAt: string;
     };
 
 export type RoomState = "created" | "active" | "ended";

@@ -44,6 +44,15 @@ public sealed class MediaBridgeProtocolTests
     }
 
     [Fact]
+    public void ParsesBlockAndReportRequests()
+    {
+        Assert.IsType<MediaBridgeBlockRequest>(
+            MediaBridgeProtocol.Parse("""{ "v": 1, "type": "block" }"""));
+        Assert.IsType<MediaBridgeReportRequest>(
+            MediaBridgeProtocol.Parse("""{ "v": 1, "type": "report" }"""));
+    }
+
+    [Fact]
     public void ParsesQualityMetricsAndLevels()
     {
         MediaBridgeEvent? metrics = MediaBridgeProtocol.Parse(

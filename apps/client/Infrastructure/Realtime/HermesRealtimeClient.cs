@@ -1,6 +1,5 @@
 using System.Net.WebSockets;
 using System.Text;
-using System.Text.Json;
 using client.Application.Contracts;
 using client.Application.Ports;
 using client.Infrastructure.Configuration;
@@ -8,7 +7,7 @@ using client.Infrastructure.Http;
 
 namespace client.Infrastructure.Realtime;
 
-public sealed class HermesRealtimeClient(
+public sealed partial class HermesRealtimeClient(
     HermesClientOptions options,
     ISessionTokenSource tokens) : IRealtimeClient, IDisposable
 {
@@ -16,6 +15,7 @@ public sealed class HermesRealtimeClient(
         Encoding.UTF8.GetBytes("""{"v":1,"type":"ping"}""");
 
     private readonly SemaphoreSlim connectLock = new(1, 1);
+    private readonly SemaphoreSlim sendLock = new(1, 1);
     private int disposed;
     private ClientWebSocket? socket;
     private CancellationTokenSource? lifetime;
@@ -25,6 +25,8 @@ public sealed class HermesRealtimeClient(
     public event EventHandler<RealtimeDomainEvent>? DomainEventReceived;
 
     public event EventHandler<RealtimeSignalFrame>? SignalReceived;
+
+    public event EventHandler<RealtimeErrorFrame>? ErrorReceived;
 
     public event EventHandler<bool>? ConnectionChanged;
 
@@ -83,21 +85,8 @@ public sealed class HermesRealtimeClient(
         }
     }
 
-    public async Task SendPingAsync(CancellationToken cancellationToken)
-    {
-        ClientWebSocket? current = socket;
-
-        if (current is null || current.State != WebSocketState.Open)
-        {
-            return;
-        }
-
-        await current.SendAsync(
-            PingFrame,
-            WebSocketMessageType.Text,
-            endOfMessage: true,
-            cancellationToken);
-    }
+    public async Task SendPingAsync(CancellationToken cancellationToken) =>
+        _ = await TrySendAsync(PingFrame, cancellationToken);
 
     public Task SendOfferAsync(
         string targetType,
@@ -144,9 +133,10 @@ public sealed class HermesRealtimeClient(
         RealtimeOutboundSignal signal,
         CancellationToken cancellationToken)
     {
-        ClientWebSocket? current = socket;
+        string payload = SerializeSignal(signal);
+        byte[] bytes = Encoding.UTF8.GetBytes(payload);
 
-        if (current is null || current.State != WebSocketState.Open)
+        if (!await TrySendAsync(bytes, cancellationToken))
         {
             throw new HermesApiException(
                 "REALTIME_DISCONNECTED",
@@ -154,21 +144,49 @@ public sealed class HermesRealtimeClient(
                 503,
                 null);
         }
-
-        string payload = SerializeSignal(signal);
-        byte[] bytes = Encoding.UTF8.GetBytes(payload);
-
-        await current.SendAsync(
-            bytes,
-            WebSocketMessageType.Text,
-            endOfMessage: true,
-            cancellationToken);
     }
 
-    internal static string SerializeSignal(RealtimeOutboundSignal signal) =>
-        JsonSerializer.Serialize(
-            signal,
-            RealtimeSignalJsonContext.Default.RealtimeOutboundSignal);
+    private async Task<bool> TrySendAsync(byte[] payload, CancellationToken cancellationToken)
+    {
+        await sendLock.WaitAsync(cancellationToken);
+
+        try
+        {
+            ClientWebSocket? current = socket;
+
+            if (current is null || current.State != WebSocketState.Open)
+            {
+                return false;
+            }
+
+            try
+            {
+                await current.SendAsync(
+                    payload,
+                    WebSocketMessageType.Text,
+                    endOfMessage: true,
+                    cancellationToken);
+
+                return true;
+            }
+            catch (ObjectDisposedException)
+            {
+                return false;
+            }
+            catch (InvalidOperationException)
+            {
+                return false;
+            }
+            catch (WebSocketException)
+            {
+                return false;
+            }
+        }
+        finally
+        {
+            sendLock.Release();
+        }
+    }
 
     public async ValueTask DisposeAsync()
     {
@@ -216,122 +234,6 @@ public sealed class HermesRealtimeClient(
         return builder.Uri;
     }
 
-    internal static RealtimeDomainEvent? ParseDomainEvent(string payload)
-    {
-        try
-        {
-            using JsonDocument document = JsonDocument.Parse(payload);
-            JsonElement root = document.RootElement;
-
-            if (ReadString(root, "type") != "domain.event" ||
-                !root.TryGetProperty("event", out JsonElement domainEvent) ||
-                ReadString(domainEvent, "type") is not string eventType)
-            {
-                return null;
-            }
-
-            string? conversationId = ReadString(domainEvent, "conversationId");
-            string? senderId = null;
-            string? callId = null;
-            string? callerId = null;
-            string? calleeId = null;
-
-            if (domainEvent.TryGetProperty("message", out JsonElement message) &&
-                message.ValueKind == JsonValueKind.Object)
-            {
-                senderId = ReadString(message, "senderId");
-            }
-
-            if (domainEvent.TryGetProperty("call", out JsonElement call) &&
-                call.ValueKind == JsonValueKind.Object)
-            {
-                callId = ReadString(call, "id");
-                callerId = ReadString(call, "callerId");
-                calleeId = ReadString(call, "calleeId");
-            }
-
-            List<string> userIds = [];
-
-            if (domainEvent.TryGetProperty("userIds", out JsonElement users) &&
-                users.ValueKind == JsonValueKind.Array)
-            {
-                foreach (JsonElement user in users.EnumerateArray())
-                {
-                    string? userId = user.GetString();
-
-                    if (!string.IsNullOrWhiteSpace(userId))
-                    {
-                        userIds.Add(userId);
-                    }
-                }
-            }
-
-            return new RealtimeDomainEvent(
-                eventType,
-                conversationId,
-                senderId,
-                userIds,
-                ReadString(domainEvent, "removedBy"),
-                ReadString(domainEvent, "reason"),
-                callId,
-                callerId,
-                calleeId);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
-
-    internal static RealtimeSignalFrame? ParseSignalFrame(string payload)
-    {
-        try
-        {
-            using JsonDocument document = JsonDocument.Parse(payload);
-            JsonElement root = document.RootElement;
-            string? type = ReadString(root, "type");
-
-            if (type is not ("webrtc.offer" or "webrtc.answer" or "webrtc.ice") ||
-                ReadString(root, "fromUserId") is not string fromUserId ||
-                ReadString(root, "targetType") is not string targetType ||
-                ReadString(root, "targetId") is not string targetId)
-            {
-                return null;
-            }
-
-            int? sdpMLineIndex = null;
-
-            if (root.TryGetProperty("sdpMLineIndex", out JsonElement index) &&
-                index.ValueKind == JsonValueKind.Number &&
-                index.TryGetInt32(out int parsedIndex))
-            {
-                sdpMLineIndex = parsedIndex;
-            }
-
-            return new RealtimeSignalFrame(
-                type,
-                fromUserId,
-                targetType,
-                targetId,
-                ReadString(root, "sdp"),
-                ReadString(root, "candidate"),
-                ReadString(root, "sdpMid"),
-                sdpMLineIndex);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
-
-    private static string? ReadString(JsonElement element, string propertyName)
-    {
-        return element.TryGetProperty(propertyName, out JsonElement value) &&
-            value.ValueKind == JsonValueKind.String
-            ? value.GetString()
-            : null;
-    }
-
     private async Task ReceiveLoopAsync(ClientWebSocket current, CancellationToken cancellationToken)
     {
         var buffer = new byte[32 * 1024];
@@ -372,6 +274,13 @@ public sealed class HermesRealtimeClient(
                 if (signal is not null)
                 {
                     SignalReceived?.Invoke(this, signal);
+                }
+
+                RealtimeErrorFrame? error = ParseErrorFrame(payload);
+
+                if (error is not null)
+                {
+                    ErrorReceived?.Invoke(this, error);
                 }
             }
         }
@@ -415,6 +324,10 @@ public sealed class HermesRealtimeClient(
         catch (ObjectDisposedException)
         {
             // The client is shutting down.
+        }
+        catch (InvalidOperationException)
+        {
+            ConnectionChanged?.Invoke(this, false);
         }
     }
 

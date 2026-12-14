@@ -20,6 +20,10 @@ internal sealed record MediaBridgeQualityMetrics(
 
 internal sealed record MediaBridgeQualityLevel(MediaQualityLevel Level) : MediaBridgeEvent;
 
+internal sealed record MediaBridgeBlockRequest : MediaBridgeEvent;
+
+internal sealed record MediaBridgeReportRequest : MediaBridgeEvent;
+
 internal sealed record MediaBridgeEnded : MediaBridgeEvent;
 
 internal sealed record MediaBridgeError(string Message) : MediaBridgeEvent;
@@ -50,6 +54,8 @@ internal static class MediaBridgeProtocol
                 "state" => ParseState(root),
                 "quality-metrics" => ParseQualityMetrics(root),
                 "quality-level" => ParseQualityLevel(root),
+                "block" => new MediaBridgeBlockRequest(),
+                "report" => new MediaBridgeReportRequest(),
                 "ended" => new MediaBridgeEnded(),
                 "error" => new MediaBridgeError(
                     ReadString(root, "message") ?? "Lỗi cuộc gọi."),

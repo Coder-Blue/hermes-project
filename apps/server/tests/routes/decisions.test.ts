@@ -76,6 +76,18 @@ describe("connect decisions", () => {
 
     expect(endRes.status).toBe(200);
 
+    expect(events).toEqual([
+      {
+        type: "spark.ended",
+        sparkId: "spark-dec-1",
+        endedBy: "u1",
+        reason: "completed",
+        recipientIds: expect.arrayContaining(["u1", "u2"]),
+        occurredAt: "2026-06-01T00:01:00.000Z",
+      },
+    ]);
+    events.length = 0;
+
     // Outsider cannot submit decision on someone else's Spark
     const outsiderRes = await app.request("/api/v1/spark/sessions/spark-dec-1/decision", {
       method: "POST",

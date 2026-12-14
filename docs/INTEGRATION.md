@@ -112,9 +112,10 @@ explains a duplicate or expired transition, and `429` asks the user to wait.
 After sign-in the shell opens `/api/v1/realtime/ws` with the bearer token,
 sends a ping every 20 seconds, and listens for `domain.event` frames. It
 refreshes the friend list on `friendship.created`, `friend.removed`, and
-`presence.updated`, and refreshes the chat list on `chat.message.sent`. Frame
-payloads are parsed; tokens, SDP, ICE candidates, and message bodies are never
-logged.
+`presence.updated`, and refreshes the chat list on `chat.message.sent`. The
+media surface closes when it receives `spark.ended`, and terminal signaling
+errors close the call instead of leaving capture running. Frame payloads are
+parsed; tokens, SDP, ICE candidates, and message bodies are never logged.
 
 ## Remaining integration work
 
@@ -126,6 +127,9 @@ stream are wired. The media path is implemented with a WebView2 surface:
 - short-lived coturn credentials from `GET /api/v1/realtime/ice`;
 - LiveKit client rendering for three-to-five person Rooms;
 - incoming-call ring UI and remote end, decline, and missed handling;
+- a `spark.ended` event from the server that closes the media surface for both
+  sides when a Spark is ended or blocked;
+- Block and Report controls on one-to-one media calls;
 - a visible connection-quality label driven by peer RTP statistics and LiveKit
   quality events, with automatic camera-off when quality stays poor so audio
   keeps flowing.

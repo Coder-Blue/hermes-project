@@ -29,6 +29,10 @@ internal sealed class MediaSurface : UserControl
 
     public event EventHandler<MediaQualityLevel>? QualityLevelReported;
 
+    public event EventHandler? BlockRequested;
+
+    public event EventHandler? ReportRequested;
+
     public event EventHandler? Ended;
 
     public event EventHandler<string>? Failed;
@@ -208,7 +212,7 @@ internal sealed class MediaSurface : UserControl
             e.PermissionKind is CoreWebView2PermissionKind.Camera
             or CoreWebView2PermissionKind.Microphone;
 
-        e.State = isMediaPermission && IsMediaOrigin(e.Uri)
+        e.State = isMediaPermission && MediaOrigin.IsAllowed(e.Uri)
             ? CoreWebView2PermissionState.Allow
             : CoreWebView2PermissionState.Deny;
         e.Handled = true;
@@ -216,7 +220,7 @@ internal sealed class MediaSurface : UserControl
 
     private void CoreNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
     {
-        if (!IsMediaOrigin(e.Uri))
+        if (!MediaOrigin.IsAllowed(e.Uri))
         {
             e.Cancel = true;
         }
@@ -226,13 +230,13 @@ internal sealed class MediaSurface : UserControl
         object? sender,
         CoreWebView2NewWindowRequestedEventArgs e) => e.Handled = true;
 
-    private static bool IsMediaOrigin(string uri) =>
-        Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed) &&
-        parsed.Scheme == Uri.UriSchemeHttps &&
-        parsed.Host == "hermes.media";
-
     private void WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
+        if (!MediaOrigin.IsAllowed(e.Source))
+        {
+            return;
+        }
+
         switch (MediaBridgeProtocol.Parse(e.WebMessageAsJson))
         {
             case MediaBridgeReady:
@@ -253,6 +257,12 @@ internal sealed class MediaSurface : UserControl
                 break;
             case MediaBridgeQualityLevel quality:
                 QualityLevelReported?.Invoke(this, quality.Level);
+                break;
+            case MediaBridgeBlockRequest:
+                BlockRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case MediaBridgeReportRequest:
+                ReportRequested?.Invoke(this, EventArgs.Empty);
                 break;
             case MediaBridgeEnded:
                 Ended?.Invoke(this, EventArgs.Empty);
