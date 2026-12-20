@@ -23,7 +23,7 @@
     "ioredis": "5.8.2",
     "livekit-server-sdk": "2.20.2",
     "valibot": "^1.6.0",
-    "ws": "^8.23.2"
+    "ws": "^8.23.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
