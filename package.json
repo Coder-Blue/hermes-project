@@ -21,11 +21,11 @@
     "prepare": "lefthook install"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.97.0",
+    "@oxlint/plugins": "1.98.0",
     "firebase-tools": "15.39.0",
-    "lefthook": "2.3.2",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0"
+    "lefthook": "2.3.3",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0"
   },
   "packageManager": "pnpm@12.28.0"
 }
