@@ -189,8 +189,8 @@ importers:
         specifier: ^2.1.11
         version: 2.1.11(hono@5.0.1)
       firebase-admin:
-        specifier: 14.6.0
-        version: 14.6.0
+        specifier: 14.7.0
+        version: 14.7.0
       hono:
         specifier: ^5.0.1
         version: 5.0.1
@@ -965,8 +965,8 @@ packages:
     resolution: {integrity: sha512-7yAQpD2UMJzLi1Dqv7qFYnPbaPx7ZfFK6PiIxQ4PfkGPyNyl2Ugx+a/umUonmKqjhM4DnfbMvdX6otXq83soQQ==}
     engines: {node: ^12.20 || >= 14.13}
 
-  firebase-admin@14.6.0:
-    resolution: {integrity: sha512-ebV0K7ElEqfFzFylxLKOmWSW+a6uf/pw2nFApMn0rBt3UepC2sQ+HK+WDkkHk78kW8p2gdTa8DtEWSNgHMGebQ==}
+  firebase-admin@14.7.0:
+    resolution: {integrity: sha512-DRBwkLPCNl+mTzRH+GDnifFbFCC55qK/zI3du+ysjRjxahGPFTokHUcsCk47yxwBct4H85WdF9DaNQMqYn75LQ==}
     engines: {node: '>=22'}
 
   formdata-polyfill@4.0.10:
@@ -2115,7 +2115,7 @@ snapshots:
       node-domexception: 1.0.0
       web-streams-polyfill: 3.3.3
 
-  firebase-admin@14.6.0:
+  firebase-admin@14.7.0:
     dependencies:
       '@fastify/busboy': 3.2.7
       '@firebase/database-compat': 2.1.9
